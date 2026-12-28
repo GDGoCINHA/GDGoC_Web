@@ -134,6 +134,8 @@ export default function ClubTeamPage() {
     )
   }
 
+  /** 지난 학기 소모임. 서버가 모든 수정을 409 로 막으므로 버튼을 치운다. */
+  const archived = !!term?.closedAt
   const monday = thisMonday()
   const target = data.weeks.filter((w) => !w.rest)
   const satisfied = target.filter((w) => w.satisfied === true).length
@@ -185,46 +187,55 @@ export default function ClubTeamPage() {
       current="현황"
       aside={
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] text-admin-ink-muted">상태: {statusLabel}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setStart(club.startDate ?? '')
-              setEnd(club.endDate ?? '')
-              setEditingPeriod((prev) => !prev)
-            }}
-            className={ADMIN_GHOST_BUTTON}
-          >
-            활동 기간 수정
-          </button>
+          <span className="text-[13px] text-admin-ink-muted">
+            상태: {statusLabel}
+            {archived ? ' · 보관된 학기' : ''}
+          </span>
+          {!archived && (
+            <button
+              type="button"
+              onClick={() => {
+                setStart(club.startDate ?? '')
+                setEnd(club.endDate ?? '')
+                setEditingPeriod((prev) => !prev)
+              }}
+              className={ADMIN_GHOST_BUTTON}
+            >
+              활동 기간 수정
+            </button>
+          )}
           <Link href={`/club/detail/?id=${clubId}`} className={ADMIN_GHOST_BUTTON}>
             소모임 화면
           </Link>
-          <Link href={`/club/manage/members/?id=${clubId}`} className={ADMIN_GHOST_BUTTON}>
-            멤버 추가
-          </Link>
-          <button
-            type="button"
-            onClick={async () => {
-              const typed = window.prompt(
-                `일정·활동 기록·게시글까지 모두 지워지고 되돌릴 수 없어요. 삭제하려면 소모임 이름(${club.name})을 입력해 주세요.`
-              )
-              if (typed === null) return
-              if (typed.trim() !== club.name) {
-                window.alert('이름이 달라 삭제하지 않았어요.')
-                return
-              }
-              try {
-                await deleteClubByStaff(apiClient, clubId)
-                router.push('/dashboard/club')
-              } catch (err) {
-                setError(readClubError(err))
-              }
-            }}
-            className="min-h-9 px-2 text-[13px] text-admin-ink-muted hover:text-signal-err"
-          >
-            소모임 삭제
-          </button>
+          {!archived && (
+            <>
+              <Link href={`/club/manage/members/?id=${clubId}`} className={ADMIN_GHOST_BUTTON}>
+                멤버 추가
+              </Link>
+              <button
+                type="button"
+                onClick={async () => {
+                  const typed = window.prompt(
+                    `일정·활동 기록·게시글까지 모두 지워지고 되돌릴 수 없어요. 삭제하려면 소모임 이름(${club.name})을 입력해 주세요.`
+                  )
+                  if (typed === null) return
+                  if (typed.trim() !== club.name) {
+                    window.alert('이름이 달라 삭제하지 않았어요.')
+                    return
+                  }
+                  try {
+                    await deleteClubByStaff(apiClient, clubId)
+                    router.push('/dashboard/club')
+                  } catch (err) {
+                    setError(readClubError(err))
+                  }
+                }}
+                className="min-h-9 px-2 text-[13px] text-admin-ink-muted hover:text-signal-err"
+              >
+                소모임 삭제
+              </button>
+            </>
+          )}
         </div>
       }
     >
@@ -241,7 +252,7 @@ export default function ClubTeamPage() {
           ))}
         </div>
       )}
-      {editingPeriod && (
+      {editingPeriod && !archived && (
         <div className={cn(CARD, 'mb-5 flex-row flex-wrap items-end')}>
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] text-admin-ink-muted">시작</span>
@@ -292,11 +303,14 @@ export default function ClubTeamPage() {
                 {term && ` · 참석 비율 ${Math.round(term.attendanceRatio * 100)}%`}
               </span>
             </h2>
-            <span className="text-[13px] text-admin-ink-muted">체크하면 쉬는 주 (바로 저장)</span>
+            <span className="text-[13px] text-admin-ink-muted">
+              {archived ? '지난 학기라 고칠 수 없어요' : '체크하면 쉬는 주 (바로 저장)'}
+            </span>
           </div>
           {!data.period ? (
             <p className="text-[14px] text-admin-ink-soft">
-              활동 기간이 없어 주차를 계산하지 않았어요. 위 「활동 기간 수정」에서 정할 수 있어요.
+              활동 기간이 없어 주차를 계산하지 않았어요.
+              {!archived && ' 위 「활동 기간 수정」에서 정할 수 있어요.'}
             </p>
           ) : (
             <table className="w-full border-collapse text-[14px]">
@@ -339,7 +353,7 @@ export default function ClubTeamPage() {
                         <input
                           type="checkbox"
                           checked={week.rest}
-                          disabled={busy}
+                          disabled={busy || archived}
                           onChange={() => toggleRest(week.weekStart)}
                           aria-label={`${shortDate(week.weekStart)} 주 쉬는 주`}
                           className="size-[18px] cursor-pointer accent-admin-accent"
@@ -394,24 +408,26 @@ export default function ClubTeamPage() {
                 ))}
               </div>
             )}
-            <div className="mt-1 flex gap-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => run(() => judgeClubGoal(apiClient, clubId, 'NOT_ACHIEVED'))}
-                className={ADMIN_GHOST_BUTTON}
-              >
-                미달성
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => run(() => judgeClubGoal(apiClient, clubId, 'ACHIEVED'))}
-                className={ADMIN_ACCENT_BUTTON}
-              >
-                달성 확인
-              </button>
-            </div>
+            {!archived && (
+              <div className="mt-1 flex gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => run(() => judgeClubGoal(apiClient, clubId, 'NOT_ACHIEVED'))}
+                  className={ADMIN_GHOST_BUTTON}
+                >
+                  미달성
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => run(() => judgeClubGoal(apiClient, clubId, 'ACHIEVED'))}
+                  className={ADMIN_ACCENT_BUTTON}
+                >
+                  달성 확인
+                </button>
+              </div>
+            )}
           </section>
 
           <section className={CARD}>
@@ -433,7 +449,7 @@ export default function ClubTeamPage() {
                 <span className={row.ok ? 'text-admin-ok' : 'text-admin-accent'}>{row.value}</span>
               </div>
             ))}
-            {!data.eligible && (
+            {!archived && !data.eligible && (
               <div className="rounded-xl border border-admin-line-accent bg-admin-badge px-3 py-2.5 text-[13px] leading-[1.55] text-admin-badge-ink">
                 계산상 기준 미충족이에요. 그래도 완주로 확정할 수 있고, 확정 전에 한 번 더 확인해요.
               </div>
@@ -449,28 +465,33 @@ export default function ClubTeamPage() {
                 rows={2}
                 value={memo}
                 maxLength={1000}
+                disabled={archived}
                 onChange={(e) => setMemo(e.target.value)}
                 placeholder="예: 4주차는 학과 시험 주간이라 인정"
                 className={FIELD}
               />
             </label>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => confirm('FAILED')}
-                className={ADMIN_GHOST_BUTTON}
-              >
-                미완주
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => confirm('COMPLETED')}
-                className={ADMIN_ACCENT_BUTTON}
-              >
-                완주 확정
-              </button>
+              {!archived && (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => confirm('FAILED')}
+                    className={ADMIN_GHOST_BUTTON}
+                  >
+                    미완주
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => confirm('COMPLETED')}
+                    className={ADMIN_ACCENT_BUTTON}
+                  >
+                    완주 확정
+                  </button>
+                </>
+              )}
               {data.completionStatus === 'COMPLETED' && (
                 <KakaoShareButton
                   compact
