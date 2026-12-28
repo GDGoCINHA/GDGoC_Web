@@ -45,7 +45,7 @@ export default function StatusScreen({
   )
 
   return (
-    <div className="relative flex min-h-svh flex-col justify-between gap-12 overflow-hidden break-keep bg-dusk-base px-[clamp(20px,4vw,44px)] pb-[34px] pt-[30px] font-pretendard text-dusk-ink-100">
+    <div className="relative flex min-h-svh flex-col justify-between gap-12 overflow-x-clip break-keep bg-dusk-base px-[clamp(20px,4vw,44px)] pb-[34px] pt-[30px] font-pretendard text-dusk-ink-100">
       <EmberBackdrop>
         <div
           aria-hidden
@@ -56,6 +56,9 @@ export default function StatusScreen({
           }}
         />
       </EmberBackdrop>
+      {/* 짧은 화면이라 iOS 하단 바 뒤로 이어질 문서가 없다. globals.css 의 ios-bar-overscan 참고. */}
+      <div aria-hidden className="ios-bar-overscan" />
+      <div aria-hidden className="ios-top-guard z-10" />
 
       <div className="relative flex">
         {linkBrand ? (

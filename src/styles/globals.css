@@ -280,6 +280,35 @@
 }
 
 /*
+  스크롤할 내용이 없는 화면은 바 뒤로 이어질 문서가 없어 루트 배경이 드러난다.
+  화면 틀 아래로 바 높이만큼 문서를 더 둔다. 40px 은 바가 접힌 뒤에도 남기는 여유다.
+*/
+@utility ios-bar-overscan {
+  display: none;
+  position: absolute;
+  inset: 100% 0 auto;
+  height: calc(100lvh - 100svh + 40px);
+  pointer-events: none;
+  background-color: var(--bar-color);
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
+/* 고정 헤더가 없는 화면에서 주소창 뒤를 바탕색으로 붙들어 둔다. 헤더의 ios-solid-header 와 같은 역할. */
+@utility ios-top-guard {
+  display: none;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 12px;
+  pointer-events: none;
+  background-color: var(--color-dusk-base);
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
+/*
   Safari 는 상단 고정 헤더의 색으로 주소창 뒤를 칠하는데, 투명도가 크면 루트 배경을 섞는다.
   루트 배경이 노을색으로 바뀌어도 위가 물들지 않게 iOS 에서만 더 불투명하게 한다.
 */
