@@ -115,7 +115,7 @@ export default function UserDetailsModal({ user, isOpen, onClose, preventClose }
 
   return (
     <div
-      className='overlay-bleed fixed inset-0 flex items-center justify-center p-4 z-50 bg-black/50'
+      className='fixed inset-0 flex items-center justify-center p-4 z-50 bg-black/50'
       onClick={(event) => {
         if (preventClose) return;
         if (event.target === event.currentTarget) {

@@ -86,7 +86,7 @@ export default function EventCheckinResultPage() {
   const back = `/board/events/checkin/?e=${eventBoardId}&t=${encodeURIComponent(token)}`
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-7 bg-dusk-base px-6 font-pretendard">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-7 px-6 font-pretendard">
       <div className="flex w-full max-w-[420px] flex-col items-center gap-4 text-center">
         {phase === 'working' && <p className="text-[17px] text-dusk-ink-500">체크인하는 중…</p>}
 

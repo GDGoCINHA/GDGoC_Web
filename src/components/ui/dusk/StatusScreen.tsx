@@ -46,15 +46,18 @@ export default function StatusScreen({
 
   return (
     <div className="relative flex min-h-svh flex-col justify-between gap-12 overflow-hidden break-keep bg-dusk-base px-[clamp(20px,4vw,44px)] pb-[34px] pt-[30px] font-pretendard text-dusk-ink-100">
-      <EmberBackdrop />
-      <div
-        aria-hidden
-        className="viewport-backdrop z-[6] opacity-[0.28] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.5'/></svg>\")"
-        }}
-      />
+      <EmberBackdrop>
+        <div
+          aria-hidden
+          className="viewport-backdrop z-0 opacity-[0.28] mix-blend-overlay"
+          style={{
+            backgroundImage:
+              "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.5'/></svg>\")"
+          }}
+        />
+      </EmberBackdrop>
+      {/* iOS 에서 루트 배경을 노을 끝색으로 바꾸는 표시이기도 하다. globals.css 참고. */}
+      <div aria-hidden className="ios-top-guard z-10" />
 
       <div className="relative flex">
         {linkBrand ? (

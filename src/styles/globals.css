@@ -193,6 +193,31 @@
     background-color: var(--color-admin-base);
   }
 
+  /*
+    iOS 에서 루트 배경은 문서 위(당겨서 새로고침)와 문서 끝 아래(하단 바 뒤)에 모두 보인다.
+    위는 바탕색, 아래는 고정 배경의 끝색이어야 하므로 스크롤을 시작하면 바꾼다.
+    빠르게 스크롤해 문서가 아직 그려지지 않은 자리에도 루트 배경이 보인다.
+  */
+  @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+    :root:has(.ios-bar-ground) {
+      animation: ios-root-bar-color linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 48px;
+    }
+  }
+
+  /*
+    한 화면짜리 상태 화면은 스크롤로 색을 바꿀 수 없다. 처음부터 끝색으로 두어
+    하단 바 뒤를 채우고, 당겼을 때 위쪽에 끝색이 드러나지 않게 튕김을 막는다.
+  */
+  @supports (-webkit-touch-callout: none) {
+    :root:has(.ios-top-guard) {
+      animation: none;
+      background-color: var(--bar-color);
+      overscroll-behavior-y: none;
+    }
+  }
+
   *,
   ::before,
   ::after {
@@ -205,25 +230,94 @@
 /* ========================================================================
    Viewport Utilities
 
-   iOS Safari 는 하단 바 뒤로도 페이지를 보여주는데 `fixed inset-0` 은 바 위에서 끝난다.
-   화면을 덮는 고정 레이어는 아래 둘 중 하나로 바 뒤까지 칠한다.
+   화면에 고정된 배경 레이어. 스크롤에 따라 조금 움직여도 모서리가 드러나지 않게
+   화면보다 길게 둔다. 그래서 그라디언트의 세로 치수는 % 가 아니라 vh 로 적는다.
+
+   `@supports (-webkit-touch-callout: none)` 은 iOS 의 WebKit 에서만 참이다.
    ======================================================================== */
 
-/* 고정 배경. 레이어가 화면보다 길므로 그라디언트의 세로 치수는 % 가 아니라 vh 로 적는다. */
 @utility viewport-backdrop {
   position: fixed;
   inset: 0 0 -25vh;
   pointer-events: none;
+  --backdrop-lift: 0vh;
+
+  /* iOS 의 vh 는 도구 막대가 접힌 높이다. 펼쳐진 만큼 올려야 노을이 화면 아래 끝에 온다. */
+  @supports (-webkit-touch-callout: none) {
+    --backdrop-lift: calc(100lvh - 100svh);
+    /* 하단 바가 움직일 때 다른 층과 어긋나지 않도록 위쪽만 기준으로 잡는다. */
+    inset: 0 0 auto;
+    height: calc(100svh + 25vh);
+  }
 }
 
-/* 모달·로더의 `fixed inset-0` 막. 가운데 정렬이 어긋나지 않게 막의 색만 아래로 잇는다. */
-@utility overlay-bleed {
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 25vh;
-    background: inherit;
+/* iOS Safari 하단 바 뒤까지 배경을 잇는 두 층. BottomBarBlend 에서만 쓴다. */
+@utility ios-bar-ground {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--bar-color);
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
+/*
+  배경을 끝색으로 모으고 그 아래를 계속 끝색으로 채운다.
+
+  Safari 는 하단 바가 움직이는 동안 위쪽 기준 층과 아래쪽 기준 층을 따로 옮긴다.
+  층이 나뉘면 그 사이가 띠로 벌어지므로 한 요소로 그리고 위쪽을 기준으로 잡는다.
+  바가 펼쳐진 높이(svh) 안에서 끝색에 닿아야 바가 어디에 있든 이어진다.
+
+  Safari 가 읽을 수 있게 색은 `background-color` 로 두고 모양은 마스크로 만든다.
+*/
+@utility ios-bar-fade {
+  display: none;
+  position: fixed;
+  inset: 70svh 0 auto;
+  height: calc(30svh + 50vh);
+  pointer-events: none;
+  background-color: var(--bar-color);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.26) 10svh,
+    rgb(0 0 0 / 0.74) 21svh,
+    #000 calc(30svh - 12px)
+  );
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
+/* 고정 헤더가 없는 화면에서 주소창 뒤를 바탕색으로 붙들어 둔다. 루트의 끝색이 위로 비치지 않게 한다. */
+@utility ios-top-guard {
+  display: none;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 24px;
+  pointer-events: none;
+  background-color: var(--color-dusk-base);
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
+/*
+  Safari 는 상단 고정 헤더의 색으로 주소창 뒤를 칠하는데, 투명도가 크면 루트 배경을 섞는다.
+  루트 배경이 노을색으로 바뀌어도 위가 물들지 않게 iOS 에서만 더 불투명하게 한다.
+*/
+@utility ios-solid-header {
+  @supports (-webkit-touch-callout: none) {
+    background-color: rgb(27 22 34 / 0.92) !important;
+  }
+}
+
+/* 첫 화면을 꽉 채우는 사진. iOS 에서 하단 바에 닿기 전에 뒤의 고정 배경으로 넘어간다. */
+@utility ios-bottom-fade {
+  @supports (-webkit-touch-callout: none) {
+    mask-image: linear-gradient(to bottom, #000 70%, rgb(0 0 0 / 0.5) 86%, transparent 99%);
   }
 }
 
@@ -1373,6 +1467,16 @@ input[type='search']::-webkit-search-results-decoration {
 }
 
 /* 회원가입 폼에서 다음 칸이 열릴 때. 갑자기 나타나면 무엇이 늘었는지 놓친다. */
+@keyframes ios-root-bar-color {
+  0%,
+  99% {
+    background-color: var(--color-dusk-base);
+  }
+  100% {
+    background-color: var(--bar-color);
+  }
+}
+
 @keyframes dusk-reveal {
   from {
     opacity: 0;

@@ -448,7 +448,7 @@ export default function DashboardCoreApplicationsPage() {
       <AdminPagination page={page} totalPages={totalPages} onChange={setPage} />
 
       {selectedApplicationId !== null ? (
-        <div className="overlay-bleed fixed inset-0 z-50 flex items-center justify-center bg-admin-base/80 px-4 py-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-admin-base/80 px-4 py-6 backdrop-blur-sm">
           <div className="max-h-full w-full max-w-[900px] overflow-y-auto rounded-[20px] border border-admin-line-soft bg-admin-card p-6 shadow-admin-lift">
             <div className="flex items-start justify-between gap-4">
               <div>

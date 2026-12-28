@@ -43,7 +43,7 @@ export default function EventApplyPage() {
   }, [id])
 
   return (
-    <main className="min-h-screen bg-dusk-base font-pretendard">
+    <main className="min-h-screen font-pretendard">
       <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6 px-[clamp(20px,5vw,32px)] pb-24 pt-12">
         <p className="text-[13px] tracking-[0.06em] text-dusk-ink-800">GDGoC INHA 행사 신청</p>
 
