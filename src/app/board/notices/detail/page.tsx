@@ -39,11 +39,12 @@ export default function NoticeBoardDetailPage() {
    * 서버 규칙(NoticeBoardService.requireAuthorOrOrganizer)과 같은 조건이다.
    * 전에는 CORE 이상 전원에게 버튼을 띄우고 거부는 403 에 맡겼다 — 상세 응답에
    * authorId 가 없어 본인 여부를 판정할 수 없었기 때문이다. 이제 서버가 준다.
+   * 작성자라도 지금 운영진(CORE 이상)이 아니면 고칠 수 없다.
    */
   const canManage =
     detail !== null &&
     (hasAtLeast(user?.userRole, 'ORGANIZER') ||
-      (user?.id !== undefined && user.id === detail.authorId))
+      (hasAtLeast(user?.userRole, 'CORE') && user?.id !== undefined && user.id === detail.authorId))
   // 공지는 회원 전용이다. 목록과 같은 게이트를 상세에도 건다 — 링크로 직접 들어올 수 있다.
   const isLoggedIn = Boolean(user)
 
@@ -68,7 +69,7 @@ export default function NoticeBoardDetailPage() {
     setError(null)
     setNotFound(false)
 
-    // 미공개 글은 서버가 작성자와 CORE 이상에게만 준다. 나머지는 404 다.
+    // 미공개 글은 서버가 CORE 미만에게 404를 준다. CORE 이상은 자기 초안까지 열린다.
     fetchNoticeDetail(id, apiClient)
       .then((data) => {
         if (alive) setDetail(data)

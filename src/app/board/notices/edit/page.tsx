@@ -58,13 +58,13 @@ export default function NoticeBoardEditPage() {
   const { uploading: contentImageUploading, handlePaste: handleContentPaste } =
     useContentImagePaste({ apiClient, s3key: NOTICE_S3_KEY, setContent, setErrorMessage })
 
-  // 역할은 보지 않는다. 학기가 바뀌어 운영진이 아니게 된 작성자도 자기 공지는 고칠 수 있다.
-  const isLoggedIn = Boolean(user)
+  // 자유게시판과 달리 작성자라도 지금 운영진이 아니면 고칠 수 없다.
+  const canManage = hasAtLeast(user?.userRole, 'CORE')
   // 남의 글이면 서버가 403 을 줄 것을 미리 알아내 폼 대신 안내를 띄운다.
   const [forbidden, setForbidden] = useState(false)
 
   useEffect(() => {
-    if (!isLoggedIn) return
+    if (!canManage) return
     if (!Number.isFinite(id)) {
       setLoading(false)
       setLoadError('잘못된 접근입니다.')
@@ -72,7 +72,7 @@ export default function NoticeBoardEditPage() {
     }
 
     let alive = true
-    // 임시저장 글을 수정하려면 토큰이 필요하다 — 서버가 미공개 글을 작성자와 CORE 이상에게만 준다.
+    // 임시저장 글을 수정하려면 토큰이 필요하다 — 서버가 미공개 글을 CORE 미만에게 404로 숨긴다.
     fetchNoticeDetail(id, apiClient)
       .then((detail) => {
         if (!alive) return
@@ -112,7 +112,7 @@ export default function NoticeBoardEditPage() {
     return () => {
       alive = false
     }
-  }, [apiClient, isLoggedIn, id, user?.id, user?.userRole])
+  }, [apiClient, canManage, id, user?.id, user?.userRole])
 
   const handleSubmit = useCallback(async () => {
     if (!Number.isFinite(id)) return
@@ -152,12 +152,8 @@ export default function NoticeBoardEditPage() {
     }
   }, [apiClient, attachments, category, content, id, isPublished, router, title])
 
-  if (!isLoggedIn) {
-    return (
-      <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">로그인이 필요합니다.</p>
-      </main>
-    )
+  if (!canManage) {
+    return <ForbiddenScreen description="수정 권한이 없습니다." />
   }
 
   if (loading) {

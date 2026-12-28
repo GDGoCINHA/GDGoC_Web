@@ -66,7 +66,7 @@ export default function NoticeBoardListPage() {
     setLoading(true)
     setError(null)
 
-    // 로그인했으면 항상 토큰을 실어 보낸다. 작성자와 CORE 이상에게는 서버가
+    // 로그인했으면 항상 토큰을 실어 보낸다. CORE 이상이면 서버가
     // 임시저장(isPublished=false)까지 함께 내려준다.
     fetchNoticeList({ page, size: 15, searchType, keyword: submittedKeyword }, apiClient)
       .then((result) => {
@@ -109,7 +109,7 @@ export default function NoticeBoardListPage() {
           <span className="min-w-0 overflow-hidden text-ellipsis pc:whitespace-nowrap mobile:line-clamp-2">
             {item.title}
           </span>
-          {/* 서버가 미공개 글은 작성자와 CORE 이상에게만 준다. */}
+          {/* 서버가 미공개 글은 CORE 이상에게만 준다. */}
           {!item.isPublished && (
             <span className="shrink-0 text-xs text-dusk-ink-800">임시저장</span>
           )}
