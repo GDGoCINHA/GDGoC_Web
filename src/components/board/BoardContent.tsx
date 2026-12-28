@@ -48,7 +48,7 @@ export function BoardContent({ content }: BoardContentProps): ReactNode {
   // 밀고 나가 좁은 화면에서 가로 스크롤을 만든다. break-words 로 그때만 끊는다.
 
   return (
-    <div className="flex flex-col gap-5 break-keep border-t border-t-[rgba(240,234,228,0.10)] pt-[34px] text-base leading-[1.85] text-dusk-ink-200">
+    <div className="flex flex-col gap-5 break-keep border-t border-t-white/10 pt-[34px] text-base leading-[1.85] text-dusk-ink-200">
       {segments.map((segment, index) =>
         segment.kind === 'image' ? (
           <SafeExternalLink key={index} href={segment.url} className="block w-fit">

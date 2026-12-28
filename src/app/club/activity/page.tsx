@@ -62,7 +62,7 @@ export default function ClubActivityPage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7 px-[clamp(20px,5vw,44px)] pb-28 pt-11 mobile:pt-6">
+      <div className="gdg-page flex max-w-[648px] flex-col gap-7 pb-28 pt-11 mobile:pt-6">
         <ClubBackLink href={`/club/detail/?id=${clubId}`} label="소모임으로" />
 
         <header className="flex flex-col gap-3">
@@ -95,7 +95,7 @@ export default function ClubActivityPage() {
         </header>
 
         {activity.status === 'REVISION_REQUESTED' && activity.revisionReason && (
-          <div className="flex flex-col gap-1.5 rounded-[14px] border border-[rgba(217,117,106,0.45)] bg-[rgba(217,117,106,0.08)] px-[18px] py-4">
+          <div className="flex flex-col gap-1.5 rounded-[14px] border border-signal-err/45 bg-signal-err/8 px-[18px] py-4">
             <div className="text-sm font-semibold text-signal-err">운영진 보완 요청</div>
             <div className="whitespace-pre-line text-sm leading-[1.6] text-dusk-ink-200">
               {activity.revisionReason}

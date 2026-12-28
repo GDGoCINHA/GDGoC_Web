@@ -19,7 +19,7 @@ export interface ListRowProps {
 }
 
 const ICON_BUTTON =
-  'flex size-8 shrink-0 items-center justify-center rounded-full border border-[rgba(240,234,228,0.20)] text-sm text-dusk-ink-500 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-30 disabled:hover:border-[rgba(240,234,228,0.20)] disabled:hover:text-dusk-ink-500'
+  'flex size-8 shrink-0 items-center justify-center rounded-full border border-white/20 text-sm text-dusk-ink-500 transition-colors hover:border-white/50 hover:text-dusk-ink-100 disabled:opacity-30 disabled:hover:border-white/20 disabled:hover:text-dusk-ink-500'
 
 export function ListRow({
   index,
@@ -30,7 +30,7 @@ export function ListRow({
   children
 }: ListRowProps) {
   return (
-    <article className="flex flex-col gap-4 rounded-[14px] border border-[rgba(240,234,228,0.12)] bg-[rgba(240,234,228,0.04)] p-5">
+    <article className="flex flex-col gap-4 rounded-[14px] border border-white/12 bg-white/4 p-5">
       <div className="flex items-center justify-between gap-3">
         {showNumber ? (
           <span className="text-sm font-medium text-ember">
@@ -62,7 +62,7 @@ export function ListRow({
           <button
             type="button"
             onClick={() => onRemove(index)}
-            className="whitespace-nowrap rounded-full border border-[rgba(196,88,74,0.5)] px-3.5 py-1.5 text-[13px] text-signal-err transition-colors hover:bg-[rgba(196,88,74,0.12)]"
+            className="whitespace-nowrap rounded-full border border-red/50 px-3.5 py-1.5 text-[13px] text-signal-err transition-colors hover:bg-red/12"
           >
             삭제
           </button>

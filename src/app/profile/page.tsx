@@ -193,7 +193,7 @@ export default function ProfilePage() {
     return (
       <main className="min-h-screen">
         <GdgSiteHeader menus={PROFILE_MENUS} actionMenu={MAIN_MENU} />
-        <div className="mx-auto w-full max-w-[880px] px-[clamp(20px,5vw,44px)] pb-24 pt-14">
+        <div className="gdg-page max-w-[800px] pb-24 pt-14 mobile:pt-8">
           <p className="text-base text-signal-err">{loadError}</p>
         </div>
       </main>
@@ -204,8 +204,8 @@ export default function ProfilePage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={PROFILE_MENUS} actionMenu={MAIN_MENU} />
-      <div className="mx-auto w-full max-w-[880px] px-[clamp(20px,5vw,44px)] pb-24 pt-14">
-        <h1 className="text-[clamp(26px,3vw,38px)] font-semibold leading-[1.26] tracking-[-0.03em]">
+      <div className="gdg-page max-w-[800px] pb-24 pt-14 mobile:pt-8">
+        <h1 className="text-[clamp(30px,4vw,48px)] font-semibold leading-tight tracking-[-0.045em]">
           내 정보
         </h1>
 

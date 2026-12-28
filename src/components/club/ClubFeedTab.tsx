@@ -199,7 +199,7 @@ function PostComposer({ clubId, onPosted }: { clubId: number; onPosted: () => vo
                 type="button"
                 aria-label={`첨부 사진 ${index + 1} 빼기`}
                 onClick={() => setImageUrls((prev) => prev.filter((u) => u !== url))}
-                className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-[rgba(27,22,34,0.8)] text-xs text-dusk-ink-200"
+                className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-black/80 text-xs text-dusk-ink-200"
               >
                 ×
               </button>
@@ -267,7 +267,7 @@ function ActivityCard({ clubId, item }: { clubId: number; item: ClubFeedItem }) 
     <article className="overflow-hidden rounded-[20px] border border-dusk-line-soft bg-dusk-raise">
       <div className="flex items-center justify-between gap-3 px-5 pb-3.5 pt-[18px]">
         <Link href={href} className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex shrink-0 rounded-full bg-[rgba(208,129,85,0.18)] px-2.5 py-[3px] text-xs text-ember">
+          <span className="inline-flex shrink-0 rounded-full bg-blue/18 px-2.5 py-[3px] text-xs text-ember">
             활동 기록
           </span>
           <span className="truncate text-[15px] font-semibold">{date} 모임</span>

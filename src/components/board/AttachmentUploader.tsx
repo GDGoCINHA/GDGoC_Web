@@ -152,7 +152,7 @@ export function AttachmentUploader({
         {attachments.map((draft) => (
           <Reorder.Item key={draft.id} value={draft}>
             {draft.status === 'error' ? (
-              <div className="flex items-center gap-3 rounded-[10px] border border-[rgba(196,88,74,0.4)] bg-[rgba(196,88,74,0.08)] px-4 py-[9px] text-sm text-signal-err">
+              <div className="flex items-center gap-3 rounded-[10px] border border-red/40 bg-red/8 px-4 py-[9px] text-sm text-signal-err">
                 <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                   {draft.fileName ?? draft.url} — {draft.errorMessage}
                 </span>
@@ -174,7 +174,7 @@ export function AttachmentUploader({
                 </button>
               </div>
             ) : (
-              <div className="flex cursor-grab items-center gap-3 rounded-[10px] bg-[rgba(240,234,228,0.06)] px-4 py-[9px] text-[15px] text-dusk-ink-100 active:cursor-grabbing">
+              <div className="flex cursor-grab items-center gap-3 rounded-[10px] bg-white/6 px-4 py-[9px] text-[15px] text-dusk-ink-100 active:cursor-grabbing">
                 <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                   {draft.kind === 'FILE' ? (draft.fileName ?? '') : (draft.url ?? '')}
                 </span>
@@ -202,7 +202,7 @@ export function AttachmentUploader({
         type="button"
         disabled={isFull}
         onClick={() => fileInputRef.current?.click()}
-        className="w-full rounded-xl border border-[rgba(240,234,228,0.22)] px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:bg-[rgba(208,129,85,0.06)] disabled:opacity-50 disabled:hover:border-[rgba(240,234,228,0.22)] disabled:hover:bg-transparent"
+        className="w-full rounded-xl border border-white/22 px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-blue/60 hover:bg-blue/6 disabled:opacity-50 disabled:hover:border-white/22 disabled:hover:bg-transparent"
       >
         + 파일 선택
       </button>

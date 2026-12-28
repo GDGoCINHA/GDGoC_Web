@@ -62,7 +62,7 @@ function RowBlock({ row, compact }: { row: PolicyRow; compact?: boolean }) {
   const bodySize = compact ? 'text-[13px]' : 'text-sm'
 
   return (
-    <div className="rounded-[10px] bg-[rgba(24,20,29,0.55)] px-4 py-3.5">
+    <div className="rounded-[10px] bg-black/55 px-4 py-3.5">
       <p className="text-[15px] text-dusk-ink-100">{row.category}</p>
       <div className={cn('mt-2.5 flex flex-col gap-1.5 leading-[1.7] text-dusk-ink-200', bodySize)}>
         <p>
@@ -99,7 +99,7 @@ export function PrivacyPolicyNotice({
       {showTitle ? (
         <h2 className="mb-3 text-[15px] font-medium text-dusk-ink-200">{title}</h2>
       ) : null}
-      <div className="rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px]">
+      <div className="rounded-[14px] border border-white/12 px-5 py-[18px]">
         <p className="text-[13px] leading-[1.7] text-dusk-ink-700">
           GDGoC INHA는 「개인정보 보호법」 등 관련 법령에 따라 개인정보를 안전하게 처리합니다.
         </p>
@@ -108,7 +108,7 @@ export function PrivacyPolicyNotice({
             <RowBlock key={row.category} row={row} compact={compact} />
           ))}
         </div>
-        <div className="mt-3.5 flex flex-col gap-1.5 border-t border-t-[rgba(240,234,228,0.10)] pt-3.5 text-[13px] leading-[1.7] text-dusk-ink-700">
+        <div className="mt-3.5 flex flex-col gap-1.5 border-t border-t-white/10 pt-3.5 text-[13px] leading-[1.7] text-dusk-ink-700">
           <p>보유기간 종료, 탈퇴, 미선발 등의 사유 발생 시 영업일 기준 5일 이내 파기합니다.</p>
           <p>파기 시 디지털 데이터는 복구 불가능한 방식으로 삭제하고, 문서는 세절 처리합니다.</p>
         </div>

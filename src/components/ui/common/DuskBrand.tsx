@@ -12,15 +12,22 @@ import gdgocPcLogo from '@public/icons/gdgocIcon/pc.svg'
  */
 export default function DuskBrand({ href = '/' }: { href?: string }) {
   return (
-    <Link href={href} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+    <Link
+      aria-label="GDGoC INHA"
+      href={href}
+      className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
+    >
       <Image
         src={gdgocPcLogo}
         alt="GDGoC INHA"
-        width={53}
-        height={30}
-        className="block h-[30px] w-auto"
+        width={46}
+        height={26}
+        className="block h-[26px] w-auto mobile:h-5"
       />
-      <span className="flex flex-col gap-0.5 leading-[1.15] mobile:hidden">
+      <span className="font-google-sans-flex text-base font-semibold tracking-tight min-[768px]:hidden max-[359px]:hidden">
+        GDGoC INHA
+      </span>
+      <span className="flex flex-col gap-0.5 font-google-sans-flex font-medium leading-[1.15] max-[940px]:hidden">
         <span className="text-[15px] tracking-[-0.01em] text-dusk-ink-100">
           Google Developer Group
         </span>

@@ -97,7 +97,7 @@ export default function FreeBoardTrashPage() {
           type="button"
           onClick={() => handleRestore(item.id)}
           disabled={restoringId === item.id}
-          className="whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-4 py-1.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-50"
+          className="whitespace-nowrap rounded-full border border-white/20 px-4 py-1.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-white/50 hover:text-dusk-ink-100 disabled:opacity-50"
         >
           {restoringId === item.id ? '복원 중' : '복원'}
         </button>
@@ -121,7 +121,7 @@ export default function FreeBoardTrashPage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
-      <div className="mx-auto w-full max-w-[1120px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-14">
+      <div className="gdg-page space-y-6 pb-24 pt-14 mobile:pt-8">
         <BoardPageHeader title="자유게시판 휴지통" totalCount={meta?.totalElements}>
           <Link href="/board/free/" className={DUSK_GHOST_BUTTON}>
             목록으로

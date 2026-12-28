@@ -22,7 +22,7 @@ import { formatDate } from '@/utils/formatDate'
 export default function NoticeBoardDetailPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { user } = useAuth()
+  const { user, authReady } = useAuth()
   const { apiClient } = useAuthenticatedApi()
 
   const idParam = searchParams.get('id')
@@ -47,11 +47,11 @@ export default function NoticeBoardDetailPage() {
   const isLoggedIn = Boolean(user)
 
   useEffect(() => {
-    if (isLoggedIn) return
+    if (!authReady || isLoggedIn) return
     router.replace(
       `/login?next=${encodeURIComponent(idParam ? `/board/notices/detail/?id=${idParam}` : '/board/notices/')}`
     )
-  }, [idParam, isLoggedIn, router])
+  }, [idParam, authReady, isLoggedIn, router])
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -108,7 +108,9 @@ export default function NoticeBoardDetailPage() {
   if (!isLoggedIn) {
     return (
       <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">로그인이 필요한 게시판입니다.</p>
+        <p className="text-base text-dusk-ink-600">
+          {authReady ? '로그인이 필요한 게시판입니다.' : '게시판을 불러오는 중입니다.'}
+        </p>
       </main>
     )
   }
@@ -148,7 +150,7 @@ export default function NoticeBoardDetailPage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
-      <div className="mx-auto w-full max-w-[880px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-11">
+      <div className="gdg-page max-w-[800px] space-y-6 pb-24 pt-11 mobile:pt-6">
         <Link
           href="/board/notices/"
           className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
@@ -161,7 +163,7 @@ export default function NoticeBoardDetailPage() {
             <NoticeCategoryTag category={detail.category} />
             {!detail.isPublished && <span className="text-xs text-dusk-ink-800">임시저장</span>}
           </div>
-          <h1 className="break-keep text-[clamp(25px,3vw,38px)] font-semibold leading-[1.3] tracking-[-0.03em]">
+          <h1 className="break-keep text-[clamp(26px,3.5vw,40px)] font-semibold leading-tight tracking-[-0.04em]">
             {detail.title}
           </h1>
           <div className="flex flex-wrap gap-[18px] text-[13px] text-dusk-ink-800">
@@ -181,7 +183,7 @@ export default function NoticeBoardDetailPage() {
             않아 프론트가 '본인인가'를 판정할 수 없으므로 넓게 보여주고 거부는 서버 403에
             맡긴다. 이 분기는 방어가 아니라 편의다. */}
         {canManage && (
-          <div className="flex gap-3 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
+          <div className="flex gap-3 border-t border-t-white/10 pt-7">
             <Link href={`/board/notices/edit?id=${detail.id}`} className={DUSK_GHOST_BUTTON}>
               수정
             </Link>
@@ -189,7 +191,7 @@ export default function NoticeBoardDetailPage() {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="whitespace-nowrap rounded-full border border-[rgba(196,88,74,0.6)] px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-[rgba(196,88,74,0.12)] disabled:opacity-50"
+              className="whitespace-nowrap rounded-full border border-red/60 px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-red/12 disabled:opacity-50"
             >
               삭제
             </button>

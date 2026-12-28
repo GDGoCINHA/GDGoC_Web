@@ -1,160 +1,92 @@
-'use client'
-
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-
+import { ArrowRight } from 'lucide-react'
+import type { RecruitStatus } from '@/hooks/useRecruitStatus'
 import { cn } from '@/utils/cn'
 
-type Props = {
-  /** 띠 왼쪽 위에 붙는 순번. `01`·`02`. */
-  index: string
-  title: string
-  /** 한글명과 조건을 한 줄로. 예: `운영진 · 서류 후 면접` */
+interface RecruitTypeRowProps {
+  title: 'Core' | 'Member'
   subtitle: string
-  /** 날짜가 있는 띠만 단다. 상시 모집인 부원은 비워 둔다 — 상태 문구와 같은 말이 두 번 울린다. */
-  period?: ReactNode
   href: string
-  statusLabel: string
-  isOpen: boolean
-  accent: 'core' | 'member'
+  status: RecruitStatus
 }
 
-/** 호버 때 텍스트가 필 위로 올라오면서 뒤집히는 색. 필이 밝아 어두운 글자를 쓴다. */
-const INVERTED = 'group-hover:text-ember-ink'
-const INVERTED_SOFT = 'group-hover:text-[rgba(36,28,34,0.72)]'
-const INVERTED_FAINT = 'group-hover:text-[rgba(36,28,34,0.6)]'
+const accents = {
+  Core: { index: '01', fill: 'bg-ember', text: 'text-ember' },
+  Member: { index: '02', fill: 'bg-signal-ok', text: 'text-signal-ok' }
+}
 
-/**
- * 지원 종류 한 줄.
- *
- * 카드가 아니라 **전폭 가로 띠**다. 카드 그리드·사진 썸네일 안을 거쳐 이 타이포 중심
- * 형태로 확정됐다(핸드오프 "최근 확정된 결정" 1번). 배경·라운드·그림자를 넣지 않는다.
- *
- * 띠 전체가 링크다. 안에 또 버튼을 두면 인터랙티브 요소가 중첩돼 스크린 리더에서
- * 두 번 읽히므로, "지원하기 →" 는 버튼이 아니라 글자로만 둔다.
- */
-export function RecruitTypeRow({
-  index,
-  title,
-  subtitle,
-  period,
-  href,
-  statusLabel,
-  isOpen,
-  accent
-}: Props) {
-  const accentFill = accent === 'core' ? 'bg-ember' : 'bg-signal-ok'
-  const accentText = accent === 'core' ? 'text-ember' : 'text-signal-ok'
+const onFill =
+  'group-hover:text-black group-focus-visible:text-black motion-safe:transition-colors motion-safe:duration-300'
 
-  const body = (
+export function RecruitTypeRow({ title, subtitle, href, status }: RecruitTypeRowProps) {
+  const { available, open, loading, label, dates } = status
+  const accent = accents[title]
+  const row =
+    'relative isolate flex flex-col gap-6 overflow-hidden px-3 py-8 min-[600px]:flex-row min-[600px]:items-end min-[600px]:justify-between pc:px-8 pc:py-10'
+  const content = (
     <>
-      {/*
-        아래에서 위로 솟는 필. 터치 기기에는 hover 가 없어 그냥 안 나타난다 —
-        탭하면 바로 이동하므로 효과가 없어도 동작에는 영향이 없다.
-      */}
-      <span
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute inset-0 translate-y-[101%] transition-transform duration-[550ms] ease-[cubic-bezier(.22,.61,.36,1)]',
-          accentFill,
-          isOpen && 'group-hover:translate-y-0'
-        )}
-      />
-
-      {/*
-        좁은 폭에서는 두 띠가 같은 모양이어야 한다. flex-wrap 에 맡기면 기간 문구가 긴
-        쪽만 줄바꿈돼 나란히 놓인 띠의 생김새가 갈린다.
-      */}
-      <span className="relative flex flex-col gap-6 min-[600px]:flex-row min-[600px]:items-end min-[600px]:justify-between min-[600px]:gap-x-8">
-        <span className="min-w-0">
-          <span
-            className={cn(
-              'block text-[13px] text-dusk-ink-800 transition-colors duration-[400ms]',
-              isOpen && INVERTED_FAINT
-            )}
-          >
-            {index}
-          </span>
-          <span
-            className={cn(
-              'mt-2.5 block text-[clamp(38px,6vw,76px)] font-bold leading-[0.94] tracking-[-0.05em] transition-colors duration-[400ms]',
-              isOpen && INVERTED
-            )}
-          >
-            {title}
-          </span>
-          <span
-            className={cn(
-              'mt-3 block break-keep text-[15px] text-dusk-ink-700 transition-colors duration-[400ms]',
-              isOpen && INVERTED_SOFT
-            )}
-          >
-            {subtitle}
-          </span>
+      {available && (
+        <span
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute inset-0 -z-10 translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-safe:transition-transform motion-safe:duration-[550ms] motion-safe:ease-[cubic-bezier(.22,.61,.36,1)]',
+            accent.fill
+          )}
+        />
+      )}
+      <div>
+        <span aria-hidden className={cn('block text-[13px] text-gray-600', onFill)}>
+          {accent.index}
         </span>
-
-        <span className="flex shrink-0 flex-col items-start gap-2.5 min-[600px]:items-end">
-          <span className="flex items-center gap-2">
-            <span
+        <h2
+          className={cn(
+            'mt-2 font-google-sans-flex text-[clamp(44px,6vw,76px)] font-bold leading-none tracking-[-0.05em]',
+            !available && 'text-gray-600',
+            onFill
+          )}
+        >
+          {title}
+        </h2>
+        <p className={cn('mt-3 text-[15px] text-gray-700', onFill)}>{subtitle}</p>
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 min-[600px]:flex-col min-[600px]:items-end">
+        <div className="space-y-2 min-[600px]:text-right" aria-live="polite" aria-busy={loading}>
+          <div
+            className={cn(
+              'flex items-center gap-2 text-sm font-medium min-[600px]:justify-end',
+              open ? accent.text : 'text-gray-700',
+              onFill
+            )}
+          >
+            <span aria-hidden className="size-1.5 rounded-full bg-current" />
+            {label}
+          </div>
+          {dates && <p className={cn('text-[15px] tabular-nums text-gray-700', onFill)}>{dates}</p>}
+        </div>
+        {available && (
+          <span className={cn('inline-flex items-center gap-2 text-[15px] font-semibold', onFill)}>
+            지원하기
+            <ArrowRight
+              size={17}
               aria-hidden
-              className={cn(
-                'size-1.5 shrink-0 rounded-full transition-colors duration-[400ms]',
-                isOpen ? accentFill : 'bg-dusk-ink-800',
-                isOpen && 'group-hover:bg-ember-ink'
-              )}
+              className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1"
             />
-            <span
-              className={cn(
-                'text-[13px] transition-colors duration-[400ms]',
-                isOpen ? accentText : 'text-dusk-ink-800',
-                isOpen && INVERTED
-              )}
-            >
-              {statusLabel}
-            </span>
           </span>
-
-          {period ? (
-            <span
-              className={cn(
-                'break-keep text-[15px] text-dusk-ink-400 transition-colors duration-[400ms] min-[600px]:text-right',
-                isOpen && INVERTED_SOFT
-              )}
-            >
-              {period}
-            </span>
-          ) : null}
-
-          {isOpen ? (
-            <span
-              className={cn(
-                'mt-1 inline-flex items-center gap-[9px] text-[15px] font-medium transition-[gap,color] duration-[400ms] group-hover:gap-3.5',
-                accentText,
-                INVERTED
-              )}
-            >
-              지원하기
-              <span aria-hidden>→</span>
-            </span>
-          ) : null}
-        </span>
-      </span>
+        )}
+      </div>
     </>
   )
-
-  const shell = cn(
-    'group relative block overflow-hidden border-t border-[rgba(240,234,228,0.14)]',
-    'px-[clamp(20px,2.6vw,32px)] py-[clamp(26px,3.4vw,40px)]',
-    !isOpen && 'cursor-default opacity-55'
-  )
-
-  if (!isOpen) {
-    return <div className={shell}>{body}</div>
-  }
-
-  return (
-    <Link href={href} className={shell}>
-      {body}
+  return available ? (
+    <Link
+      href={href}
+      className={cn(
+        row,
+        'group focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue'
+      )}
+    >
+      {content}
     </Link>
+  ) : (
+    <section className={row}>{content}</section>
   )
 }

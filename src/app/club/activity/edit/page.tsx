@@ -261,7 +261,7 @@ export default function ClubActivityEditPage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7 px-[clamp(20px,5vw,44px)] pb-[100px] pt-11 mobile:pt-6">
+      <div className="gdg-page flex max-w-[648px] flex-col gap-7 pb-[100px] pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={backHref} label={back.label} />
           <h1 className="mt-6 text-[clamp(25px,3vw,36px)] font-semibold leading-[1.3] tracking-[-0.03em]">
@@ -279,7 +279,7 @@ export default function ClubActivityEditPage() {
         ) : (
           <>
             {revisionReason && (
-              <div className="flex flex-col gap-1.5 rounded-[14px] border border-[rgba(217,117,106,0.45)] bg-[rgba(217,117,106,0.08)] px-[18px] py-4">
+              <div className="flex flex-col gap-1.5 rounded-[14px] border border-signal-err/45 bg-signal-err/8 px-[18px] py-4">
                 <div className="text-sm font-semibold text-signal-err">운영진 보완 요청</div>
                 <div className="whitespace-pre-line text-sm leading-[1.6] text-dusk-ink-200">
                   {revisionReason}
@@ -356,7 +356,7 @@ export default function ClubActivityEditPage() {
                             />
                             <span className="text-[15px]">{member.name}</span>
                             {member.checkedIn && (
-                              <span className="inline-flex rounded-full bg-[rgba(126,150,200,0.20)] px-2 py-0.5 text-[11px] text-tag-info">
+                              <span className="inline-flex rounded-full bg-blue/20 px-2 py-0.5 text-[11px] text-tag-info">
                                 QR 체크인
                               </span>
                             )}
@@ -394,7 +394,7 @@ export default function ClubActivityEditPage() {
                         type="button"
                         aria-label={`활동 사진 ${index + 1} 빼기`}
                         onClick={() => setPhotoUrls((prev) => prev.filter((u) => u !== url))}
-                        className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full bg-[rgba(27,22,34,0.8)] text-sm text-dusk-ink-200"
+                        className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full bg-black/80 text-sm text-dusk-ink-200"
                       >
                         ×
                       </button>
@@ -446,7 +446,7 @@ export default function ClubActivityEditPage() {
 
               {message && <p className="text-sm text-signal-err">{message}</p>}
 
-              <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+              <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-black from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
                 <a href={backHref} className={DUSK_CANCEL_BUTTON}>
                   취소
                 </a>

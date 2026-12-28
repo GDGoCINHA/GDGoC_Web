@@ -144,7 +144,7 @@ export default function EventBoardDetailPage() {
           url: user ? '/profile/' : '/login?next=%2Fboard%2Fevents%2F'
         }}
       />
-      <div className="mx-auto w-full max-w-[880px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-11">
+      <div className="gdg-page max-w-[800px] space-y-6 pb-24 pt-11 mobile:pt-6">
         <Link
           href="/board/events/"
           className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
@@ -153,7 +153,7 @@ export default function EventBoardDetailPage() {
         </Link>
 
         <div className="space-y-2">
-          <h1 className="break-keep text-[clamp(25px,3vw,38px)] font-semibold leading-[1.3] tracking-[-0.03em]">
+          <h1 className="break-keep text-[clamp(26px,3.5vw,40px)] font-semibold leading-tight tracking-[-0.04em]">
             {detail.title}
           </h1>
           <div className="flex flex-wrap gap-[18px] text-[13px] text-dusk-ink-800">
@@ -171,7 +171,7 @@ export default function EventBoardDetailPage() {
         <BoardContent content={detail.content} />
 
         {detail.attachments.length > 0 && (
-          <div className="space-y-3 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
+          <div className="space-y-3 border-t border-t-white/10 pt-7">
             <p className="text-sm font-medium text-dusk-ink-500">첨부</p>
             <AttachmentList attachments={detail.attachments} />
           </div>
@@ -180,7 +180,7 @@ export default function EventBoardDetailPage() {
         <EventApplicationSection eventBoardId={detail.id} />
 
         {canManage && (
-          <div className="flex gap-3 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
+          <div className="flex gap-3 border-t border-t-white/10 pt-7">
             <Link href={`/board/events/edit?id=${detail.id}`} className={DUSK_GHOST_BUTTON}>
               수정
             </Link>
@@ -191,7 +191,7 @@ export default function EventBoardDetailPage() {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="whitespace-nowrap rounded-full border border-[rgba(196,88,74,0.6)] px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-[rgba(196,88,74,0.12)] disabled:opacity-50"
+              className="whitespace-nowrap rounded-full border border-red/60 px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-red/12 disabled:opacity-50"
             >
               삭제
             </button>

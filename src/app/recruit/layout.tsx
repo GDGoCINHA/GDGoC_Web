@@ -7,7 +7,7 @@ import DuskShell from '@/components/ui/dusk/DuskShell'
 
 export const metadata = {
   title: 'Recruit',
-  description: 'Recruitment management and participation platform'
+  description: 'GDGoC INHA 운영진과 부원 모집 일정 및 지원서'
 }
 
 /** 지원 흐름 안에서도 게시판·내 정보로 빠져나갈 수 있어야 한다. */

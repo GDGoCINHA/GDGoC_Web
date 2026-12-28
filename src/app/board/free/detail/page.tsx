@@ -22,7 +22,7 @@ import { formatDate } from '@/utils/formatDate'
 export default function FreeBoardDetailPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { user } = useAuth()
+  const { user, authReady } = useAuth()
   const { apiClient } = useAuthenticatedApi()
 
   const idParam = searchParams.get('id')
@@ -47,11 +47,11 @@ export default function FreeBoardDetailPage() {
       (user?.id !== undefined && user.id === detail.authorId))
 
   useEffect(() => {
-    if (isLoggedIn) return
+    if (!authReady || isLoggedIn) return
     router.replace(
       `/login?next=${encodeURIComponent(idParam ? `/board/free/detail/?id=${idParam}` : '/board/free/')}`
     )
-  }, [idParam, isLoggedIn, router])
+  }, [idParam, authReady, isLoggedIn, router])
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -107,7 +107,9 @@ export default function FreeBoardDetailPage() {
   if (!isLoggedIn) {
     return (
       <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">로그인이 필요한 게시판입니다.</p>
+        <p className="text-base text-dusk-ink-600">
+          {authReady ? '로그인이 필요한 게시판입니다.' : '게시판을 불러오는 중입니다.'}
+        </p>
       </main>
     )
   }
@@ -147,7 +149,7 @@ export default function FreeBoardDetailPage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
-      <div className="mx-auto w-full max-w-[880px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-11">
+      <div className="gdg-page max-w-[800px] space-y-6 pb-24 pt-11 mobile:pt-6">
         <Link
           href="/board/free/"
           className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
@@ -156,7 +158,7 @@ export default function FreeBoardDetailPage() {
         </Link>
 
         <div className="space-y-2">
-          <h1 className="break-keep text-[clamp(25px,3vw,38px)] font-semibold leading-[1.3] tracking-[-0.03em]">
+          <h1 className="break-keep text-[clamp(26px,3.5vw,40px)] font-semibold leading-tight tracking-[-0.04em]">
             {detail.title}
           </h1>
           <div className="flex flex-wrap gap-[18px] text-[13px] text-dusk-ink-800">
@@ -172,7 +174,7 @@ export default function FreeBoardDetailPage() {
         <AttachmentList attachments={detail.attachments} />
 
         {canManage && (
-          <div className="flex gap-3 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
+          <div className="flex gap-3 border-t border-t-white/10 pt-7">
             <Link href={`/board/free/edit?id=${detail.id}`} className={DUSK_GHOST_BUTTON}>
               수정
             </Link>
@@ -180,7 +182,7 @@ export default function FreeBoardDetailPage() {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="whitespace-nowrap rounded-full border border-[rgba(196,88,74,0.6)] px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-[rgba(196,88,74,0.12)] disabled:opacity-50"
+              className="whitespace-nowrap rounded-full border border-red/60 px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-red/12 disabled:opacity-50"
             >
               삭제
             </button>

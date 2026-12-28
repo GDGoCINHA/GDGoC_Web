@@ -139,7 +139,7 @@ export default function ClubMemberAddPage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 px-[clamp(20px,5vw,44px)] pb-[100px] pt-11 mobile:pt-6">
+      <div className="gdg-page flex max-w-[648px] flex-col gap-8 pb-[100px] pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={back.href} label={back.label} />
           <h1 className="mt-6 text-[clamp(25px,3vw,36px)] font-semibold leading-[1.3] tracking-[-0.03em]">
@@ -244,7 +244,7 @@ export default function ClubMemberAddPage() {
             </div>
           )}
           {overCapacity && (
-            <div className="rounded-[10px] border border-[rgba(224,162,78,0.4)] bg-[rgba(224,162,78,0.08)] px-3.5 py-2.5 text-[13px] text-tag-event">
+            <div className="rounded-[10px] border border-yellow/40 bg-yellow/8 px-3.5 py-2.5 text-[13px] text-tag-event">
               모두 넣으면 정원 {club.capacity}명을 넘어요. 추가는 그대로 돼요.
             </div>
           )}
@@ -258,7 +258,7 @@ export default function ClubMemberAddPage() {
         </section>
 
         {/* 결과 안내는 버튼 바로 위에 둔다 — 멤버가 많으면 본문 끝이 화면 밖이라 넣었는지 모른다. */}
-        <div className="sticky bottom-0 flex flex-col gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+        <div className="sticky bottom-0 flex flex-col gap-2.5 bg-gradient-to-t from-black from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
           {error && <p className="text-sm text-signal-err">{error}</p>}
           {notice && <p className="text-sm text-signal-ok">{notice}</p>}
           <button

@@ -67,7 +67,7 @@ export default function EventApplyPage() {
             <EventApplicationSection
               eventBoardId={detail.id}
               fallback={
-                <p className="border-t border-t-[rgba(240,234,228,0.10)] pt-7 text-sm text-dusk-ink-500">
+                <p className="border-t border-t-white/10 pt-7 text-sm text-dusk-ink-500">
                   이 행사는 지금 신청을 받고 있지 않습니다.
                 </p>
               }

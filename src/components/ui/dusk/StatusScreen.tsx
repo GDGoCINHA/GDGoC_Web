@@ -2,7 +2,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import EmberBackdrop from '@/components/ui/dusk/EmberBackdrop'
 import gdgocPcLogo from '@public/icons/gdgocIcon/pc.svg'
 
 const BRAND_CLASS = 'flex items-center gap-[11px]'
@@ -46,17 +45,14 @@ export default function StatusScreen({
 
   return (
     <div className="relative flex min-h-svh flex-col justify-between gap-12 overflow-hidden break-keep bg-dusk-base px-[clamp(20px,4vw,44px)] pb-[34px] pt-[30px] font-pretendard text-dusk-ink-100">
-      <EmberBackdrop>
-        <div
-          aria-hidden
-          className="viewport-backdrop z-0 opacity-[0.28] mix-blend-overlay"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.5'/></svg>\")"
-          }}
-        />
-      </EmberBackdrop>
-      {/* iOS 에서 루트 배경을 노을 끝색으로 바꾸는 표시이기도 하다. globals.css 참고. */}
+      <div
+        aria-hidden
+        className="viewport-backdrop opacity-50"
+        style={{
+          background:
+            'radial-gradient(var(--color-gray-300) 1px, transparent 1px) center / 22px 22px'
+        }}
+      />
       <div aria-hidden className="ios-top-guard z-10" />
 
       <div className="relative flex">
