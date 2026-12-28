@@ -14,6 +14,15 @@ import { useEffect, type RefObject } from 'react'
  */
 const FALLBACK_MS = 4000
 
+const DURATION_S = 0.45
+const STAGGER_S = 0.04
+
+/**
+ * 빠르게 스크롤해도 빈 화면이 보이지 않게 한 화면 앞에서부터 띄운다.
+ * 위쪽 여백은 한 번에 지나친 요소도 진입한 것으로 치기 위한 값이다.
+ */
+const REVEAL_MARGIN = '100000px 0px 100% 0px'
+
 export function useReveal(containerRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const container = containerRef.current
@@ -27,13 +36,18 @@ export function useReveal(containerRef: RefObject<HTMLElement | null>) {
       el.style.transform = 'none'
     }
 
+    // 이미 보이는 요소는 숨기지 않는다. 숨겼다가 다시 띄우면 깜빡인다.
+    const isBelowViewport = items.map((el) => el.getBoundingClientRect().top >= window.innerHeight)
+
     items.forEach((el, index) => {
-      const delay = (index % 5) * 0.06
-      el.style.opacity = '0'
-      el.style.transform = 'translateY(20px)'
+      const delay = (index % 5) * STAGGER_S
+      if (isBelowViewport[index]) {
+        el.style.opacity = '0'
+        el.style.transform = 'translateY(20px)'
+      }
       el.style.transition =
-        `opacity .85s cubic-bezier(.22,.61,.36,1) ${delay}s,` +
-        ` transform .95s cubic-bezier(.22,.61,.36,1) ${delay}s,` +
+        `opacity ${DURATION_S}s cubic-bezier(.22,.61,.36,1) ${delay}s,` +
+        ` transform ${DURATION_S}s cubic-bezier(.22,.61,.36,1) ${delay}s,` +
         ' padding .4s ease, background .4s ease'
     })
 
@@ -45,7 +59,7 @@ export function useReveal(containerRef: RefObject<HTMLElement | null>) {
           observer.unobserve(entry.target)
         })
       },
-      { threshold: 0.15, rootMargin: '0px 0px -6% 0px' }
+      { rootMargin: REVEAL_MARGIN }
     )
     items.forEach((el) => observer.observe(el))
 
