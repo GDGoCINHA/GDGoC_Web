@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import axios, { type AxiosInstance } from 'axios'
 
+import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import RecruitMemberGate from '@/components/recruit/RecruitMemberGate'
 import {
   RECRUIT_STEP_COUNT,
@@ -257,6 +258,7 @@ function RecruitMemberForm({
   onAlreadyApplied: () => void
 }) {
   const router = useRouter()
+  const { semesterLabel } = useLandingContent()
   const [formData, setFormData] = useState<RecruitFormState>(initialFormState)
   const [loading, setLoading] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -457,7 +459,9 @@ function RecruitMemberForm({
         <h1 className="mt-6 text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
           부원 지원서
         </h1>
-        <p className="mt-3 text-[15px] text-dusk-ink-600">GDGoC INHA 2026-2 신입 멤버 모집</p>
+        <p className="mt-3 text-[15px] text-dusk-ink-600">
+          GDGoC INHA {semesterLabel} 신입 멤버 모집
+        </p>
 
         <RecruitStepIndicator current={step} maxReached={maxReachedStep} onJump={goTo} />
 
