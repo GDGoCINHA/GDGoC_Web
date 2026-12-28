@@ -36,6 +36,7 @@ import type { MyMemberApplication, UserProfile } from '@/types/profile'
 import { cn } from '@/utils/cn'
 import { formatDateInput } from '@/utils/date'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
+import { formatSemesterLabel } from '@/utils/semester'
 
 /** 이 페이지로 돌아오는 로그인 링크. `trailingSlash: true` 라 끝의 `/` 가 필요하다. */
 const LOGIN_HREF = `/login?next=${encodeURIComponent('/recruit/member/')}`
@@ -178,13 +179,6 @@ const PREVIEW_IDENTITY: Identity = {
   email: 'hong@inha.edu',
   phoneNumber: '01000000000',
   major: 'CSE'
-}
-
-/** 'Y26_2' → '2026-2학기' */
-const formatSemesterLabel = (value?: string | null) => {
-  if (!value) return '-'
-  const matched = /^Y(\d{2})_(\d)$/.exec(value)
-  return matched ? `20${matched[1]}-${matched[2]}학기` : value
 }
 
 const formatDateTime = (value?: string | null) => {
