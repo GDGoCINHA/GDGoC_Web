@@ -32,7 +32,7 @@ import {
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { canManageMembers } from '@/utils/auth/role'
+import { CORE_APPLICATION_MIN_ROLE, canManageMembers } from '@/utils/auth/role'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
 
 type RecruitMemberSummary = {
@@ -126,7 +126,11 @@ const HEADER_LINKS = [
 
 const SIBLING_SCREENS = [
   { label: 'Users', href: '/dashboard/users' },
-  { label: 'Core 지원서', href: '/dashboard/core/application' },
+  {
+    label: 'Core 지원서',
+    href: '/dashboard/core/application',
+    minRole: CORE_APPLICATION_MIN_ROLE
+  },
   { label: 'Core 출석', href: '/dashboard/core/attendance' }
 ]
 
