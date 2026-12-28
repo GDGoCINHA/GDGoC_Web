@@ -6,7 +6,7 @@ import { readClubError } from '@/services/club/clubClient'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
 import MyEventActivitySection from '@/components/eventApplication/MyEventActivitySection'
 import ApplicationDetailModal from '@/components/profile/ApplicationDetailModal'
-import ApplicationStatus from '@/components/profile/ApplicationStatus'
+import ApplicationStatus, { coreApplicationTitle } from '@/components/profile/ApplicationStatus'
 import ProfileCard from '@/components/profile/ProfileCard'
 import ProfileInfoSection from '@/components/profile/ProfileInfoSection'
 import Loader from '@/components/ui/common/Loader'
@@ -16,7 +16,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import {
-  fetchMyCoreApplication,
+  fetchMyCoreApplications,
   fetchMyCoreApplicationDetail,
   fetchMyMemberApplication,
   fetchMyProfile,
@@ -41,7 +41,7 @@ export default function ProfilePage() {
   const { user, setUser } = useAuth()
 
   const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [application, setApplication] = useState<MyCoreApplication | null>(null)
+  const [coreApplications, setCoreApplications] = useState<MyCoreApplication[]>([])
   const [memberApplication, setMemberApplication] = useState<MyMemberApplication | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -52,8 +52,10 @@ export default function ProfilePage() {
   const [uploading, setUploading] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [imageError, setImageError] = useState<string | null>(null)
-  const [openedApplication, setOpenedApplication] = useState<'core' | 'member' | null>(null)
-  const [coreDetail, setCoreDetail] = useState<MyCoreApplicationDetail | null>(null)
+  const [openedApplication, setOpenedApplication] = useState<MyCoreApplication | 'member' | null>(
+    null
+  )
+  const [coreDetails, setCoreDetails] = useState<Record<number, MyCoreApplicationDetail>>({})
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
 
@@ -76,11 +78,11 @@ export default function ProfilePage() {
     const loadApplications = async () => {
       try {
         const [core, member] = await Promise.all([
-          fetchMyCoreApplication(apiClient),
+          fetchMyCoreApplications(apiClient),
           fetchMyMemberApplication(apiClient)
         ])
         if (alive) {
-          setApplication(core)
+          setCoreApplications(core)
           setMemberApplication(member)
         }
       } catch {
@@ -161,22 +163,24 @@ export default function ProfilePage() {
   )
 
   // 목록 응답에는 문항 답변이 없어 상세를 따로 받는다. 한 번 받은 뒤에는 다시 부르지 않는다.
-  const openCoreDetail = useCallback(async () => {
-    if (!application) return
-    setDetailError(null)
-    setOpenedApplication('core')
-    if (coreDetail) return
+  const openCoreDetail = useCallback(
+    async (application: MyCoreApplication) => {
+      setDetailError(null)
+      setOpenedApplication(application)
+      if (coreDetails[application.applicationId]) return
 
-    setDetailLoading(true)
-    try {
-      const detail = await fetchMyCoreApplicationDetail(apiClient, application.applicationId)
-      setCoreDetail(detail)
-    } catch (error) {
-      setDetailError(readClubError(error, '지원서를 불러오지 못했습니다.'))
-    } finally {
-      setDetailLoading(false)
-    }
-  }, [apiClient, application, coreDetail])
+      setDetailLoading(true)
+      try {
+        const detail = await fetchMyCoreApplicationDetail(apiClient, application.applicationId)
+        setCoreDetails((prev) => ({ ...prev, [application.applicationId]: detail }))
+      } catch (error) {
+        setDetailError(readClubError(error, '지원서를 불러오지 못했습니다.'))
+      } finally {
+        setDetailLoading(false)
+      }
+    },
+    [apiClient, coreDetails]
+  )
 
   // 부원 지원서는 목록 응답이 곧 상세다. 추가 호출이 필요 없다.
   const openMemberDetail = useCallback(() => {
@@ -185,6 +189,8 @@ export default function ProfilePage() {
   }, [])
 
   const closeDetail = useCallback(() => setOpenedApplication(null), [])
+
+  const openedCore = openedApplication === 'member' ? null : openedApplication
 
   if (loading) return <Loader isLoading />
   if (forbidden) return <ForbiddenScreen />
@@ -229,11 +235,11 @@ export default function ProfilePage() {
 
         <div className="mt-15">
           <ApplicationStatus
-            application={application}
+            coreApplications={coreApplications}
             memberApplication={memberApplication}
             loading={applicationLoading}
             error={applicationError}
-            onOpenCore={() => void openCoreDetail()}
+            onOpenCore={(application) => void openCoreDetail(application)}
             onOpenMember={openMemberDetail}
           />
         </div>
@@ -245,8 +251,8 @@ export default function ProfilePage() {
 
       {openedApplication !== null ? (
         <ApplicationDetailModal
-          title={openedApplication === 'core' ? '운영진 지원서' : '부원 지원서'}
-          core={openedApplication === 'core' ? coreDetail : null}
+          title={openedCore ? coreApplicationTitle(openedCore) : '부원 지원서'}
+          core={openedCore ? (coreDetails[openedCore.applicationId] ?? null) : null}
           member={openedApplication === 'member' ? memberApplication : null}
           loading={detailLoading}
           error={detailError}

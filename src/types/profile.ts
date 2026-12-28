@@ -28,6 +28,7 @@ export type ApplicationStatusValue = 'SUBMITTED' | 'IN_REVIEW' | 'ACCEPTED' | 'R
 export interface MyCoreApplication {
   applicationId: number
   session: string
+  round: number
   team: string
   resultStatus: ApplicationStatusValue
 }
@@ -35,6 +36,7 @@ export interface MyCoreApplication {
 export interface MyCoreApplicationDetail {
   applicationId: number
   session: string
+  round: number
   snapshot: {
     name: string
     studentId: string
