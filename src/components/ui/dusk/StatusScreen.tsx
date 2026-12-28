@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import EmberBackdrop from '@/components/ui/dusk/EmberBackdrop'
 import gdgocPcLogo from '@public/icons/gdgocIcon/pc.svg'
 
 const BRAND_CLASS = 'flex items-center gap-[11px]'
@@ -45,17 +46,10 @@ export default function StatusScreen({
 
   return (
     <div className="relative flex min-h-svh flex-col justify-between gap-12 overflow-hidden break-keep bg-dusk-base px-[clamp(20px,4vw,44px)] pb-[34px] pt-[30px] font-pretendard text-dusk-ink-100">
+      <EmberBackdrop />
       <div
         aria-hidden
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(120% 86% at 50% 118%, rgba(208,129,85,0.16) 0%, rgba(208,129,85,0) 60%), radial-gradient(90% 70% at 12% 6%, rgba(110,74,134,0.16) 0%, rgba(110,74,134,0) 62%)'
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[6] opacity-[0.28] mix-blend-overlay"
+        className="viewport-backdrop z-[6] opacity-[0.28] mix-blend-overlay"
         style={{
           backgroundImage:
             "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.5'/></svg>\")"
@@ -84,11 +78,12 @@ export default function StatusScreen({
           {title}
         </h1>
         {children}
-        <div className="text-[15px] leading-[1.7] text-dusk-ink-600">{description}</div>
+        <div className="text-[15px] leading-[1.7] text-dusk-ink-300">{description}</div>
         {actions && <div className="mt-3 flex flex-wrap gap-2.5">{actions}</div>}
       </main>
 
-      <div className="relative flex flex-wrap items-center justify-between gap-x-5 gap-y-1 text-[13px] text-dusk-ink-800">
+      {/* 노을이 가장 밝은 자리라 다른 바닥글보다 밝은 글자를 쓴다. */}
+      <div className="relative flex flex-wrap items-center justify-between gap-x-5 gap-y-1 text-[13px] text-dusk-ink-200">
         <span>모두가 함께하는 성장을 꿈꿉니다.</span>
         <span>Inha University</span>
       </div>
