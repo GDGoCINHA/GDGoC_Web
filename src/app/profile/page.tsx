@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
 import MyEventActivitySection from '@/components/eventApplication/MyEventActivitySection'
 import ApplicationDetailModal from '@/components/profile/ApplicationDetailModal'
@@ -9,9 +10,11 @@ import ApplicationStatus from '@/components/profile/ApplicationStatus'
 import ProfileCard from '@/components/profile/ProfileCard'
 import ProfileInfoSection from '@/components/profile/ProfileInfoSection'
 import Loader from '@/components/ui/common/Loader'
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import {
   fetchMyCoreApplication,
   fetchMyCoreApplicationDetail,
@@ -42,6 +45,7 @@ export default function ProfilePage() {
   const [memberApplication, setMemberApplication] = useState<MyMemberApplication | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [applicationLoading, setApplicationLoading] = useState(true)
   const [applicationError, setApplicationError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -60,8 +64,10 @@ export default function ProfilePage() {
       try {
         const data = await fetchMyProfile(apiClient)
         if (alive) setProfile(data)
-      } catch {
-        if (alive) setLoadError('내 정보를 불러오지 못했습니다.')
+      } catch (error) {
+        if (!alive) return
+        if (isPermissionDenied(error)) setForbidden(true)
+        else setLoadError('내 정보를 불러오지 못했습니다.')
       } finally {
         if (alive) setLoading(false)
       }
@@ -123,7 +129,7 @@ export default function ProfilePage() {
         setProfile(updated)
         syncAuthUser(updated)
       } catch (error) {
-        setSaveError('수정에 실패했습니다. 입력값을 확인해 주세요.')
+        setSaveError(readClubError(error, '수정에 실패했습니다. 입력값을 확인해 주세요.'))
         throw error
       } finally {
         setSaving(false)
@@ -143,8 +149,10 @@ export default function ProfilePage() {
           setProfile(next)
           syncAuthUser(next)
         }
-      } catch {
-        setImageError('이미지 변경에 실패했습니다. png·jpg·webp 5MB 이하만 가능합니다.')
+      } catch (error) {
+        setImageError(
+          readClubError(error, '이미지 변경에 실패했습니다. png·jpg·webp 5MB 이하만 가능합니다.')
+        )
       } finally {
         setUploading(false)
       }
@@ -163,8 +171,8 @@ export default function ProfilePage() {
     try {
       const detail = await fetchMyCoreApplicationDetail(apiClient, application.applicationId)
       setCoreDetail(detail)
-    } catch {
-      setDetailError('지원서를 불러오지 못했습니다.')
+    } catch (error) {
+      setDetailError(readClubError(error, '지원서를 불러오지 못했습니다.'))
     } finally {
       setDetailLoading(false)
     }
@@ -179,6 +187,8 @@ export default function ProfilePage() {
   const closeDetail = useCallback(() => setOpenedApplication(null), [])
 
   if (loading) return <Loader isLoading />
+  if (forbidden) return <ForbiddenScreen />
+
   if (loadError) {
     return (
       <main className="min-h-screen">
