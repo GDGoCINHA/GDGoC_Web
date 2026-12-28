@@ -15,7 +15,7 @@ const Loader = ({ isLoading = true }: LoaderProps) => {
     <div
       role="status"
       aria-label="불러오는 중"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-[rgba(20,16,25,0.82)] font-pretendard backdrop-blur-[6px]"
+      className="overlay-bleed fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-[rgba(20,16,25,0.82)] font-pretendard backdrop-blur-[6px]"
     >
       <p className="text-[15px] text-dusk-ink-300">불러오는 중</p>
       <div className="h-0.5 w-[180px] overflow-hidden rounded-full bg-[rgba(240,234,228,0.16)]">

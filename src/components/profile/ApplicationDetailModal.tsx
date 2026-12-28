@@ -140,7 +140,7 @@ export default function ApplicationDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(18,15,22,0.70)] px-4 py-6 backdrop-blur-sm"
+      className="overlay-bleed fixed inset-0 z-50 flex items-center justify-center bg-[rgba(18,15,22,0.70)] px-4 py-6 backdrop-blur-sm"
       onClick={onClose}
     >
       <div

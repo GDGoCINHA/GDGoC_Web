@@ -16,7 +16,7 @@ python scripts/error-pages/generate.py
 | 마크업 | `template.html` |
 | 선 그림, 버튼 동작 | `generate.py` |
 
-디자인은 `src/components/ui/dusk/StatusScreen.tsx`, `StatusFigure.tsx` 를 따른다. 한쪽을 바꾸면 다른 쪽도 맞춘다.
+디자인은 `src/components/ui/dusk/StatusScreen.tsx`, `StatusFigure.tsx`, `EmberBackdrop.tsx` 를 따른다. 한쪽을 바꾸면 다른 쪽도 맞춘다.
 
 ## CloudFront 등록
 

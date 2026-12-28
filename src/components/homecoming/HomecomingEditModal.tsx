@@ -95,7 +95,7 @@ export default function HomecomingEditModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-admin-base/80 px-4 py-6 backdrop-blur-sm">
+    <div className="overlay-bleed fixed inset-0 z-50 flex items-center justify-center bg-admin-base/80 px-4 py-6 backdrop-blur-sm">
       <div
         ref={dialogRef}
         tabIndex={-1}
