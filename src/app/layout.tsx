@@ -21,11 +21,15 @@ const pretendard = localFont({
   fallback: ['system-ui', 'arial']
 })
 
+/**
+ * 아래 폰트는 로고와 이벤트 페이지에서만 쓴다. 루트 레이아웃에서 preload 하면 모든 페이지가
+ * 약 2.9MB 를 먼저 받느라 본문 폰트와 이미지가 밀린다. 꺼 두면 쓰는 페이지에서만 받는다.
+ */
 const googleSansFlex = localFont({
   src: '../../public/fonts/google-sans-flex/google-sans-flex.woff2',
   display: 'swap',
   variable: '--font-local-google-sans-flex',
-  preload: true,
+  preload: false,
   weight: '100 1000',
   style: 'normal',
   fallback: ['Pretendard', 'sans-serif']
@@ -35,7 +39,7 @@ const ocra = localFont({
   src: '../../public/fonts/OCRAExtended.woff2',
   display: 'swap',
   variable: '--font-local-ocra',
-  preload: true,
+  preload: false,
   weight: '400',
   style: 'normal',
   fallback: ['monospace']
@@ -45,7 +49,7 @@ const stardust = localFont({
   src: '../../public/fonts/stardust/Stardust.woff2',
   display: 'swap',
   variable: '--font-local-stardust',
-  preload: true,
+  preload: false,
   weight: '400',
   style: 'normal',
   fallback: ['Pretendard', 'sans-serif']
@@ -55,7 +59,7 @@ const dunggeunmo = localFont({
   src: '../../public/fonts/dunggeunmo/DungGeunMo.woff2',
   display: 'swap',
   variable: '--font-local-dunggeunmo',
-  preload: true,
+  preload: false,
   weight: '400',
   style: 'normal',
   fallback: ['Pretendard', 'sans-serif']
