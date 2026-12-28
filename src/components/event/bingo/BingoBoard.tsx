@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { readClubError } from '@/services/club/clubClient'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
+import RootBackground from '@/components/ui/common/RootBackground'
 
 const CELL_COUNT = 16
 const GRID_COLUMNS = 4
@@ -411,6 +412,7 @@ export default function BingoBoard({
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,#fff2dc_0%,#f7dccf_38%,#f1c8bc_70%,#e8bba8_100%)] px-4 py-8 text-[#34261d] sm:px-6 lg:px-8">
+      <RootBackground color="#e8bba8" />
       <div
         className={`mx-auto flex w-full flex-col gap-6 ${
           editable ? 'max-w-[1128px]' : 'max-w-[720px]'

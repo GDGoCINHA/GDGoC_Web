@@ -16,9 +16,9 @@ export default function DuskShell({ children }: { children: ReactNode }) {
     <div className="relative min-h-screen bg-dusk-base font-pretendard text-dusk-ink-100">
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-0"
+        className="viewport-backdrop z-0"
         style={{
-          background: 'linear-gradient(178deg, #1B1622 0%, #221B28 52%, #2C2028 100%)'
+          background: 'linear-gradient(178deg, #1B1622 0, #221B28 52vh, #2C2028 100vh)'
         }}
       />
       <CursorGlow />

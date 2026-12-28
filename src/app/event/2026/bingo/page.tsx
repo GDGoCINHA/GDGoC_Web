@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
+import RootBackground from '@/components/ui/common/RootBackground'
 
 const TEAM_NUMBERS = Array.from({ length: 10 }, (_, index) => index + 1)
 const API_BASE_URL = process.env.NEXT_PUBLIC_BASE_API_URL
@@ -68,6 +69,7 @@ export default function BingoIndexPage() {
 
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#fff7ee_0%,#f8e7dc_46%,#f3ddd5_100%)] px-4 py-8 text-[#4f382d] sm:px-6 lg:px-8">
+      <RootBackground color="#f3ddd5" />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <section className="overflow-hidden rounded-[2.5rem] border border-[#f0ddd1] bg-[linear-gradient(135deg,rgba(255,252,248,0.92),rgba(250,239,232,0.94))] p-6 shadow-[0_30px_90px_rgba(121,72,53,0.12)] backdrop-blur sm:p-8 lg:p-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">

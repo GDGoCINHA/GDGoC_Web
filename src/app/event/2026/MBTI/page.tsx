@@ -8,6 +8,7 @@ import { FaInstagram } from 'react-icons/fa'
 import { SiNotion } from 'react-icons/si'
 
 import { GdgCheckbox, GdgLogo } from '@/components/ui/design-system'
+import RootBackground from '@/components/ui/common/RootBackground'
 import mbtiTypeMetaRaw from './mbtiTypeMeta.json'
 
 type Axis = 'LC' | 'PS' | 'TU' | 'IF'
@@ -1074,6 +1075,7 @@ export default function MbtiEventPage() {
 
   return (
     <main className="min-h-screen bg-white text-black">
+      <RootBackground color="#ffffff" />
       <HeaderWithBack
         onBack={handleBack}
         backgroundClassName={
@@ -1581,7 +1583,7 @@ export default function MbtiEventPage() {
         ) : null}
 
         {stage === 'result' && result && isShortPreviewOpen ? (
-          <div className="fixed inset-0 z-50 bg-black/25 px-4 py-8">
+          <div className="overlay-bleed fixed inset-0 z-50 bg-black/25 px-4 py-8">
             <div className="mx-auto flex w-full max-w-[375px] flex-col gap-4">
               <div className="relative">
                 <button
@@ -1611,7 +1613,7 @@ export default function MbtiEventPage() {
         ) : null}
 
         {isPolicyModalOpen ? (
-          <div className="fixed inset-0 z-40 bg-black/20">
+          <div className="overlay-bleed fixed inset-0 z-40 bg-black/20">
             <div className="mx-auto mt-[182px] w-full max-w-[375px] px-4">
               <section className="rounded-lg bg-white p-4 shadow-[0_0_4px_rgba(30,30,30,0.25)]">
                 <div className="flex items-center justify-between">
