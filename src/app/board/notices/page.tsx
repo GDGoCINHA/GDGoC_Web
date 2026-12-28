@@ -12,6 +12,7 @@ import { PinnedNoticeModal } from '@/components/board/PinnedNoticeModal'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { BoardPageHeader } from '@/components/board/BoardPageHeader'
 import { DUSK_GHOST_BUTTON, DUSK_PRIMARY_BUTTON } from '@/components/ui/dusk/DuskForm'
+import { WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -65,7 +66,7 @@ export default function NoticeBoardListPage() {
     setLoading(true)
     setError(null)
 
-    // 로그인했으면 항상 토큰을 실어 보낸다. CORE 이상이면 서버가 자기
+    // 로그인했으면 항상 토큰을 실어 보낸다. 작성자와 CORE 이상에게는 서버가
     // 임시저장(isPublished=false)까지 함께 내려준다.
     fetchNoticeList({ page, size: 15, searchType, keyword: submittedKeyword }, apiClient)
       .then((result) => {
@@ -108,13 +109,18 @@ export default function NoticeBoardListPage() {
           <span className="min-w-0 overflow-hidden text-ellipsis pc:whitespace-nowrap mobile:line-clamp-2">
             {item.title}
           </span>
-          {/* 서버가 CORE 미만에게는 미공개 글을 아예 주지 않으므로, 이 배지가 보인다는 건
-              보는 사람이 CORE 이상이라는 뜻이다. */}
+          {/* 서버가 미공개 글은 작성자와 CORE 이상에게만 준다. */}
           {!item.isPublished && (
             <span className="shrink-0 text-xs text-dusk-ink-800">임시저장</span>
           )}
         </span>
       )
+    },
+    {
+      key: 'semester',
+      header: '학기',
+      render: (item) => <WrittenSemesterTag semester={item.semester} />,
+      className: 'w-44'
     },
     {
       key: 'author',
@@ -203,6 +209,7 @@ export default function NoticeBoardListPage() {
                   </span>
                   <NoticeCategoryTag category={notice.category} />
                   <span className="min-w-0 flex-1 truncate">{notice.title}</span>
+                  <WrittenSemesterTag semester={notice.semester} />
                   <span className="shrink-0 text-[13px] text-dusk-ink-800 mobile:hidden">
                     {notice.authorName}
                   </span>

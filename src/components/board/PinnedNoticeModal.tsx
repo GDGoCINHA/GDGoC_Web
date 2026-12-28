@@ -5,6 +5,7 @@ import { Reorder } from 'framer-motion'
 import { useCallback, useEffect, useState } from 'react'
 
 import { DUSK_CANCEL_BUTTON, DUSK_INPUT, DUSK_SUBMIT_BUTTON } from '@/components/ui/dusk/DuskForm'
+import { WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import { NoticeCategoryTag } from '@/components/board/NoticeCategoryTag'
 import {
   fetchNoticeList,
@@ -169,6 +170,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
                       <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                         {notice.title}
                       </span>
+                      <WrittenSemesterTag semester={notice.semester} />
                       <button
                         type="button"
                         onClick={() => handleRemove(notice.id)}
@@ -212,6 +214,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
                     <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                       {notice.title}
                     </span>
+                    <WrittenSemesterTag semester={notice.semester} />
                     <button
                       type="button"
                       onClick={() => handleAdd(notice)}

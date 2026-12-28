@@ -11,6 +11,7 @@ import { BoardContent } from '@/components/board/BoardContent'
 import { NoticeCategoryTag } from '@/components/board/NoticeCategoryTag'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
+import { PastSemesterNotice, WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -67,7 +68,7 @@ export default function NoticeBoardDetailPage() {
     setError(null)
     setNotFound(false)
 
-    // 미공개 글은 서버가 CORE 미만에게 404를 준다. CORE 이상은 자기 초안까지 열린다.
+    // 미공개 글은 서버가 작성자와 CORE 이상에게만 준다. 나머지는 404 다.
     fetchNoticeDetail(id, apiClient)
       .then((data) => {
         if (alive) setDetail(data)
@@ -164,7 +165,8 @@ export default function NoticeBoardDetailPage() {
           <h1 className="break-keep text-[clamp(25px,3vw,38px)] font-semibold leading-[1.3] tracking-[-0.03em]">
             {detail.title}
           </h1>
-          <div className="flex flex-wrap gap-[18px] text-[13px] text-dusk-ink-800">
+          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-[13px] text-dusk-ink-800">
+            <WrittenSemesterTag semester={detail.semester} />
             <span>{detail.authorName}</span>
             <span>{formatDate(detail.createdAt)}</span>
             {/* 조회수는 서버가 상세 조회마다 +1 한다. 이 값은 이번 조회가 반영된 뒤의 수치다. */}
@@ -172,14 +174,12 @@ export default function NoticeBoardDetailPage() {
           </div>
         </div>
 
+        <PastSemesterNotice semester={detail.semester} />
+
         <BoardContent content={detail.content} />
 
         <AttachmentList attachments={detail.attachments} />
 
-        {/* 서버의 실제 규칙은 '작성자 본인 또는 ORGANIZER 이상'으로 더 좁다
-            (NoticeBoardService.requireAuthorOrOrganizer). 상세 응답이 authorId를 주지
-            않아 프론트가 '본인인가'를 판정할 수 없으므로 넓게 보여주고 거부는 서버 403에
-            맡긴다. 이 분기는 방어가 아니라 편의다. */}
         {canManage && (
           <div className="flex gap-3 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
             <Link href={`/board/notices/edit?id=${detail.id}`} className={DUSK_GHOST_BUTTON}>
