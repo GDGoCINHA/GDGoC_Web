@@ -206,6 +206,18 @@
     }
   }
 
+  /*
+    한 화면짜리 상태 화면은 스크롤로 색을 바꿀 수 없다. 처음부터 끝색으로 두어
+    하단 바 뒤를 채우고, 당겼을 때 위쪽에 끝색이 드러나지 않게 튕김을 막는다.
+  */
+  @supports (-webkit-touch-callout: none) {
+    :root:has(.ios-top-guard) {
+      animation: none;
+      background-color: var(--bar-color);
+      overscroll-behavior-y: none;
+    }
+  }
+
   *,
   ::before,
   ::after {
@@ -279,28 +291,12 @@
   }
 }
 
-/*
-  스크롤할 내용이 없는 화면은 바 뒤로 이어질 문서가 없어 루트 배경이 드러난다.
-  화면 틀 아래로 바 높이만큼 문서를 더 둔다. 40px 은 바가 접힌 뒤에도 남기는 여유다.
-*/
-@utility ios-bar-overscan {
-  display: none;
-  position: absolute;
-  inset: 100% 0 auto;
-  height: calc(100lvh - 100svh + 40px);
-  pointer-events: none;
-  background-color: var(--bar-color);
-  @supports (-webkit-touch-callout: none) {
-    display: block;
-  }
-}
-
-/* 고정 헤더가 없는 화면에서 주소창 뒤를 바탕색으로 붙들어 둔다. 헤더의 ios-solid-header 와 같은 역할. */
+/* 고정 헤더가 없는 화면에서 주소창 뒤를 바탕색으로 붙들어 둔다. 루트의 끝색이 위로 비치지 않게 한다. */
 @utility ios-top-guard {
   display: none;
   position: fixed;
   inset: 0 0 auto;
-  height: 12px;
+  height: 24px;
   pointer-events: none;
   background-color: var(--color-dusk-base);
   @supports (-webkit-touch-callout: none) {
