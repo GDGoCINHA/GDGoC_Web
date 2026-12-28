@@ -35,7 +35,7 @@ export default function HeroSection() {
         fill
         priority
         sizes="100vw"
-        className="object-cover"
+        className="ios-bottom-fade object-cover"
         style={{
           objectPosition: `50% ${hero.photo.focusY}%`,
           filter: 'saturate(0.82) contrast(1.02)'
@@ -48,7 +48,7 @@ export default function HeroSection() {
       */}
       <div
         aria-hidden
-        className="absolute inset-0"
+        className="ios-bottom-fade absolute inset-0"
         style={{
           background:
             'linear-gradient(178deg, rgba(25,20,30,0.80) 0%, rgba(31,25,36,0.66) 38%, rgba(47,34,37,0.82) 100%)'

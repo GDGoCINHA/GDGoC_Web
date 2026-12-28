@@ -125,7 +125,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
 
   return (
     <div
-      className="overlay-bleed fixed inset-0 z-50 flex items-center justify-center bg-[rgba(12,9,15,0.72)] px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(12,9,15,0.72)] px-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="상단 고정 관리"

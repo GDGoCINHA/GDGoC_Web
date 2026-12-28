@@ -205,25 +205,60 @@
 /* ========================================================================
    Viewport Utilities
 
-   iOS Safari 는 하단 바 뒤로도 페이지를 보여주는데 `fixed inset-0` 은 바 위에서 끝난다.
-   화면을 덮는 고정 레이어는 아래 둘 중 하나로 바 뒤까지 칠한다.
+   화면에 고정된 배경 레이어. 스크롤에 따라 조금 움직여도 모서리가 드러나지 않게
+   화면보다 길게 둔다. 그래서 그라디언트의 세로 치수는 % 가 아니라 vh 로 적는다.
+
+   `@supports (-webkit-touch-callout: none)` 은 iOS 의 WebKit 에서만 참이다.
    ======================================================================== */
 
-/* 고정 배경. 레이어가 화면보다 길므로 그라디언트의 세로 치수는 % 가 아니라 vh 로 적는다. */
 @utility viewport-backdrop {
   position: fixed;
   inset: 0 0 -25vh;
   pointer-events: none;
+  --backdrop-lift: 0vh;
+
+  /* iOS 의 vh 는 도구 막대가 접힌 높이다. 펼쳐진 만큼 올려야 노을이 화면 아래 끝에 온다. */
+  @supports (-webkit-touch-callout: none) {
+    --backdrop-lift: calc(100lvh - 100svh);
+  }
 }
 
-/* 모달·로더의 `fixed inset-0` 막. 가운데 정렬이 어긋나지 않게 막의 색만 아래로 잇는다. */
-@utility overlay-bleed {
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 25vh;
-    background: inherit;
+/* iOS Safari 하단 바 뒤까지 배경을 잇는 두 층. BottomBarBlend 에서만 쓴다. */
+@utility ios-bar-fade {
+  display: none;
+  position: fixed;
+  inset: auto 0 0;
+  height: 30vh;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--bar-color) 12px,
+    color-mix(in srgb, var(--bar-color) 74%, transparent) 30%,
+    color-mix(in srgb, var(--bar-color) 26%, transparent) 65%,
+    transparent
+  );
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
+/* Safari 는 높이가 10px 을 넘는 요소의 배경색만 읽는다. */
+@utility ios-bar-edge {
+  display: none;
+  position: fixed;
+  inset: auto 0 0;
+  height: 12px;
+  pointer-events: none;
+  background-color: var(--bar-color);
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
+/* 첫 화면을 꽉 채우는 사진. iOS 에서 하단 바에 닿기 전에 뒤의 고정 배경으로 넘어간다. */
+@utility ios-bottom-fade {
+  @supports (-webkit-touch-callout: none) {
+    mask-image: linear-gradient(to bottom, #000 70%, rgb(0 0 0 / 0.5) 86%, transparent 99%);
   }
 }
 

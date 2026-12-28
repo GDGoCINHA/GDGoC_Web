@@ -288,7 +288,7 @@ export default function LoginPage() {
           사진 레이어. 모바일에서는 화면 전체를 덮고, 1024px 부터 패널(496px) 왼쪽만 덮는다.
           768px(`pc:`)에서 가르면 사진 자리가 270px 남짓으로 찌그러져 분할 기준을 따로 잡았다.
         */}
-        <div aria-hidden className="absolute inset-0 min-[1024px]:right-[496px]">
+        <div aria-hidden className="ios-bottom-fade absolute inset-0 min-[1024px]:right-[496px]">
           <Image
             src={hero.photo.src}
             alt=""
