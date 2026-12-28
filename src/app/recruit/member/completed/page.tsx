@@ -17,7 +17,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px]">
+    <div className="flex flex-col gap-2 rounded-[14px] border border-white/12 px-5 py-[18px]">
       {children}
     </div>
   )
@@ -92,10 +92,10 @@ export default function RecruitSubmit() {
   const memberSchedule = useMemberSchedule()
 
   return (
-    <main className="mx-auto w-full max-w-[760px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
+    <main className="gdg-page max-w-[680px] pb-[100px] pt-14 mobile:pt-8">
       <div className="flex items-center gap-3">
         <GdgLogo mode="auto" />
-        <h1 className="text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
+        <h1 className="text-[clamp(26px,3vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
           {isFromRecruit ? 'GDGoC INHA 지원 완료' : 'GDGoC INHA 일정 안내'}
         </h1>
       </div>

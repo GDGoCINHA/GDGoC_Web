@@ -30,7 +30,7 @@ const SEARCH_TYPE_OPTIONS = [
 
 export default function NoticeBoardListPage() {
   const router = useRouter()
-  const { user } = useAuth()
+  const { user, authReady } = useAuth()
   const { apiClient } = useAuthenticatedApi()
 
   const [page, setPage] = useState(0)
@@ -53,9 +53,9 @@ export default function NoticeBoardListPage() {
   const isLoggedIn = Boolean(user)
 
   useEffect(() => {
-    if (isLoggedIn) return
+    if (!authReady || isLoggedIn) return
     router.replace(`/login?next=${encodeURIComponent('/board/notices/')}`)
-  }, [isLoggedIn, router])
+  }, [authReady, isLoggedIn, router])
 
   useEffect(() => {
     // 게이트가 로그인으로 보내는 중이다. 여기서 조회하면 토큰 없이 나간다.
@@ -143,7 +143,9 @@ export default function NoticeBoardListPage() {
   if (!isLoggedIn) {
     return (
       <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">로그인이 필요한 게시판입니다.</p>
+        <p className="text-base text-dusk-ink-600">
+          {authReady ? '로그인이 필요한 게시판입니다.' : '게시판을 불러오는 중입니다.'}
+        </p>
       </main>
     )
   }
@@ -151,8 +153,11 @@ export default function NoticeBoardListPage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
-      <div className="mx-auto w-full max-w-[1120px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-14">
-        <BoardPageHeader title="공지사항" totalCount={meta?.totalElements}>
+      <div className="gdg-page space-y-6 pb-24 pt-14 mobile:pt-8">
+        <BoardPageHeader
+          title="공지사항"
+          description="모집 일정과 커뮤니티 운영 소식을 확인하세요."
+        >
           {canWrite && (
             <Link href="/board/notices/trash/" className={DUSK_GHOST_BUTTON}>
               휴지통
@@ -175,6 +180,7 @@ export default function NoticeBoardListPage() {
         </BoardPageHeader>
 
         <BoardSearchBar
+          totalCount={meta?.totalElements}
           searchType={searchType}
           keyword={keyword}
           searchTypeOptions={SEARCH_TYPE_OPTIONS}
@@ -191,14 +197,14 @@ export default function NoticeBoardListPage() {
         {/* 고정 공지는 size=15와 별개 필드이며, 아래 일반 목록에도 같은 글이 나올 수 있다.
             구형 게시판의 통상적 동작이고 백엔드 설계 §7.1이 의도한 것이다. */}
         {pinned.length > 0 && (
-          <ul className="flex flex-col gap-2 rounded-[14px] border border-dusk-line px-[18px] py-4">
+          <ul className="flex flex-col divide-y divide-gray-200 rounded-xl bg-gray-50 px-[18px]">
             {pinned.map((notice) => (
               <li key={notice.id}>
                 <Link
                   href={`/board/notices/detail?id=${notice.id}`}
-                  className="flex items-center gap-3 py-[5px] text-[15px] text-dusk-ink-100 transition-colors hover:text-ember"
+                  className="flex items-center gap-3 py-4 text-[15px] text-dusk-ink-100 transition-colors hover:text-ember"
                 >
-                  <span aria-hidden className="shrink-0 text-sm text-ember">
+                  <span aria-hidden className="shrink-0 text-sm text-[#ff9c91]">
                     고정
                   </span>
                   <NoticeCategoryTag category={notice.category} />
@@ -219,11 +225,11 @@ export default function NoticeBoardListPage() {
             에러 메시지와 나란히 떠서, 못 불러온 것인지 정말 없는 것인지 구분이 안 된다. */}
         {!loading && !error && (
           <BoardList
+            emptyMessage={submittedKeyword ? '검색 결과가 없습니다.' : '등록된 글이 없습니다.'}
             items={items}
             columns={columns}
             getRowKey={(item) => item.id}
             onRowClick={(item) => router.push(`/board/notices/detail?id=${item.id}`)}
-            emptyMessage="등록된 공지가 없습니다."
           />
         )}
 

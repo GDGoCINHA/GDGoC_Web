@@ -134,7 +134,7 @@ export default function AnonymousIdentityFields({
 
       <PrivacyPolicyNotice target="event" showTitle={false} compact />
 
-      <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-white/12 px-[18px] py-4">
         <input
           type="checkbox"
           checked={value.privacyAgreed}

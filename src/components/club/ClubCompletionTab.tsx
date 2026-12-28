@@ -48,10 +48,10 @@ export const WEEK_LABEL: Record<ClubWeekState, string> = {
 }
 
 const WEEK_CLASS: Record<ClubWeekState, string> = {
-  SATISFIED: 'bg-[rgba(134,192,143,0.16)] text-signal-ok',
-  MISSED: 'bg-[rgba(217,117,106,0.16)] text-signal-err',
+  SATISFIED: 'bg-signal-ok/16 text-signal-ok',
+  MISSED: 'bg-signal-err/16 text-signal-err',
   REST: 'border border-dashed border-dusk-line-dashed text-dusk-ink-700',
-  PENDING_REVIEW: 'bg-[rgba(224,162,78,0.14)] text-tag-event',
+  PENDING_REVIEW: 'bg-yellow/14 text-tag-event',
   CURRENT: 'border border-ember text-dusk-ink-100',
   UPCOMING: 'border border-dusk-line-soft text-dusk-ink-800'
 }
@@ -180,7 +180,7 @@ export function ClubCompletionTab({
           {data.warnings.map((warning) => (
             <span
               key={warning}
-              className="rounded-full bg-[rgba(224,162,78,0.14)] px-2.5 py-[3px] text-xs text-tag-event"
+              className="rounded-full bg-yellow/14 px-2.5 py-[3px] text-xs text-tag-event"
             >
               {CLUB_WARNING_LABEL[warning]}
             </span>

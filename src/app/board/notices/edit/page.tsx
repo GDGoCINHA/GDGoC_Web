@@ -174,7 +174,7 @@ export default function NoticeBoardEditPage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
-      <div className="mx-auto w-full max-w-[720px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-11">
+      <div className="gdg-page max-w-[648px] pb-[100px] pt-11 mobile:pt-6">
         <BoardFormHeader backHref="/board/notices/" title="공지사항 수정" />
 
         <div className="mt-[34px] flex flex-col gap-[22px]">

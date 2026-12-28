@@ -110,7 +110,11 @@ function StepBar({
   onStepClick: (step: RecruitStep) => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div
+      role="group"
+      aria-label="지원 단계"
+      className="grid grid-cols-4 gap-1 rounded-2xl border border-gray-200 bg-gray-50 p-1"
+    >
       {STEPS.map((step, index) => {
         const stepIndex = index as RecruitStep
         const isCurrent = stepIndex === currentStep
@@ -118,24 +122,23 @@ function StepBar({
         const isClickable = stepIndex <= maxReachedStep
 
         return (
-          <div key={step} className="flex items-center gap-2">
-            {index > 0 && <span className="hidden text-dusk-ink-800 min-[420px]:inline">·</span>}
-            <button
-              type="button"
-              onClick={() => onStepClick(stepIndex)}
-              disabled={!isClickable}
-              className={cn(
-                'whitespace-nowrap rounded-full px-3 py-[9px] text-[13px] transition-colors min-[420px]:px-4 min-[420px]:text-sm',
-                isCurrent
-                  ? 'bg-ember text-ember-ink'
-                  : isClickable
-                    ? 'cursor-pointer text-dusk-ink-500 hover:text-dusk-ink-100'
-                    : 'cursor-not-allowed text-dusk-ink-700'
-              )}
-            >
-              {step}
-            </button>
-          </div>
+          <button
+            key={step}
+            aria-current={isCurrent ? 'step' : undefined}
+            type="button"
+            onClick={() => onStepClick(stepIndex)}
+            disabled={!isClickable}
+            className={cn(
+              'min-h-11 whitespace-nowrap rounded-xl py-2 text-[13px] transition-colors min-[420px]:text-sm',
+              isCurrent
+                ? 'bg-white font-semibold text-black'
+                : isClickable
+                  ? 'cursor-pointer text-gray-800 hover:bg-gray-100 hover:text-white'
+                  : 'cursor-not-allowed text-dusk-ink-700'
+            )}
+          >
+            {step}
+          </button>
         )
       })}
     </div>
@@ -177,7 +180,7 @@ function TextareaField({
         maxLength={maxLength}
         rows={rows}
         placeholder="내용을 입력해 주세요."
-        className={cn(DUSK_TEXTAREA, error && 'border-[rgba(196,88,74,0.6)]')}
+        className={cn(DUSK_TEXTAREA, error && 'border-red/60')}
       />
       <span className="self-end text-[13px] text-dusk-ink-800">
         {value.length} / {maxLength}
@@ -280,7 +283,7 @@ export default function RecruitCore() {
     return () => {
       active = false
     }
-  }, [apiClient, router])
+  }, [apiClient, formatInput, router])
 
   const validateStep = (step: RecruitStep) => {
     const nextErrors: Record<string, boolean> = {}
@@ -461,14 +464,14 @@ export default function RecruitCore() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[760px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
+    <main className="gdg-page max-w-[680px] pb-[100px] pt-14 mobile:pt-8">
       <Link
         href="/recruit/"
         className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
       >
         ← 지원 종류 선택
       </Link>
-      <h1 className="mt-6 text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
+      <h1 className="mt-6 text-[clamp(26px,3vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
         운영진(Core) 지원서
       </h1>
       <p className="mt-3 text-[15px] text-dusk-ink-600">GDGoC INHA {semesterLabel} 운영진 모집</p>
@@ -484,7 +487,7 @@ export default function RecruitCore() {
       <form onSubmit={handleSubmit} noValidate>
         {currentStep === 0 ? (
           <div className="mt-[34px] flex flex-col gap-5">
-            <ul className="flex list-disc flex-col gap-1 rounded-[14px] border border-[rgba(240,234,228,0.12)] py-4 pl-9 pr-5 text-sm leading-[1.7] text-dusk-ink-300">
+            <ul className="flex list-disc flex-col gap-1 rounded-[14px] border border-white/12 py-4 pl-9 pr-5 text-sm leading-[1.7] text-dusk-ink-300">
               <li>
                 아래 정보는 회원가입 시 입력한 정보를 기반으로 <b>자동 입력</b>됩니다.
               </li>
@@ -527,7 +530,7 @@ export default function RecruitCore() {
                 onChange={(event) =>
                   setFormData((prev) => ({ ...prev, major: event.target.value }))
                 }
-                className={cn(DUSK_SELECT, errors.major && 'border-[rgba(196,88,74,0.6)]')}
+                className={cn(DUSK_SELECT, errors.major && 'border-red/60')}
               >
                 <option value="" className={DUSK_OPTION}>
                   주전공을 선택해 주세요.
@@ -554,7 +557,7 @@ export default function RecruitCore() {
                 value={formData.phone}
                 onChange={(e) => handleInputValueChange('phone', e.target.value)}
                 placeholder="전화번호를 입력해 주세요."
-                className={cn(DUSK_INPUT, errors.phone && 'border-[rgba(196,88,74,0.6)]')}
+                className={cn(DUSK_INPUT, errors.phone && 'border-red/60')}
               />
             </DuskField>
           </div>
@@ -633,7 +636,7 @@ export default function RecruitCore() {
               {formData.files.map((file, index) => (
                 <div
                   key={`${file.name}-${index}`}
-                  className="flex items-center gap-3 rounded-[10px] bg-[rgba(240,234,228,0.06)] px-4 py-[9px] text-[15px] text-dusk-ink-100"
+                  className="flex items-center gap-3 rounded-[10px] bg-white/6 px-4 py-[9px] text-[15px] text-dusk-ink-100"
                 >
                   <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                     {file.name}
@@ -662,7 +665,7 @@ export default function RecruitCore() {
               <button
                 type="button"
                 onClick={() => document.getElementById('portfolio')?.click()}
-                className="w-full rounded-xl border border-[rgba(240,234,228,0.22)] px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:bg-[rgba(208,129,85,0.06)]"
+                className="w-full rounded-xl border border-white/22 px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-blue/60 hover:bg-blue/6"
               >
                 + 파일 선택
               </button>
@@ -674,7 +677,7 @@ export default function RecruitCore() {
           <div className="mt-[34px] flex flex-col gap-4">
             <RecruitScheduleCard />
 
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-white/12 px-[18px] py-4">
               <input
                 type="checkbox"
                 checked={scheduleChecked}
@@ -696,7 +699,7 @@ export default function RecruitCore() {
           <div className="mt-[34px] flex flex-col gap-4">
             <PrivacyPolicyNotice target="core" showTitle={false} compact />
 
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-white/12 px-[18px] py-4">
               <input
                 type="checkbox"
                 checked={agreementChecked}

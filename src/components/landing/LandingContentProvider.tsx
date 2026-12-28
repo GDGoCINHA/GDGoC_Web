@@ -14,6 +14,8 @@ import type { LandingContentDocument } from '@/types/landing'
  */
 const LandingContentContext = createContext<LandingContentDocument>(LANDING_CONTENT_FALLBACK)
 
+export const LandingDraftProvider = LandingContentContext.Provider
+
 export function LandingContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<LandingContentDocument>(() => ({
     ...LANDING_CONTENT_FALLBACK,

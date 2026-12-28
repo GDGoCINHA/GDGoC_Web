@@ -127,7 +127,7 @@ export default function ClubScheduleEditPage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7 px-[clamp(20px,5vw,44px)] pb-[100px] pt-11 mobile:pt-6">
+      <div className="gdg-page flex max-w-[648px] flex-col gap-7 pb-[100px] pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={backHref} label={back.label} />
           <h1 className="mt-6 text-[clamp(25px,3vw,36px)] font-semibold leading-[1.3] tracking-[-0.03em]">
@@ -200,7 +200,7 @@ export default function ClubScheduleEditPage() {
 
             {message && <p className="text-sm text-signal-err">{message}</p>}
 
-            <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+            <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-black from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
               {isEdit ? (
                 <button
                   type="button"

@@ -92,7 +92,7 @@ function GlobalCard({ item }: { item: ClubFeedItem }) {
         <div className="relative overflow-hidden bg-dusk-slot">
           {photos[2] && <Photo url={photos[2]} className="absolute inset-0" />}
           {photos.length > 3 && (
-            <span className="absolute inset-0 flex items-center justify-center bg-[rgba(27,22,34,0.55)] text-[13px] text-dusk-ink-200">
+            <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[13px] text-dusk-ink-200">
               +{photos.length - 3}
             </span>
           )}

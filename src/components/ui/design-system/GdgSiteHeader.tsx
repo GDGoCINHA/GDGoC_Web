@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { User } from 'lucide-react'
 
 import DuskBrand from '@/components/ui/common/DuskBrand'
+import HeaderApplyLink from '@/components/ui/common/HeaderApplyLink'
 import { useAuth } from '@/hooks/useAuth'
 import { canOpenDashboard } from '@/utils/auth/role'
 import { cn } from '@/utils/cn'
@@ -36,6 +37,7 @@ function useIsActive() {
   return (url: string) => {
     const base = url.endsWith('/') ? url.slice(0, -1) : url
     // '/' 는 접두사로 비교하면 모든 경로에서 켜진다
+    if (base === '/board/events' && (pathname === '/board' || pathname === '/board/')) return true
     if (!base) return pathname === '/'
     return pathname === base || pathname.startsWith(`${base}/`)
   }
@@ -49,7 +51,7 @@ const PROFILE_URL = '/profile/'
  * 일반 메뉴와 섞여 보이면 안 되고, 강조색(ember)은 지원하기 같은 주 행동 몫이다.
  */
 const ADMIN_ENTRY_CLASS =
-  'inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.22)] px-3.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:text-dusk-ink-100'
+  'inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-white/22 px-3.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-blue/60 hover:text-dusk-ink-100'
 
 export function GdgSiteHeader({
   menus,
@@ -63,6 +65,9 @@ export function GdgSiteHeader({
   const { user } = useAuth()
   const resolvedMenus = menus ?? DEFAULT_MENUS
   const resolvedActionMenus = actionMenus ?? (actionMenu ? [actionMenu] : [])
+  const showApply =
+    resolvedActionMenus.some(({ url }) => url === PROFILE_URL || url.startsWith('/login')) &&
+    !resolvedMenus.some(({ url }) => url.startsWith('/recruit'))
   // 화면에서 숨기는 것일 뿐 막는 것은 대시보드 가드와 서버다
   const showAdminEntry = canOpenDashboard(user?.userRole)
 
@@ -72,15 +77,15 @@ export function GdgSiteHeader({
   return (
     <header
       className={cn(
-        'ios-solid-header sticky top-0 z-40 w-full border-b border-b-[rgba(240,234,228,0.08)] bg-[rgba(27,22,34,0.72)] backdrop-blur-[18px] pc:h-[68px]',
+        'ios-solid-header sticky top-0 z-40 w-full border-b border-gray-200 bg-black/95 backdrop-blur-md pc:h-[72px]',
         className
       )}
     >
       <div className="hidden h-full pc:block">
-        <div className="flex h-full items-center justify-between gap-6 px-[clamp(20px,4vw,44px)]">
+        <div className="gdg-page flex h-full items-center justify-between gap-4">
           <DuskBrand href={brandHref} />
 
-          <nav className="flex items-center gap-[clamp(12px,2vw,28px)]">
+          <nav className="flex items-center gap-[clamp(12px,1.8vw,32px)]">
             {resolvedMenus.map((menu) => {
               const active = isActive(menu.url)
               return (
@@ -91,7 +96,7 @@ export function GdgSiteHeader({
                   className={cn(
                     'whitespace-nowrap border-b-2 pb-[3px] text-[15px] transition-colors',
                     active
-                      ? 'border-b-ember text-dusk-ink-100'
+                      ? 'border-b-blue text-dusk-ink-100'
                       : 'border-b-transparent text-dusk-ink-500 hover:text-dusk-ink-100'
                   )}
                 >
@@ -108,6 +113,7 @@ export function GdgSiteHeader({
                 {menu.label}
               </Link>
             ))}
+            {showApply && <HeaderApplyLink />}
             {showAdminEntry && (
               <Link href="/dashboard/" className={ADMIN_ENTRY_CLASS}>
                 운영
@@ -118,7 +124,12 @@ export function GdgSiteHeader({
       </div>
 
       <div className="pc:hidden">
-        <div className="flex h-14 items-center justify-between gap-3 px-5">
+        <div
+          className={cn(
+            'flex h-14 items-center justify-between gap-3 px-4',
+            showApply && 'max-[399px]:[&>a>span]:hidden'
+          )}
+        >
           <DuskBrand href={brandHref} />
           <div className="flex items-center gap-2">
             {showAdminEntry && (
@@ -143,15 +154,16 @@ export function GdgSiteHeader({
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="inline-flex h-10 items-center px-2 text-[15px] text-dusk-ink-300"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-300 px-4 text-sm font-medium text-white"
               >
-                로그인
+                <User size={16} aria-hidden /> 로그인
               </Link>
             )}
+            {showApply && <HeaderApplyLink />}
           </div>
         </div>
 
-        <nav aria-label="메뉴" className="no-scrollbar flex h-11 overflow-x-auto px-3">
+        <nav aria-label="메뉴" className="no-scrollbar flex h-11 overflow-x-auto px-1">
           {mobileTabs.map((menu) => {
             const active = isActive(menu.url)
             return (
@@ -162,7 +174,7 @@ export function GdgSiteHeader({
                 className={cn(
                   'flex shrink-0 items-center border-b-2 px-3 text-[15px] transition-colors',
                   active
-                    ? 'border-b-ember text-dusk-ink-100'
+                    ? 'border-b-blue text-dusk-ink-100'
                     : 'border-b-transparent text-dusk-ink-500'
                 )}
               >

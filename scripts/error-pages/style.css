@@ -9,7 +9,7 @@
 }
 html {
   height: 100%;
-  background: #1b1622;
+  background: #1e1e1e;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
@@ -25,8 +25,8 @@ body {
   padding: calc(30px + env(safe-area-inset-top))
     max(clamp(20px, 4vw, 44px), env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom))
     max(clamp(20px, 4vw, 44px), env(safe-area-inset-left));
-  background: #1b1622;
-  color: #f0eae4;
+  background: #1e1e1e;
+  color: #f0f0f0;
   font-family: 'Pretendard Error', Pretendard, system-ui, sans-serif;
   line-height: 1.5;
   word-break: keep-all;
@@ -50,7 +50,7 @@ body::after {
   position: absolute;
   z-index: -3;
   inset: 0;
-  background-color: #704634;
+  background-color: #1e1e1e;
 }
 /* 주소창 뒤를 바탕색으로 붙들어 둔다. */
 .top-guard {
@@ -60,7 +60,7 @@ body::after {
   inset: 0 0 auto;
   height: 24px;
   pointer-events: none;
-  background-color: #1b1622;
+  background-color: #1e1e1e;
 }
 .bar-fade {
   display: none;
@@ -69,7 +69,7 @@ body::after {
   inset: 70svh 0 auto;
   height: calc(30svh + 50vh);
   pointer-events: none;
-  background-color: #704634;
+  background-color: #1e1e1e;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -102,7 +102,7 @@ body::after {
     당겼을 때 위쪽에 그 색이 드러나지 않게 튕김을 막는다.
   */
   html {
-    background: #704634;
+    background: #1e1e1e;
     overscroll-behavior-y: none;
   }
   body {
@@ -112,19 +112,7 @@ body::after {
 }
 body::before {
   z-index: -2;
-  background:
-    radial-gradient(
-      120% 70vh at 62% calc(104vh - var(--backdrop-lift)),
-      rgba(214, 124, 74, 0.42) 0%,
-      rgba(214, 124, 74, 0.1) 42%,
-      rgba(214, 124, 74, 0) 68%
-    ),
-    radial-gradient(
-      80% 46vh at 14% calc(96vh - var(--backdrop-lift)),
-      rgba(126, 90, 120, 0.3) 0%,
-      rgba(126, 90, 120, 0) 62%
-    ),
-    linear-gradient(178deg, #1b1622 0, #221b28 42vh, #302227 74vh, #422a24 100vh);
+  background: radial-gradient(#424242 1px, transparent 1px) 50% 0 / 22px 22px;
 }
 body::after {
   z-index: -2;
@@ -137,7 +125,7 @@ a {
   text-decoration: none;
 }
 a:focus-visible {
-  outline: 2px solid #d08155;
+  outline: 2px solid #91baff;
   outline-offset: 3px;
 }
 .brand {
@@ -147,7 +135,7 @@ a:focus-visible {
   margin: -10px;
   padding: 10px;
   font-size: 13px;
-  color: #968b91;
+  color: #979797;
 }
 .brand svg {
   display: block;
@@ -172,7 +160,7 @@ main {
   margin-bottom: 6px;
   font-size: 15px;
   font-weight: 500;
-  color: #d08155;
+  color: #91baff;
 }
 .status svg {
   display: block;
@@ -191,7 +179,7 @@ h1 {
 main p {
   font-size: 15px;
   line-height: 1.7;
-  color: #d3c8cb;
+  color: #cccccc;
 }
 .actions {
   display: flex;
@@ -201,20 +189,20 @@ main p {
 }
 .button {
   padding: 11px 22px;
-  border: 1px solid rgba(240, 234, 228, 0.2);
+  border: 1px solid rgba(240, 240, 240, 0.2);
   border-radius: 999px;
   font-size: 14px;
   line-height: 20px;
   white-space: nowrap;
-  color: #cbc1c6;
+  color: #cccccc;
   transition:
     color 0.15s,
     background-color 0.15s,
     border-color 0.15s;
 }
 .button:hover {
-  border-color: rgba(240, 234, 228, 0.5);
-  color: #f0eae4;
+  border-color: rgba(240, 240, 240, 0.5);
+  color: #f0f0f0;
 }
 .button:active {
   transform: scale(0.97);
@@ -222,13 +210,13 @@ main p {
 .primary {
   padding: 12px 24px;
   border: 0;
-  background: #d08155;
+  background: #91baff;
   font-weight: 500;
-  color: #241c22;
+  color: #1e1e1e;
 }
 .primary:hover {
-  background: #f0eae4;
-  color: #1b1622;
+  background: #f0f0f0;
+  color: #1e1e1e;
 }
 footer {
   display: flex;
@@ -236,5 +224,5 @@ footer {
   justify-content: space-between;
   gap: 4px 20px;
   font-size: 13px;
-  color: #e4dcd8;
+  color: #e1e1e1;
 }

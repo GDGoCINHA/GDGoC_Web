@@ -83,6 +83,7 @@ export default function LoginPage() {
   const [adminId, setAdminId] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
   const isDashboardLogin = nextUrl.startsWith('/dashboard')
+  const isLandingLogin = nextUrl.startsWith('/dashboard/landing')
   const showAdminLogin =
     isDashboardLogin &&
     ['1', 'true', 'admin'].includes((searchParams?.get('admin') ?? '').toLowerCase())
@@ -267,7 +268,7 @@ export default function LoginPage() {
       type="button"
       onClick={handleGoogleLogin}
       disabled={!canUseGoogleLogin || loading}
-      className="flex w-full items-center justify-center gap-3 rounded-[10px] bg-dusk-ink-100 px-5 py-4 text-[15px] font-semibold text-dusk-card transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:bg-white hover:shadow-[0_10px_30px_rgba(0,0,0,0.32)] active:scale-[0.99] disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-dusk-ink-100 disabled:hover:shadow-none"
+      className="flex w-full items-center justify-center gap-3 rounded-full bg-dusk-ink-100 px-5 py-4 text-[15px] font-semibold text-dusk-card transition-[background-color,transform,box-shadow] duration-200 hover:bg-gray-900 active:scale-[0.99] disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-dusk-ink-100 disabled:hover:shadow-none"
     >
       <Image
         src="/icons/logo/google-g.svg"
@@ -301,19 +302,13 @@ export default function LoginPage() {
               filter: 'saturate(0.86) contrast(1.02)'
             }}
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(178deg, rgba(25,20,30,0.80) 0%, rgba(31,25,36,0.66) 38%, rgba(47,34,37,0.82) 100%)'
-            }}
-          />
+          <div className="absolute inset-0 bg-black/65 min-[1024px]:bg-black/45" />
           {/* 모바일은 사진 위에 글이 통째로 앉으므로 아래쪽을 더 눌러 준다. */}
           <div className="absolute inset-0 bg-gradient-to-t from-dusk-base via-dusk-base/85 to-transparent min-[1024px]:hidden" />
           {/* PC 에서만 오른쪽 경계를 배경색에 녹인다. */}
           <div
             className="absolute inset-y-0 right-0 hidden w-[180px] min-[1024px]:block"
-            style={{ background: 'linear-gradient(90deg, rgba(27,22,34,0), #1B1622 88%)' }}
+            style={{ background: 'linear-gradient(90deg, transparent, var(--color-black) 88%)' }}
           />
         </div>
 
@@ -331,10 +326,10 @@ export default function LoginPage() {
               {hero.description}
             </p>
             <p className="mt-3.5 hidden text-[15px] leading-[1.75] text-dusk-ink-500 min-[1024px]:block">
-              인하대학교 Google 개발자 커뮤니티, GDGoC INHA
+              인하대학교 Google 개발자 커뮤니티 · GDGoC INHA
             </p>
             <div className="mt-6 hidden items-center gap-3 min-[1024px]:flex">
-              <span className="h-px w-11 shrink-0 bg-[rgba(240,234,228,0.28)]" />
+              <span className="h-px w-11 shrink-0 bg-white/28" />
               <span className="text-[13px] text-dusk-ink-700">{hero.photo.caption}</span>
             </div>
           </div>
@@ -344,7 +339,7 @@ export default function LoginPage() {
           <div className="mx-auto w-full min-[1024px]:max-w-[372px]">
             <div className="flex items-center gap-3">
               <GdgLogo mode="auto" />
-              <h1 className="text-[clamp(22px,2.6vw,30px)] font-semibold leading-[1.26] tracking-[-0.03em]">
+              <h1 className="text-[clamp(28px,3vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
                 로그인
               </h1>
             </div>
@@ -353,9 +348,11 @@ export default function LoginPage() {
               방문을 환영합니다!
             </p>
             <p className="mt-2.5 break-keep text-[15px] leading-[1.7] text-dusk-ink-600">
-              {isDashboardLogin
-                ? '대시보드는 CORE 이상 계정으로 접근할 수 있습니다.'
-                : 'GDGoC INHA 홈페이지를 이용하려면 로그인하세요.'}
+              {isLandingLogin
+                ? '온보딩 콘텐츠 관리는 LEAD 이상 계정으로 이용할 수 있습니다.'
+                : isDashboardLogin
+                  ? '대시보드는 CORE 이상 계정으로 접근할 수 있습니다.'
+                  : 'GDGoC INHA 홈페이지를 이용하려면 로그인하세요.'}
             </p>
 
             <div className="mt-8">
@@ -394,15 +391,11 @@ export default function LoginPage() {
               )}
             </div>
 
-            <div className="mt-5 flex items-center gap-2.5 rounded-lg border border-[rgba(240,234,228,0.10)] bg-[rgba(240,234,228,0.05)] px-3.5 py-3">
+            <div className="mt-5 flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3.5 py-3">
               <span className="size-1.5 shrink-0 rounded-full bg-signal-ok" />
               <span className="break-keep text-[13px] leading-[1.6] text-dusk-ink-700">
-                {isDashboardLogin ? (
-                  showAdminLogin ? (
-                    'Google 로그인은 CORE 이상 권한 계정이 필요합니다.'
-                  ) : (
-                    '관리자 로그인은 쿼리 파라미터(?admin=1)로만 표시됩니다.'
-                  )
+                {showAdminLogin ? (
+                  '관리자 계정으로 로그인하세요.'
                 ) : (
                   <>
                     <span className="text-dusk-ink-300">@inha.edu</span> 계정만 사용 가능합니다

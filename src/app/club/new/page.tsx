@@ -111,7 +111,7 @@ function LeaderPicker({
 
   if (value) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-[rgba(240,234,228,0.14)] px-4 py-3">
+      <div className="flex items-center gap-3 rounded-xl border border-white/14 px-4 py-3">
         <span className="min-w-0 flex-1 text-[15px]">
           {value.name}
           {value.major && (
@@ -169,7 +169,7 @@ function LeaderPicker({
               <button
                 type="button"
                 onClick={() => onChange(hit)}
-                className="flex w-full flex-col px-[18px] py-3 text-left hover:bg-[rgba(240,234,228,0.05)]"
+                className="flex w-full flex-col px-[18px] py-3 text-left hover:bg-white/5"
               >
                 <span className="text-[15px]">{hit.name}</span>
                 <span className="text-[13px] text-dusk-ink-800">
@@ -299,7 +299,7 @@ export default function ClubNewPage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 px-[clamp(20px,5vw,44px)] pb-[100px] pt-11 mobile:pt-6">
+      <div className="gdg-page flex max-w-[648px] flex-col gap-8 pb-[100px] pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={back?.href ?? '/club/'} label={back?.label ?? '목록으로'} />
           <h1 className="mt-6 text-[clamp(25px,3vw,36px)] font-semibold leading-[1.3] tracking-[-0.03em]">
@@ -439,7 +439,7 @@ export default function ClubNewPage() {
 
           {message && <p className="text-sm text-signal-err">{message}</p>}
 
-          <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+          <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-black from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
             <a href={back?.href ?? '/club/'} className={DUSK_CANCEL_BUTTON}>
               취소
             </a>

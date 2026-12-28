@@ -30,7 +30,7 @@ export default function EventCheckinResultPage() {
   const eventBoardId = Number(searchParams.get('e'))
   const token = searchParams.get('t') ?? ''
 
-  const { user } = useAuth()
+  const { user, authReady } = useAuth()
   const { apiClient } = useAuthenticatedApi()
 
   const [phase, setPhase] = useState<Phase>('working')
@@ -44,7 +44,7 @@ export default function EventCheckinResultPage() {
   const sentRef = useRef(false)
 
   useEffect(() => {
-    if (sentRef.current) return
+    if (!authReady || sentRef.current) return
     if (Number.isNaN(eventBoardId) || token === '') {
       sentRef.current = true
       setPhase('failed')
@@ -66,7 +66,7 @@ export default function EventCheckinResultPage() {
         setError(readErrorMessage(e))
         setPhase('failed')
       })
-  }, [apiClient, eventBoardId, token, user])
+  }, [apiClient, eventBoardId, token, user, authReady])
 
   const handleAnonymousCheckIn = async () => {
     setSending(true)

@@ -14,9 +14,9 @@ import { cn } from '@/utils/cn'
 
 /** 지원서 상태 알약과 같은 색 체계를 쓴다. 한 화면에 나란히 서기 때문이다. */
 const ATTENDANCE_CLASS: Record<EventAttendanceStatus, string> = {
-  PENDING: 'bg-[rgba(126,150,200,0.22)] text-[#A9BBE0]',
-  ATTENDED: 'bg-[rgba(134,192,143,0.22)] text-[#A6D0AC]',
-  NO_SHOW: 'bg-[rgba(217,117,106,0.22)] text-[#E5A79F]'
+  PENDING: 'bg-blue/22 text-[#A9BBE0]',
+  ATTENDED: 'bg-signal-ok/22 text-[#A6D0AC]',
+  NO_SHOW: 'bg-signal-err/22 text-[#E5A79F]'
 }
 
 /**
@@ -64,7 +64,7 @@ export default function MyEventActivitySection() {
             <Link
               key={activity.applicationId}
               href={`/board/events/detail/?id=${activity.eventBoardId}`}
-              className="flex w-full items-center gap-3.5 overflow-hidden rounded-full border border-[rgba(240,234,228,0.09)] bg-[rgba(240,234,228,0.05)] text-left transition-colors hover:bg-[rgba(240,234,228,0.09)]"
+              className="flex w-full items-center gap-3.5 overflow-hidden rounded-full border border-white/9 bg-white/5 text-left transition-colors hover:bg-white/9"
             >
               <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap px-[22px] py-[15px] text-[15px] text-dusk-ink-400">
                 {activity.eventTitle}

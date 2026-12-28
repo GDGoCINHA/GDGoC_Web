@@ -28,7 +28,7 @@ const SEARCH_TYPE_OPTIONS = [
 
 export default function FreeBoardListPage() {
   const router = useRouter()
-  const { user } = useAuth()
+  const { user, authReady } = useAuth()
   const { apiClient } = useAuthenticatedApi()
 
   const [page, setPage] = useState(0)
@@ -46,9 +46,9 @@ export default function FreeBoardListPage() {
   const isLoggedIn = Boolean(user)
 
   useEffect(() => {
-    if (isLoggedIn) return
+    if (!authReady || isLoggedIn) return
     router.replace(`/login?next=${encodeURIComponent('/board/free/')}`)
-  }, [isLoggedIn, router])
+  }, [authReady, isLoggedIn, router])
 
   useEffect(() => {
     // 게이트가 로그인으로 보내는 중이다. 여기서 조회하면 토큰 없이 나간다.
@@ -119,7 +119,9 @@ export default function FreeBoardListPage() {
   if (!isLoggedIn) {
     return (
       <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">로그인이 필요한 게시판입니다.</p>
+        <p className="text-base text-dusk-ink-600">
+          {authReady ? '로그인이 필요한 게시판입니다.' : '게시판을 불러오는 중입니다.'}
+        </p>
       </main>
     )
   }
@@ -127,8 +129,11 @@ export default function FreeBoardListPage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
-      <div className="mx-auto w-full max-w-[1120px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-14">
-        <BoardPageHeader title="자유게시판" totalCount={meta?.totalElements}>
+      <div className="gdg-page space-y-6 pb-24 pt-14 mobile:pt-8">
+        <BoardPageHeader
+          title="자유게시판"
+          description="개발하다 막힌 문제나 동료와 나누고 싶은 이야기를 올려 보세요."
+        >
           {/* 휴지통은 MEMBER 이상이면 열린다 — 자기가 지운 글만 보인다. */}
           {canWrite && (
             <Link href="/board/free/trash/" className={DUSK_GHOST_BUTTON}>
@@ -143,6 +148,7 @@ export default function FreeBoardListPage() {
         </BoardPageHeader>
 
         <BoardSearchBar
+          totalCount={meta?.totalElements}
           searchType={searchType}
           keyword={keyword}
           searchTypeOptions={SEARCH_TYPE_OPTIONS}
@@ -163,11 +169,11 @@ export default function FreeBoardListPage() {
             에러 메시지와 나란히 떠서, 못 불러온 것인지 정말 없는 것인지 구분이 안 된다. */}
         {!loading && !error && (
           <BoardList
+            emptyMessage={submittedKeyword ? '검색 결과가 없습니다.' : '등록된 글이 없습니다.'}
             items={items}
             columns={columns}
             getRowKey={(item) => item.id}
             onRowClick={(item) => router.push(`/board/free/detail?id=${item.id}`)}
-            emptyMessage="등록된 글이 없습니다."
           />
         )}
 

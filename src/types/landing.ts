@@ -25,7 +25,7 @@ export type LandingPhoto = {
 
 export type LandingHero = {
   photo: LandingPhoto
-  /** 제목은 두 조각으로 나눠 뒷부분만 강조 자간을 쓴다. */
+  /** 첫 화면 소개 문구의 강조 부분과 조사 등을 나눠 관리한다. */
   titleLead: string
   titleAccent: string
   titleTail: string
@@ -106,9 +106,9 @@ export type LandingContentDocument = {
  * 문자열을 보내면 저장은 되고 색은 안 나온다 — 그래서 매핑을 여기 리터럴로 둔다.
  */
 export const LANDING_BADGE_CLASS: Record<LandingBadgeTone, string> = {
-  UNION: 'bg-[rgba(134,192,143,0.18)] text-signal-ok',
-  ACADEMIC: 'bg-[rgba(208,129,85,0.18)] text-ember',
-  INTERNAL: 'bg-[rgba(126,150,200,0.20)] text-tag-info'
+  UNION: 'bg-green/15 text-signal-ok',
+  ACADEMIC: 'bg-yellow/15 text-tag-event',
+  INTERNAL: 'bg-blue/15 text-tag-info'
 }
 
 export const LANDING_BADGE_TONE_LABEL: Record<LandingBadgeTone, string> = {

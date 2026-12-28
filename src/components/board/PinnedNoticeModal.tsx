@@ -125,7 +125,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(12,9,15,0.72)] px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/72 px-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="상단 고정 관리"
@@ -163,7 +163,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
               >
                 {selected.map((notice, index) => (
                   <Reorder.Item key={notice.id} value={notice}>
-                    <div className="flex cursor-grab items-center gap-3 rounded-[10px] bg-[rgba(240,234,228,0.06)] px-4 py-[9px] text-[15px] active:cursor-grabbing">
+                    <div className="flex cursor-grab items-center gap-3 rounded-[10px] bg-white/6 px-4 py-[9px] text-[15px] active:cursor-grabbing">
                       <span className="shrink-0 text-sm text-ember">{index + 1}</span>
                       <NoticeCategoryTag category={notice.category} />
                       <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
@@ -183,7 +183,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
             )}
           </section>
 
-          <section className="flex flex-col gap-2.5 border-t border-t-[rgba(240,234,228,0.10)] pt-4">
+          <section className="flex flex-col gap-2.5 border-t border-t-white/10 pt-4">
             <p className="text-[13px] text-dusk-ink-700">
               고정할 공지 찾기 (공개된 공지만 고정할 수 있습니다)
             </p>
@@ -206,7 +206,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
                 return (
                   <li
                     key={notice.id}
-                    className="flex items-center gap-3 border-b border-b-[rgba(240,234,228,0.08)] px-1 py-2.5 text-[15px]"
+                    className="flex items-center gap-3 border-b border-b-white/8 px-1 py-2.5 text-[15px]"
                   >
                     <NoticeCategoryTag category={notice.category} />
                     <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">

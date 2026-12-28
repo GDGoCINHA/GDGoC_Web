@@ -87,10 +87,10 @@ export default function ClubListPage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="mx-auto w-full max-w-[1120px] space-y-7 px-[clamp(20px,5vw,44px)] pb-28 pt-14 mobile:pt-8">
+      <div className="gdg-page space-y-7 pb-28 pt-14 mobile:pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-5">
           <div>
-            <h1 className="text-[clamp(28px,3.2vw,42px)] font-semibold leading-[1.24] tracking-[-0.03em]">
+            <h1 className="text-[clamp(30px,4vw,48px)] font-semibold leading-tight tracking-[-0.045em]">
               소모임
             </h1>
             <p className="mt-3 text-sm text-dusk-ink-700">
@@ -135,6 +135,7 @@ export default function ClubListPage() {
                     key={value}
                     type="button"
                     onClick={() => setCategory(value)}
+                    aria-pressed={category === value}
                     className={cn(category === value ? DUSK_CHIP_ACTIVE : DUSK_CHIP, CHIP_SIZE)}
                   >
                     {value === 'ALL' ? '전체' : CLUB_CATEGORY_LABEL[value]}
@@ -150,7 +151,7 @@ export default function ClubListPage() {
                   모집 중만
                 </button>
               </div>
-              <label className="flex flex-[0_1_300px] items-center gap-2.5 rounded-full border border-[rgba(240,234,228,0.16)] bg-[rgba(240,234,228,0.06)] px-5 py-3 mobile:flex-[1_1_100%]">
+              <label className="flex flex-[0_1_300px] items-center gap-2.5 rounded-full border border-gray-300 bg-gray-50 focus-within:border-blue px-5 py-3 mobile:flex-[1_1_100%]">
                 <span className="sr-only">소모임 이름 검색</span>
                 <input
                   type="text"
@@ -171,14 +172,14 @@ export default function ClubListPage() {
                 조건에 맞는 소모임이 없어요.
               </p>
             ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5 mobile:grid-cols-1">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6 mobile:grid-cols-1">
                 {clubs.map((club) => (
                   <Link
                     key={club.id}
                     href={`/club/detail/?id=${club.id}`}
-                    className="flex flex-col overflow-hidden rounded-[20px] border border-dusk-line-soft bg-dusk-raise transition-colors hover:border-dusk-line"
+                    className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 transition-colors hover:border-gray-500"
                   >
-                    <ClubCover imageUrl={club.imageUrl} className="h-[168px] mobile:h-[140px]" />
+                    <ClubCover imageUrl={club.imageUrl} className="aspect-[2/1] w-full" />
                     <div className="flex flex-col gap-2.5 px-5 pb-5 pt-[18px]">
                       <div className="flex gap-1.5">
                         <ClubCategoryTag category={club.category} />
@@ -258,7 +259,7 @@ export default function ClubListPage() {
       <Link
         href="/club/new/"
         aria-label="소모임 개설"
-        className="fixed bottom-6 right-5 z-20 hidden size-14 items-center justify-center rounded-full bg-ember text-ember-ink shadow-[0_10px_24px_rgba(0,0,0,0.45)] mobile:flex"
+        className="fixed bottom-6 right-5 z-20 hidden size-14 items-center justify-center rounded-full bg-white text-black shadow-[0_10px_24px_rgba(0,0,0,0.45)] mobile:flex"
       >
         <svg
           width="24"

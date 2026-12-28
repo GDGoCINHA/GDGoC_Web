@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import LandingPreview from './LandingPreview'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
@@ -26,22 +27,34 @@ import {
 import type { LandingContentDocument } from '@/types/landing'
 import { cn } from '@/utils/cn'
 
-type TabId =
-  | 'hero'
-  | 'about'
-  | 'strip'
-  | 'activities'
-  | 'hackathons'
-  | 'schedule'
-  | 'faq'
-  | 'contact'
+type TabId = 'hero' | 'about' | 'strip' | 'activities' | 'schedule' | 'faq' | 'contact'
+
+/** JSON 필드의 순서는 저장하는 서버에 따라 달라질 수 있지만, 배열 순서와 값은 그대로여야 한다. */
+function sameContent(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (
+    !left ||
+    !right ||
+    typeof left !== 'object' ||
+    typeof right !== 'object' ||
+    Array.isArray(left) !== Array.isArray(right)
+  )
+    return false
+  return (
+    Object.keys(left).length === Object.keys(right).length &&
+    Object.entries(left).every(
+      ([key, value]) =>
+        Object.prototype.hasOwnProperty.call(right, key) &&
+        sameContent(value, (right as Record<string, unknown>)[key])
+    )
+  )
+}
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'hero', label: '히어로' },
   { id: 'about', label: '소개' },
-  { id: 'strip', label: '사진 띠' },
+  { id: 'strip', label: '활동 기록' },
   { id: 'activities', label: '활동' },
-  { id: 'hackathons', label: '대회 · 해커톤' },
   { id: 'schedule', label: '모집 일정' },
   { id: 'faq', label: 'FAQ' },
   { id: 'contact', label: '문의 · 학기' }
@@ -59,6 +72,7 @@ const TABS: { id: TabId; label: string }[] = [
 export default function LandingAdmin() {
   const { apiClient } = useAuthenticatedApi()
 
+  const [preview, setPreview] = useState(false)
   const [tab, setTab] = useState<TabId>('hero')
   const [document, setDocument] = useState<LandingContentDocument>(LANDING_CONTENT_FALLBACK)
   const [loading, setLoading] = useState(true)
@@ -66,6 +80,7 @@ export default function LandingAdmin() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [forbidden, setForbidden] = useState(false)
   const [tabsOverflow, setTabsOverflow] = useState(false)
 
@@ -83,11 +98,12 @@ export default function LandingAdmin() {
   useEffect(() => {
     let alive = true
     setLoading(true)
+    setLoadFailed(false)
 
     fetchLandingDraft(apiClient)
       .then((draft) => {
         // 서버에 아무것도 없으면 번들 기본값에서 시작한다. 빈 화면을 주면 처음 쓰는
-        // 사람이 여덟 탭을 전부 채워야 한다.
+        // 사람이 모든 탭을 전부 채워야 한다.
         //
         // 있더라도 통째로 갈아끼우지 않는다 — 소개·문의·학기 라벨이 늘기 전에 저장된
         // 초안에는 그 칸이 없어서, 그대로 넣으면 편집 화면이 빈 값으로 깨진다.
@@ -96,7 +112,7 @@ export default function LandingAdmin() {
       .catch((err) => {
         if (!alive) return
         if (isPermissionDenied(err)) setForbidden(true)
-        else setError('초안을 불러오지 못했습니다. 기본값에서 시작합니다.')
+        else setLoadFailed(true)
       })
       .finally(() => {
         if (alive) setLoading(false)
@@ -119,8 +135,17 @@ export default function LandingAdmin() {
     setMessage(null)
     try {
       await saveLandingDraft(apiClient, document)
+      const saved = await fetchLandingDraft(apiClient).catch(() => null)
+      if (!saved || !sameContent(document, saved)) {
+        setError(
+          '저장 요청 후 서버에서 같은 내용을 확인하지 못했습니다. 발행 전에 새 탭에서 초안을 확인해 주세요.'
+        )
+        return
+      }
       setDirty(false)
-      setMessage('초안을 저장했습니다. 방문자에게 나가려면 발행을 눌러 주세요.')
+      setMessage(
+        '저장한 초안을 서버에서 다시 확인했습니다. 홈페이지에 반영하려면 발행을 눌러 주세요.'
+      )
     } catch (err) {
       setError(readClubError(err, '저장에 실패했습니다. 입력값을 확인해 주세요.'))
     } finally {
@@ -148,11 +173,10 @@ export default function LandingAdmin() {
   }
 
   const counts: Record<TabId, string> = {
-    hero: '사진 1',
+    hero: '문구',
     about: `${document.about.values.length}칸`,
-    strip: `사진 ${document.photoStrip.length}`,
+    strip: '사진 ' + (document.photoStrip.length + 2) + ' · 행사 ' + document.hackathons.length,
     activities: `${document.activities.length}개`,
-    hackathons: `${document.hackathons.length}개`,
     schedule: '2종',
     faq: `${document.faqs.length}개`,
     contact: document.semesterLabel
@@ -160,6 +184,15 @@ export default function LandingAdmin() {
 
   if (forbidden) return <ForbiddenScreen />
 
+  if (loadFailed)
+    return (
+      <main className="px-6 py-20 text-center">
+        <p role="alert">저장된 초안을 불러오지 못했습니다.</p>
+        <button className={DUSK_GHOST_BUTTON} onClick={() => window.location.reload()}>
+          다시 불러오기
+        </button>
+      </main>
+    )
   if (loading) {
     return (
       <main className="min-h-screen px-6 py-16 text-center">
@@ -169,33 +202,54 @@ export default function LandingAdmin() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-[clamp(20px,5vw,44px)] pb-24 pt-14">
+    <main className="gdg-page pb-24 pt-14 mobile:pt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-5">
         <div>
           <h1 className="text-[clamp(26px,3vw,38px)] font-semibold leading-[1.26] tracking-[-0.03em]">
             온보딩 콘텐츠 관리
           </h1>
           <p className="mt-3 text-sm text-dusk-ink-700">
-            저장은 초안까지입니다. 방문자에게 나가려면 발행을 눌러 주세요.
+            {tab === 'schedule'
+              ? '모집 일정은 기간을 저장하면 바로 적용됩니다.'
+              : '초안은 미리보기로 확인할 수 있어요. 발행하면 홈페이지에 반영됩니다.'}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={handleSave} disabled={busy} className={DUSK_GHOST_BUTTON}>
-            {busy ? '처리 중...' : dirty ? '초안 저장 *' : '초안 저장'}
-          </button>
-          <button
-            type="button"
-            onClick={handlePublish}
-            disabled={busy}
-            className={DUSK_PRIMARY_BUTTON}
-          >
-            발행
-          </button>
-        </div>
+        {tab !== 'schedule' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setPreview(true)} className={DUSK_GHOST_BUTTON}>
+              미리보기
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={busy}
+              className={DUSK_GHOST_BUTTON}
+            >
+              {busy ? '처리 중...' : dirty ? '초안 저장 *' : '초안 저장'}
+            </button>
+            <button
+              type="button"
+              onClick={handlePublish}
+              disabled={busy}
+              className={DUSK_PRIMARY_BUTTON}
+            >
+              발행
+            </button>
+          </div>
+        )}
       </div>
+      {preview && <LandingPreview draft={document} onClose={() => setPreview(false)} />}
 
-      {message && <p className="mt-5 text-sm text-signal-ok">{message}</p>}
-      {error && <p className="mt-5 text-sm text-signal-err">{error}</p>}
+      {message && (
+        <p role="status" className="mt-5 text-sm text-signal-ok">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-5 text-sm text-signal-err">
+          {error}
+        </p>
+      )}
 
       <div className="mt-9 flex flex-wrap gap-8 pc:flex-nowrap">
         {/* 좁은 화면에서는 가로로 흐르는 탭 줄이 된다. 사이드바를 세로로 두면 본문이 밀린다. */}
@@ -210,10 +264,11 @@ export default function LandingAdmin() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
+                aria-pressed={tab === item.id}
                 className={cn(
                   'flex shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-xl px-4 py-3 text-left text-sm transition-colors pc:shrink',
                   tab === item.id
-                    ? 'bg-[rgba(240,234,228,0.10)] text-dusk-ink-100'
+                    ? 'bg-blue/15 text-ember'
                     : 'text-dusk-ink-500 hover:text-dusk-ink-100'
                 )}
               >
@@ -223,7 +278,7 @@ export default function LandingAdmin() {
             ))}
           </nav>
 
-          {/* 탭이 여덟 개라 좁은 화면에서는 끝이 잘린다. 잘린 글자만 보이면 더 있는 줄
+          {/* 좁은 화면에서는 끝이 잘린다. 잘린 글자만 보이면 더 있는 줄
               모르고 지나치므로, 오른쪽에 그라데이션을 덮어 옆으로 더 있다고 알린다.
               끝까지 밀면 사라진다 — 남아 있으면 없는 탭이 있다고 거짓말하는 셈이다. */}
           {tabsOverflow && (
@@ -234,7 +289,7 @@ export default function LandingAdmin() {
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1" inert={busy}>
           {tab === 'hero' && (
             <HeroPanel document={document} onChange={change} apiClient={apiClient} />
           )}
@@ -242,14 +297,15 @@ export default function LandingAdmin() {
             <AboutPanel document={document} onChange={change} apiClient={apiClient} />
           )}
           {tab === 'strip' && (
-            <PhotoStripPanel document={document} onChange={change} apiClient={apiClient} />
+            <div className="flex flex-col gap-14">
+              <PhotoStripPanel document={document} onChange={change} apiClient={apiClient} />
+              <HackathonsPanel document={document} onChange={change} apiClient={apiClient} />
+            </div>
           )}
           {tab === 'activities' && (
             <ActivitiesPanel document={document} onChange={change} apiClient={apiClient} />
           )}
-          {tab === 'hackathons' && (
-            <HackathonsPanel document={document} onChange={change} apiClient={apiClient} />
-          )}
+
           {tab === 'schedule' && <SchedulePanel apiClient={apiClient} />}
           {tab === 'faq' && (
             <FaqPanel document={document} onChange={change} apiClient={apiClient} />

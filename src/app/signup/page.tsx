@@ -170,7 +170,7 @@ export default function SignupPage() {
         }))
       }
     },
-    [phoneCheckState.verifiedValue]
+    [formatInput, phoneCheckState.verifiedValue]
   )
 
   const handleStudentCheck = useCallback(async () => {
@@ -238,7 +238,7 @@ export default function SignupPage() {
         checkedValue: candidate
       })
     }
-  }, [phoneNumber])
+  }, [phoneNumber, isValidFormat, toDigits])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -393,10 +393,10 @@ export default function SignupPage() {
     <>
       <Loader isLoading={loading} />
       {initializing ? null : pendingInfo ? (
-        <main className="mx-auto w-full max-w-[560px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
+        <main className="gdg-page max-w-[550px] pb-[100px] pt-14 mobile:pt-8">
           <div className="flex items-center gap-3">
             <GdgLogo mode="auto" />
-            <h1 className="text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
+            <h1 className="text-[clamp(26px,3vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
               회원가입
             </h1>
           </div>
@@ -414,7 +414,7 @@ export default function SignupPage() {
               </p>
             </div>
             <div
-              className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-[rgba(240,234,228,0.10)]"
+              className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={TOTAL_STEPS}
@@ -422,7 +422,7 @@ export default function SignupPage() {
               aria-label="회원가입 진행률"
             >
               <div
-                className="h-full rounded-full bg-ember transition-[width] duration-500 ease-out"
+                className="h-full rounded-full bg-blue transition-[width] duration-500 ease-out"
                 style={{ width: `${(completedSteps / TOTAL_STEPS) * 100}%` }}
               />
             </div>
@@ -490,7 +490,7 @@ export default function SignupPage() {
 
                 <label
                   ref={agreementRef}
-                  className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-white/12 px-[18px] py-4"
                 >
                   <input
                     type="checkbox"

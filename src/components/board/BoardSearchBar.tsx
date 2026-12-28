@@ -1,5 +1,7 @@
 'use client'
 
+import { Search } from 'lucide-react'
+import { GdgDropdown } from '@/components/ui/design-system/GdgDropdown'
 import type { BoardSearchType } from '@/types/board'
 
 export interface BoardSearchOption {
@@ -10,6 +12,7 @@ export interface BoardSearchOption {
 // 게시판 종류를 모르는 공용 컴포넌트다. 공지·자유도 그대로 쓴다.
 export interface BoardSearchBarProps {
   searchType: BoardSearchType
+  totalCount?: number
   keyword: string
   searchTypeOptions: BoardSearchOption[]
   onSearchTypeChange: (type: BoardSearchType) => void
@@ -17,63 +20,61 @@ export interface BoardSearchBarProps {
   onSubmit: () => void
 }
 
-const PILL = 'rounded-full border border-[rgba(240,234,228,0.16)] bg-[rgba(240,234,228,0.06)]'
-
-/**
- * 디자인 시스템의 `GdgDropdown`·`GdgSearchField` 를 쓰지 않는다. 그쪽은 폭이
- * device·size prop 으로 고정돼 있어 이 화면의 유동 레이아웃과 맞물리지 않았고,
- * 밝은 배경 화면들이 계속 쓰는 컨트롤이라 색만 따로 바꿀 수도 없다.
- *
- * 좁아지면 검색창이 다음 줄로 접힌다. 별도의 모바일 분기가 필요 없다.
- */
 export function BoardSearchBar({
   searchType,
   keyword,
   searchTypeOptions,
   onSearchTypeChange,
   onKeywordChange,
-  onSubmit
+  onSubmit,
+  totalCount
 }: BoardSearchBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <label className="sr-only" htmlFor="board-search-type">
-        검색 조건
-      </label>
-      <select
-        id="board-search-type"
-        value={searchType}
-        onChange={(event) => onSearchTypeChange(event.target.value as BoardSearchType)}
-        className={`${PILL} cursor-pointer appearance-none px-5 py-3 text-sm text-dusk-ink-200 outline-none focus:border-ember mobile:text-base`}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-[15px] tabular-nums text-gray-700" role="status">
+        {typeof totalCount === 'number' && (
+          <>
+            총{' '}
+            <strong className="font-semibold text-white">
+              {totalCount.toLocaleString('ko-KR')}
+            </strong>
+            개
+          </>
+        )}
+      </p>
+      <form
+        role="search"
+        className="flex w-full max-w-[540px] gap-2 max-[720px]:max-w-none"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit()
+        }}
       >
-        {searchTypeOptions.map((option) => (
-          <option key={option.id} value={option.id} className="bg-dusk-field">
-            {option.label}
-          </option>
-        ))}
-      </select>
-
-      <div className={`${PILL} flex flex-[1_1_260px] items-center gap-2.5 px-5 py-3`}>
-        <input
-          type="text"
-          value={keyword}
-          onChange={(event) => onKeywordChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter') return
-            event.preventDefault()
-            onSubmit()
-          }}
-          placeholder="검색어를 입력하세요"
-          aria-label="검색어"
-          className="min-w-0 flex-1 appearance-none border-none bg-transparent text-sm text-dusk-ink-100 outline-none placeholder:text-dusk-ink-800 mobile:text-base"
+        <GdgDropdown
+          mode="select"
+          ariaLabel="검색 조건"
+          options={searchTypeOptions}
+          value={searchType}
+          onChange={(next) => onSearchTypeChange(next as BoardSearchType)}
         />
-        <button
-          type="button"
-          onClick={onSubmit}
-          className="shrink-0 cursor-pointer whitespace-nowrap text-sm text-ember transition-colors hover:text-dusk-ink-100"
-        >
-          검색
-        </button>
-      </div>
+        <div className="flex h-11 min-w-0 flex-1 items-center rounded-full border border-gray-300 pl-4 transition-colors focus-within:border-blue">
+          <input
+            type="search"
+            value={keyword}
+            onChange={(e) => onKeywordChange(e.target.value)}
+            placeholder="검색어 입력"
+            aria-label="검색어"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-gray-600 mobile:text-base"
+          />
+          <button
+            type="submit"
+            aria-label="검색"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-gray-800 transition-colors hover:text-white"
+          >
+            <Search size={19} />
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

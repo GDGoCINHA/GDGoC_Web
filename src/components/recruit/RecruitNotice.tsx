@@ -32,7 +32,7 @@ export function RecruitNotice({
         </h1>
       </div>
 
-      <p className="mt-7 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px] text-[15px] leading-[1.7] text-dusk-ink-300">
+      <p className="mt-7 rounded-[14px] border border-white/12 px-5 py-[18px] text-[15px] leading-[1.7] text-dusk-ink-300">
         {message}
       </p>
 
