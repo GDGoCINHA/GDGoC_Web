@@ -47,6 +47,8 @@ export default function Dashboard8BitPage() {
 
   useEffect(() => {
     let isMounted = true
+    let hasLoaded = false
+    let intervalId: number | undefined
 
     const loadScores = async () => {
       if (!API_BASE_URL) {
@@ -70,13 +72,22 @@ export default function Dashboard8BitPage() {
         const nextScores = unwrapApiResponse<Rhythm8BeatScoreRow[]>(await response.json())
 
         if (isMounted) {
+          hasLoaded = true
           setScores(Array.isArray(nextScores) ? nextScores : [])
           setError(null)
         }
       } catch (err) {
         if (isMounted) {
-          if (isPermissionDenied(err)) setForbidden(true)
-          setError('8bit 순위표를 불러오지 못했습니다.')
+          if (!isPermissionDenied(err)) {
+            setError('8bit 순위표를 불러오지 못했습니다.')
+            return
+          }
+
+          // 다시 요청해도 계속 막히므로 자동 새로고침을 멈춘다.
+          window.clearInterval(intervalId)
+          // 이미 순위표를 보고 있었다면 화면을 바꾸지 않고 안내만 한다.
+          if (hasLoaded) setError('권한이 없어 자동 새로고침을 멈췄습니다.')
+          else setForbidden(true)
         }
       } finally {
         if (isMounted) {
@@ -87,7 +98,7 @@ export default function Dashboard8BitPage() {
 
     void loadScores()
 
-    const intervalId = window.setInterval(() => {
+    intervalId = window.setInterval(() => {
       void loadScores()
     }, 10000)
 
