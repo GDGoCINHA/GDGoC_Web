@@ -32,20 +32,28 @@ body {
   word-break: keep-all;
   -webkit-font-smoothing: antialiased;
 }
+/*
+  src/components/ui/dusk/EmberBackdrop.tsx 와 같은 바탕이다.
+  iOS Safari 하단 바 뒤까지 칠하려고 화면보다 길게 두므로 세로 치수는 vh 로 적는다.
+*/
 body::before,
 body::after {
   content: '';
   position: fixed;
-  inset: 0;
+  inset: 0 0 -25vh;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 72%, transparent);
-  mask-image: linear-gradient(transparent, #000 22%, #000 72%, transparent);
 }
 body::before {
   z-index: -1;
   background:
-    radial-gradient(120% 86% at 50% 118%, rgba(208, 129, 85, 0.16) 0%, rgba(208, 129, 85, 0) 60%),
-    radial-gradient(90% 70% at 12% 6%, rgba(110, 74, 134, 0.16) 0%, rgba(110, 74, 134, 0) 62%);
+    radial-gradient(
+      120% 70vh at 62% 104vh,
+      rgba(214, 124, 74, 0.42) 0%,
+      rgba(214, 124, 74, 0.1) 42%,
+      rgba(214, 124, 74, 0) 68%
+    ),
+    radial-gradient(80% 46vh at 14% 96vh, rgba(126, 90, 120, 0.3) 0%, rgba(126, 90, 120, 0) 62%),
+    linear-gradient(178deg, #1b1622 0, #221b28 42vh, #302227 74vh, #422a24 100vh);
 }
 body::after {
   opacity: 0.28;
@@ -111,7 +119,7 @@ h1 {
 main p {
   font-size: 15px;
   line-height: 1.7;
-  color: #b1a6ac;
+  color: #d3c8cb;
 }
 .actions {
   display: flex;
@@ -156,5 +164,5 @@ footer {
   justify-content: space-between;
   gap: 4px 20px;
   font-size: 13px;
-  color: #968b91;
+  color: #e4dcd8;
 }
