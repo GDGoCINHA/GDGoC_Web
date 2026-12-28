@@ -21,6 +21,13 @@ const STATUS_LABEL: Record<ApplicationStatusValue, string> = {
   REJECTED: 'REJECTED'
 }
 
+/**
+ * 불합격 뒤 다시 지원하면 지원서가 여러 건이 된다. 목록은 이번 회차만 담으므로 차수로 구분된다.
+ * 회차까지 적으면 휴대폰에서 정작 차수가 잘린다.
+ */
+export const coreApplicationTitle = ({ round }: Pick<MyCoreApplication, 'round'>) =>
+  `운영진 지원서 · ${round}차`
+
 /** 클릭하면 지원서 내용을 펼친다. 전에는 상태만 보이고 눌러도 아무 일이 없었다. */
 function ApplicationRow({
   label,
@@ -59,23 +66,23 @@ function ApplicationRow({
 }
 
 interface ApplicationStatusProps {
-  application: MyCoreApplication | null
+  coreApplications: MyCoreApplication[]
   memberApplication: MyMemberApplication | null
   loading?: boolean
   error?: string | null
-  onOpenCore: () => void
+  onOpenCore: (application: MyCoreApplication) => void
   onOpenMember: () => void
 }
 
 export default function ApplicationStatus({
-  application,
+  coreApplications,
   memberApplication,
   loading = false,
   error = null,
   onOpenCore,
   onOpenMember
 }: ApplicationStatusProps) {
-  const hasAny = application !== null || memberApplication !== null
+  const hasAny = coreApplications.length > 0 || memberApplication !== null
 
   return (
     <section>
@@ -87,14 +94,15 @@ export default function ApplicationStatus({
         <p className="mt-6 text-[15px] text-signal-err">{error}</p>
       ) : hasAny ? (
         <div className="mt-6 flex flex-col gap-3">
-          {application ? (
+          {coreApplications.map((application) => (
             <ApplicationRow
-              label="운영진 지원서"
+              key={application.applicationId}
+              label={coreApplicationTitle(application)}
               statusLabel={STATUS_LABEL[application.resultStatus]}
               statusClass={STATUS_CLASS[application.resultStatus]}
-              onClick={onOpenCore}
+              onClick={() => onOpenCore(application)}
             />
-          ) : null}
+          ))}
 
           {/* 부원 지원에는 합불 판정이 없다. 상태 칸은 제출 사실만 알린다. */}
           {memberApplication ? (

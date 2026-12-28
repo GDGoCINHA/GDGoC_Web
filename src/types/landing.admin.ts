@@ -18,6 +18,12 @@ export type RecruitPeriodAdmin = {
   notice?: RecruitScheduleNotice | null
 }
 
+/** 운영진 모집 회차와 차수. 새로 제출되는 지원서가 이 값으로 저장된다. */
+export type CoreRound = {
+  session: string
+  round: number
+}
+
 /** 저장 요청. 기간은 필수, 안내 일정은 비워서 보낼 수 있다. */
 export type RecruitPeriodUpdate = {
   openAt: string

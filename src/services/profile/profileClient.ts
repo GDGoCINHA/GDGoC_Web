@@ -34,26 +34,19 @@ export const updateMyProfileImage = async (
 }
 
 /**
- * 운영진 지원서 조회.
- * 이 엔드포인트만 ApiResponse 래퍼 없이 DTO를 직접 반환하므로 unwrap을 타지 않는다.
- * 404(지원 이력 없음)면 null을 반환하고, 그 외 에러는 호출자에게 던진다.
+ * 이번 회차에 낸 운영진 지원서. 차수마다 한 건이고 최신 차수가 먼저 온다.
+ * 다음 차수에 다시 지원해도 불합격한 지원서는 그대로 남아 함께 온다. 지원한 적이 없으면 빈 배열이다.
+ * 이 엔드포인트는 ApiResponse 래퍼 없이 DTO를 직접 반환하므로 unwrap을 타지 않는다.
  */
-export const fetchMyCoreApplication = async (
+export const fetchMyCoreApplications = async (
   apiClient: AxiosInstance
-): Promise<MyCoreApplication | null> => {
-  try {
-    const response = await apiClient.get<MyCoreApplication>('/recruit/core/applications/me')
-    return response.data ?? null
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 404) {
-      return null
-    }
-    throw error
-  }
+): Promise<MyCoreApplication[]> => {
+  const response = await apiClient.get<MyCoreApplication[]>('/recruit/core/applications/me/all')
+  return response.data ?? []
 }
 
 /**
- * 운영진 지원서 상세. 목록 응답(fetchMyCoreApplication)에는 문항 답변이 없다.
+ * 운영진 지원서 상세. 목록 응답(fetchMyCoreApplications)에는 문항 답변이 없다.
  *
  * 본인/운영진만 열 수 있으며 서버가 판정한다. 본인이 볼 때는 검토 메모가 빠져서 온다.
  * 이 엔드포인트도 ApiResponse 래퍼 없이 DTO 를 직접 반환한다.

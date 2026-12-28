@@ -32,6 +32,7 @@ import {
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
 import { hasAtLeast } from '@/utils/auth/role'
 
 type RecruitCoreResultStatus = 'SUBMITTED' | 'IN_REVIEW' | 'ACCEPTED' | 'REJECTED'
@@ -44,12 +45,22 @@ type RecruitCoreApplicantSummary = {
   team: string
   resultStatus: RecruitCoreResultStatus
   session: string
+  round: number
+  createdAt: string
+}
+
+type RecruitCorePreviousApplication = {
+  applicationId: number
+  round: number
+  team: string
+  resultStatus: RecruitCoreResultStatus
   createdAt: string
 }
 
 type RecruitCoreApplicantDetail = {
   applicationId: number
   session: string
+  round: number
   snapshot: {
     name: string
     studentId: string
@@ -69,6 +80,7 @@ type RecruitCoreApplicantDetail = {
     reviewedBy: number | null
     resultNote: string | null
   } | null
+  previousApplications: RecruitCorePreviousApplication[]
   createdAt: string
   updatedAt: string
 }
@@ -142,18 +154,19 @@ const formatDateTime = (value?: string | null) => {
   })
 }
 
-const currentRecruitSession = () => {
-  const now = new Date()
-  const semester = now.getMonth() + 1 <= 6 ? 1 : 2
-  return `${now.getFullYear()}-${semester}`
-}
+/** 차수 필터에 항상 보여 줄 차수. 더 높은 차수를 모집 중이면 그만큼 늘린다. */
+const MIN_ROUND_OPTIONS = 3
 
 export default function DashboardCoreApplicationsPage() {
   const { apiClient } = useAuthenticatedApi()
   const { user } = useAuth()
   const canDecide = hasAtLeast(user?.userRole, 'LEAD')
 
-  const [session, setSession] = useState(currentRecruitSession())
+  // 회차는 날짜로 짐작하지 않고 서버가 모집 중인 값을 쓴다. 직접 입력하면 그 값이 우선한다.
+  const { period, loading: periodLoading } = useRecruitCorePeriod()
+  const [sessionInput, setSessionInput] = useState<string | null>(null)
+  const session = sessionInput ?? period?.session ?? ''
+  const [selectedRound, setSelectedRound] = useState<number | 'ALL'>('ALL')
   const [selectedStatus, setSelectedStatus] = useState<RecruitCoreResultStatus | 'ALL'>('ALL')
   const [selectedTeam, setSelectedTeam] = useState<(typeof TEAM_OPTIONS)[number]>('ALL')
   const [loading, setLoading] = useState(false)
@@ -173,11 +186,12 @@ export default function DashboardCoreApplicationsPage() {
   const [decisionLoading, setDecisionLoading] = useState<'accept' | 'reject' | null>(null)
 
   const fetchApplications = useCallback(async () => {
+    if (periodLoading) return
     if (!session.trim()) {
       setApplications([])
       setTotalPages(1)
       setTotalElements(0)
-      setError('세션 값을 입력해 주세요.')
+      setError('회차를 입력해 주세요.')
       return
     }
 
@@ -191,6 +205,7 @@ export default function DashboardCoreApplicationsPage() {
             session: session.trim(),
             page: page - 1,
             size: 20,
+            ...(selectedRound !== 'ALL' ? { round: selectedRound } : {}),
             ...(selectedStatus !== 'ALL' ? { status: selectedStatus } : {}),
             ...(selectedTeam !== 'ALL' ? { team: selectedTeam } : {})
           }
@@ -209,7 +224,7 @@ export default function DashboardCoreApplicationsPage() {
     } finally {
       setLoading(false)
     }
-  }, [apiClient, page, selectedStatus, selectedTeam, session])
+  }, [apiClient, page, periodLoading, selectedRound, selectedStatus, selectedTeam, session])
 
   useEffect(() => {
     void fetchApplications()
@@ -218,6 +233,8 @@ export default function DashboardCoreApplicationsPage() {
   const openDetail = useCallback(
     async (applicationId: number) => {
       setSelectedApplicationId(applicationId)
+      // 이전 지원서를 띄운 채로 두면 그 내용을 보고 다른 지원서를 처리할 수 있다.
+      setDetail(null)
       setDetailLoading(true)
       setDetailError(null)
       setDecisionNote('')
@@ -310,6 +327,11 @@ export default function DashboardCoreApplicationsPage() {
     [apiClient, decisionNote, detail, overwriteTeamIfExists, selectedApplicationId]
   )
 
+  const roundOptions = Array.from(
+    { length: Math.max(MIN_ROUND_OPTIONS, period?.round ?? 1) },
+    (_, index) => index + 1
+  )
+
   if (forbidden) return <ForbiddenScreen />
 
   return (
@@ -332,17 +354,38 @@ export default function DashboardCoreApplicationsPage() {
 
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
           <label className={ADMIN_SEARCH_FIELD}>
-            <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">세션</span>
+            <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">회차</span>
             <input
               type="text"
               value={session}
               onChange={(e) => {
                 setPage(1)
-                setSession(e.target.value)
+                setSessionInput(e.target.value)
               }}
-              placeholder="예: 2026-1"
+              placeholder="예: 2027-1"
               className={ADMIN_SEARCH_INPUT}
             />
+          </label>
+
+          <label className={ADMIN_PILL}>
+            <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">차수</span>
+            <select
+              value={selectedRound}
+              onChange={(e) => {
+                setPage(1)
+                setSelectedRound(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
+              }}
+              className={ADMIN_PILL_SELECT}
+            >
+              <option value="ALL" className={ADMIN_OPTION}>
+                전체
+              </option>
+              {roundOptions.map((round) => (
+                <option key={round} value={round} className={ADMIN_OPTION}>
+                  {round}차
+                </option>
+              ))}
+            </select>
           </label>
 
           <label className={ADMIN_PILL}>
@@ -394,7 +437,7 @@ export default function DashboardCoreApplicationsPage() {
           <table className="w-full min-w-max border-collapse">
             <thead>
               <tr>
-                {['이름', '학과 · 학번', '지원 팀', '상태', '제출 시각'].map((label) => (
+                {['이름', '학과 · 학번', '차수', '지원 팀', '상태', '제출 시각'].map((label) => (
                   <th key={label} className={ADMIN_TH}>
                     {label}
                   </th>
@@ -404,7 +447,7 @@ export default function DashboardCoreApplicationsPage() {
             <tbody>
               {applications.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className={ADMIN_EMPTY_CELL}>
+                  <td colSpan={6} className={ADMIN_EMPTY_CELL}>
                     조회된 지원서가 없습니다.
                   </td>
                 </tr>
@@ -426,6 +469,7 @@ export default function DashboardCoreApplicationsPage() {
                         {application.studentId || '-'}
                       </span>
                     </td>
+                    <td className={`${ADMIN_TD_MUTED} whitespace-nowrap`}>{application.round}차</td>
                     <td className={`${ADMIN_TD_MUTED} whitespace-nowrap`}>{application.team}</td>
                     <td className="whitespace-nowrap px-3.5 py-2.5">
                       <span
@@ -484,6 +528,7 @@ export default function DashboardCoreApplicationsPage() {
                         ['전공', formatMajorLabel(detail.snapshot.major)],
                         ['전화번호', detail.snapshot.phone],
                         ['이메일', detail.snapshot.email],
+                        ['모집', `${detail.session} ${detail.round}차`],
                         ['지원 팀', detail.team],
                         ['제출 시각', formatDateTime(detail.createdAt)]
                       ].map(([label, value]) => (
@@ -511,6 +556,25 @@ export default function DashboardCoreApplicationsPage() {
                     </dl>
                   </div>
                 </div>
+
+                {detail.previousApplications.length > 0 ? (
+                  <section className="rounded-2xl border border-admin-line-soft bg-admin-base p-4">
+                    <p className={ADMIN_CAPTION}>이전 차수 지원서</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {detail.previousApplications.map((previous) => (
+                        <button
+                          key={previous.applicationId}
+                          type="button"
+                          onClick={() => void openDetail(previous.applicationId)}
+                          className={ADMIN_GHOST_BUTTON}
+                        >
+                          {previous.round}차 지원서 (
+                          {STATUS_LABEL[previous.resultStatus] ?? previous.resultStatus}) 보기
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
 
                 {[
                   ['지원 동기', detail.motivation],

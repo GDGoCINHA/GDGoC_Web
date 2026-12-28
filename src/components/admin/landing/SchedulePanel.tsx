@@ -3,6 +3,7 @@
 import type { AxiosInstance } from 'axios'
 import { useEffect, useState } from 'react'
 
+import CoreRoundEditor from '@/components/admin/landing/CoreRoundEditor'
 import { readClubError } from '@/services/club/clubClient'
 import {
   DuskField,
@@ -392,6 +393,7 @@ export function SchedulePanel({ apiClient }: { apiClient: AxiosInstance }) {
         이 탭은 저장하는 즉시 반영됩니다. 아래쪽 &lsquo;발행&rsquo; 과 무관합니다.
       </p>
 
+      <CoreRoundEditor apiClient={apiClient} />
       <PeriodEditor recruitType="CORE" apiClient={apiClient} />
       <PeriodEditor recruitType="MEMBER" apiClient={apiClient} />
     </div>
