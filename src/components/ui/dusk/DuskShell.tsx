@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import CursorGlow from '@/components/ui/common/CursorGlow'
+import BottomBarBlend from '@/components/ui/dusk/BottomBarBlend'
 
 /**
  * 어두운(dusk) 화면들이 쓰는 공통 바탕.
@@ -21,6 +22,7 @@ export default function DuskShell({ children }: { children: ReactNode }) {
           background: 'linear-gradient(178deg, #1B1622 0, #221B28 52vh, #2C2028 100vh)'
         }}
       />
+      <BottomBarBlend color="#2C2028" />
       <CursorGlow />
       <div className="relative z-[2]">{children}</div>
     </div>

@@ -34,7 +34,7 @@ body {
 }
 /*
   src/components/ui/dusk/EmberBackdrop.tsx 와 같은 바탕이다.
-  iOS Safari 하단 바 뒤까지 칠하려고 화면보다 길게 두므로 세로 치수는 vh 로 적는다.
+  배치와 iOS 처리는 src/styles/globals.css 의 viewport-backdrop 과 맞춘다.
 */
 body::before,
 body::after {
@@ -42,20 +42,59 @@ body::after {
   position: fixed;
   inset: 0 0 -25vh;
   pointer-events: none;
+  --backdrop-lift: 0vh;
+}
+/* 실제 요소의 단색만 iOS Safari 가 하단 바 뒤로 잇는다. BottomBarBlend.tsx 참고. */
+.bar-fade,
+.bar-edge {
+  display: none;
+  position: fixed;
+  z-index: -1;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+.bar-fade {
+  height: 30vh;
+  background: linear-gradient(
+    to top,
+    #704634 12px,
+    rgba(112, 70, 52, 0.74) 30%,
+    rgba(112, 70, 52, 0.26) 65%,
+    rgba(112, 70, 52, 0)
+  );
+}
+.bar-edge {
+  height: 12px;
+  background-color: #704634;
+}
+@supports (-webkit-touch-callout: none) {
+  body::before,
+  body::after {
+    --backdrop-lift: calc(100lvh - 100svh);
+  }
+  .bar-fade,
+  .bar-edge {
+    display: block;
+  }
 }
 body::before {
-  z-index: -1;
+  z-index: -2;
   background:
     radial-gradient(
-      120% 70vh at 62% 104vh,
+      120% 70vh at 62% calc(104vh - var(--backdrop-lift)),
       rgba(214, 124, 74, 0.42) 0%,
       rgba(214, 124, 74, 0.1) 42%,
       rgba(214, 124, 74, 0) 68%
     ),
-    radial-gradient(80% 46vh at 14% 96vh, rgba(126, 90, 120, 0.3) 0%, rgba(126, 90, 120, 0) 62%),
+    radial-gradient(
+      80% 46vh at 14% calc(96vh - var(--backdrop-lift)),
+      rgba(126, 90, 120, 0.3) 0%,
+      rgba(126, 90, 120, 0) 62%
+    ),
     linear-gradient(178deg, #1b1622 0, #221b28 42vh, #302227 74vh, #422a24 100vh);
 }
 body::after {
+  z-index: -2;
   opacity: 0.28;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
