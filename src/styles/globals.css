@@ -195,13 +195,14 @@
 
   /*
     iOS 에서 루트 배경은 문서 위(당겨서 새로고침)와 문서 끝 아래(하단 바 뒤)에 모두 보인다.
-    위는 바탕색, 아래는 고정 배경의 끝색이어야 하므로 스크롤 절반에서 바꾼다.
-    절반 지점에서는 루트 배경이 문서에 가려 보이지 않는다.
+    위는 바탕색, 아래는 고정 배경의 끝색이어야 하므로 스크롤을 시작하면 바꾼다.
+    빠르게 스크롤해 문서가 아직 그려지지 않은 자리에도 루트 배경이 보인다.
   */
   @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
     :root:has(.ios-bar-ground) {
       animation: ios-root-bar-color linear both;
       animation-timeline: scroll(root);
+      animation-range: 0 48px;
     }
   }
 
@@ -232,10 +233,13 @@
   /* iOS 의 vh 는 도구 막대가 접힌 높이다. 펼쳐진 만큼 올려야 노을이 화면 아래 끝에 온다. */
   @supports (-webkit-touch-callout: none) {
     --backdrop-lift: calc(100lvh - 100svh);
+    /* 하단 바가 움직일 때 다른 층과 어긋나지 않도록 위쪽만 기준으로 잡는다. */
+    inset: 0 0 auto;
+    height: calc(100svh + 25vh);
   }
 }
 
-/* iOS Safari 하단 바 뒤까지 배경을 잇는 세 층. BottomBarBlend 에서만 쓴다. */
+/* iOS Safari 하단 바 뒤까지 배경을 잇는 두 층. BottomBarBlend 에서만 쓴다. */
 @utility ios-bar-ground {
   display: none;
   position: absolute;
@@ -247,36 +251,29 @@
   }
 }
 
+/*
+  배경을 끝색으로 모으고 그 아래를 계속 끝색으로 채운다.
+
+  Safari 는 하단 바가 움직이는 동안 위쪽 기준 층과 아래쪽 기준 층을 따로 옮긴다.
+  층이 나뉘면 그 사이가 띠로 벌어지므로 한 요소로 그리고 위쪽을 기준으로 잡는다.
+  바가 펼쳐진 높이(svh) 안에서 끝색에 닿아야 바가 어디에 있든 이어진다.
+
+  Safari 가 읽을 수 있게 색은 `background-color` 로 두고 모양은 마스크로 만든다.
+*/
 @utility ios-bar-fade {
   display: none;
   position: fixed;
-  inset: auto 0 0;
-  height: 30vh;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    var(--bar-color) 12px,
-    color-mix(in srgb, var(--bar-color) 74%, transparent) 30%,
-    color-mix(in srgb, var(--bar-color) 26%, transparent) 65%,
-    transparent
-  );
-  @supports (-webkit-touch-callout: none) {
-    display: block;
-  }
-}
-
-/*
-  Safari 는 높이가 10px 을 넘는 요소의 배경색만 읽는다.
-  하단 바가 다시 나타나는 동안 고정 레이어가 잠깐 위로 밀리므로,
-  viewport-backdrop 이 화면 아래로 길게 뺀 부분까지 같은 색으로 덮는다.
-*/
-@utility ios-bar-edge {
-  display: none;
-  position: fixed;
-  inset: auto 0 -25vh;
-  height: calc(25vh + 12px);
+  inset: 70svh 0 auto;
+  height: calc(30svh + 50vh);
   pointer-events: none;
   background-color: var(--bar-color);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.26) 10svh,
+    rgb(0 0 0 / 0.74) 21svh,
+    #000 calc(30svh - 12px)
+  );
   @supports (-webkit-touch-callout: none) {
     display: block;
   }
@@ -1447,10 +1444,9 @@ input[type='search']::-webkit-search-results-decoration {
 /* 회원가입 폼에서 다음 칸이 열릴 때. 갑자기 나타나면 무엇이 늘었는지 놓친다. */
 @keyframes ios-root-bar-color {
   0%,
-  50% {
+  99% {
     background-color: var(--color-dusk-base);
   }
-  50.01%,
   100% {
     background-color: var(--bar-color);
   }

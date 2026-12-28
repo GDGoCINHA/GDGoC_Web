@@ -52,38 +52,38 @@ body::after {
   inset: 0;
   background-color: #704634;
 }
-.bar-fade,
-.bar-edge {
+.bar-fade {
   display: none;
   position: fixed;
   z-index: -1;
-  inset: auto 0 0;
+  inset: 70svh 0 auto;
+  height: calc(30svh + 50vh);
   pointer-events: none;
-}
-.bar-fade {
-  height: 30vh;
-  background: linear-gradient(
-    to top,
-    #704634 12px,
-    rgba(112, 70, 52, 0.74) 30%,
-    rgba(112, 70, 52, 0.26) 65%,
-    rgba(112, 70, 52, 0)
-  );
-}
-/* 화면 아래로 길게 뺀 배경까지 덮는다. */
-.bar-edge {
-  bottom: -25vh;
-  height: calc(25vh + 12px);
   background-color: #704634;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0, 0, 0, 0.26) 10svh,
+    rgba(0, 0, 0, 0.74) 21svh,
+    #000 calc(30svh - 12px)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0, 0, 0, 0.26) 10svh,
+    rgba(0, 0, 0, 0.74) 21svh,
+    #000 calc(30svh - 12px)
+  );
 }
 @supports (-webkit-touch-callout: none) {
   body::before,
   body::after {
     --backdrop-lift: calc(100lvh - 100svh);
+    inset: 0 0 auto;
+    height: calc(100svh + 25vh);
   }
   .bar-ground,
-  .bar-fade,
-  .bar-edge {
+  .bar-fade {
     display: block;
   }
 }
