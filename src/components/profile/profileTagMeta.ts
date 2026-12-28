@@ -4,18 +4,18 @@ import type { TeamValue, UserRoleValue } from '@/types/profile'
 export type ProfileTagTone = 'neutral' | 'green' | 'blue' | 'amber' | 'ember' | 'red'
 
 const TAG_CLASS: Record<ProfileTagTone, string> = {
-  neutral: 'bg-white/10 text-dusk-ink-500',
-  green: 'bg-green/15 text-signal-ok',
-  blue: 'bg-blue/15 text-tag-info',
-  amber: 'bg-yellow/15 text-tag-event',
-  ember: 'bg-blue/15 text-ember',
-  red: 'bg-red/15 text-signal-err'
+  neutral: 'bg-[rgba(240,234,228,0.10)] text-dusk-ink-500',
+  green: 'bg-[rgba(134,192,143,0.18)] text-signal-ok',
+  blue: 'bg-[rgba(126,150,200,0.20)] text-tag-info',
+  amber: 'bg-[rgba(224,162,78,0.18)] text-tag-event',
+  ember: 'bg-[rgba(208,129,85,0.18)] text-ember',
+  red: 'bg-[rgba(217,117,106,0.18)] text-signal-err'
 }
 
 /** 권한 안내 띠. 태그보다 넓게 깔리므로 글자를 한 단 밝게 쓴다. */
 const BANNER_CLASS: Partial<Record<ProfileTagTone, string>> = {
-  green: 'bg-green/15 text-signal-ok',
-  red: 'bg-red/15 text-signal-err'
+  green: 'bg-[rgba(134,192,143,0.16)] text-[#A6D0AC]',
+  red: 'bg-[rgba(217,117,106,0.16)] text-[#E5A79F]'
 }
 
 const ROLE_TONE: Record<UserRoleValue, ProfileTagTone> = {

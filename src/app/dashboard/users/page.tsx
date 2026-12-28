@@ -295,7 +295,7 @@ export default function DashboardUsersPage() {
       <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading} />
 
-      <section className="gdg-page pt-[clamp(20px,2.5vw,32px)]">
+      <section className="mx-auto w-full max-w-[1240px] px-[clamp(20px,4vw,40px)] pt-[clamp(20px,2.5vw,32px)]">
         <p data-admin-reveal className="text-[12px] uppercase tracking-[0.14em] text-admin-ink-dim">
           Users
         </p>
@@ -412,7 +412,7 @@ export default function DashboardUsersPage() {
 
       <section
         data-admin-reveal
-        className="gdg-page pt-4"
+        className="mx-auto w-full max-w-[1240px] px-[clamp(20px,4vw,40px)] pt-4"
       >
         <div className="overflow-x-auto rounded-[20px] border border-admin-line-soft bg-admin-card shadow-admin">
           <table className="w-full min-w-max border-collapse">
@@ -547,7 +547,7 @@ export default function DashboardUsersPage() {
       </section>
 
       {totalPages > 1 ? (
-        <section className="gdg-page flex flex-wrap items-center justify-between gap-4 pt-5">
+        <section className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-4 px-[clamp(20px,4vw,40px)] pt-5">
           <span className="text-[13px] text-admin-ink-dim">
             페이지 {page} / {totalPages}
           </span>

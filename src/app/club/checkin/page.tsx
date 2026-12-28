@@ -22,7 +22,7 @@ type Phase = 'working' | 'login' | 'done' | 'failed'
 export default function ClubCheckinPage() {
   const searchParams = useSearchParams()
   const token = searchParams.get('token') ?? ''
-  const { user, authReady } = useAuth()
+  const { user } = useAuth()
   const { apiClient } = useAuthenticatedApi()
 
   const [phase, setPhase] = useState<Phase>('working')
@@ -33,7 +33,7 @@ export default function ClubCheckinPage() {
   const sentRef = useRef(false)
 
   useEffect(() => {
-    if (!authReady || sentRef.current) return
+    if (sentRef.current) return
     if (!token) {
       sentRef.current = true
       setError('QR 주소가 올바르지 않아요. 화면의 QR 을 다시 찍어 주세요.')
@@ -55,7 +55,7 @@ export default function ClubCheckinPage() {
         setError(readClubError(err, 'QR 이 만료됐을 수 있어요. 화면의 QR 을 다시 찍어 주세요.'))
         setPhase('failed')
       })
-  }, [apiClient, token, user, authReady])
+  }, [apiClient, token, user])
 
   const back = `/club/checkin/?token=${encodeURIComponent(token)}`
 

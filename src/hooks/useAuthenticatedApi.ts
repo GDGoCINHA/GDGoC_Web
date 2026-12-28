@@ -125,14 +125,7 @@ export const useAuthenticatedApi = () => {
     (_payload?: unknown, ctx?: UnauthorizedContext) => {
       const next = resolveNextUrl(ctx)
       try {
-        // 처음 방문한 사용자는 만료 안내 없이 원래 페이지의 로그인으로 보낸다.
-        if (
-          !ctx ||
-          !('originalRequest' in ctx) ||
-          readAxiosHeaderValue(ctx.originalRequest?.headers, 'Authorization')
-        ) {
-          alert('로그인이 만료되었습니다. 재로그인 해주세요.')
-        }
+        alert('로그인이 만료되었습니다. 재로그인 해주세요.')
       } catch {
         // ignore
       }

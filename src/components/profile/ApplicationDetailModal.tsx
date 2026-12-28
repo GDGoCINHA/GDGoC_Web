@@ -78,7 +78,7 @@ function Field({ label, value }: { label: string; value: string }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-white/10 bg-white/5 p-4">
+    <section className="rounded-xl border border-[rgba(240,234,228,0.10)] bg-[rgba(240,234,228,0.05)] p-4">
       <p className="text-[13px] text-dusk-ink-700">{title}</p>
       <div className="mt-3">{children}</div>
     </section>
@@ -140,14 +140,14 @@ export default function ApplicationDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(18,15,22,0.70)] px-4 py-6 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-full w-full max-w-[720px] overflow-y-auto rounded-[18px] border border-white/12 bg-dusk-field p-7"
+        className="max-h-full w-full max-w-[720px] overflow-y-auto rounded-[18px] border border-[rgba(240,234,228,0.12)] bg-dusk-field p-7"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

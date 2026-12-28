@@ -37,12 +37,12 @@ export const LANDING_HERO: LandingHero = {
     caption: 'Build with AI : AINGTHON · GDGoC INHA × GDGoC AJOU',
     focusY: 50
   },
-  /** 첫 화면 소개 문구의 강조 부분과 조사 등을 나눠 관리한다. */
-  titleLead: '인하대학교',
-  titleAccent: 'Google 개발자 커뮤니티',
-  titleTail: '',
-  description: '함께 배우고, 직접 만들고, 경험을 나눕니다.',
-  ctaNote: '이번 학기, 함께 만들어요.'
+  /** 제목은 두 조각으로 나눠 뒷부분만 강조 자간을 쓴다. */
+  titleLead: 'Google 개발자 커뮤니티에서 함께 성장하는 즐거움,',
+  titleAccent: 'GDGoC INHA',
+  titleTail: '에서',
+  description: '모두가 함께하는 성장을 꿈꿉니다.',
+  ctaNote: 'GDGoC INHA와 함께해요.'
 }
 
 export const LANDING_ABOUT: LandingAbout = {

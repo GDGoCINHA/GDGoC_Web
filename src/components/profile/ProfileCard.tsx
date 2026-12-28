@@ -33,14 +33,14 @@ export default function ProfileCard({
   const banner = getRoleBanner(profile.userRole)
 
   return (
-    <section className="overflow-hidden rounded-[18px] border border-white/9 bg-white/5">
+    <section className="overflow-hidden rounded-[18px] border border-[rgba(240,234,228,0.09)] bg-[rgba(240,234,228,0.05)]">
       <div className="flex flex-wrap items-center gap-5 p-6">
         {profile.image ? (
           // next/image 는 못 쓴다 — S3 호스트를 remotePatterns 에 적을 수 없다.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={profile.image} alt="" className="size-16 shrink-0 rounded-full object-cover" />
         ) : (
-          <div className="size-16 shrink-0 rounded-full bg-white/14" aria-hidden />
+          <div className="size-16 shrink-0 rounded-full bg-[rgba(240,234,228,0.14)]" aria-hidden />
         )}
 
         <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[9px]">
@@ -62,7 +62,7 @@ export default function ProfileCard({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="shrink-0 whitespace-nowrap rounded-full border border-white/18 px-4 py-[9px] text-[13px] text-dusk-ink-600 transition-colors hover:border-white/45 hover:text-dusk-ink-100 disabled:opacity-50"
+          className="shrink-0 whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.18)] px-4 py-[9px] text-[13px] text-dusk-ink-600 transition-colors hover:border-[rgba(240,234,228,0.45)] hover:text-dusk-ink-100 disabled:opacity-50"
         >
           {uploading ? '변경 중…' : '프로필 이미지 변경'}
         </button>

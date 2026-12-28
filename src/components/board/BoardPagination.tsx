@@ -37,7 +37,7 @@ export function BoardPagination({ page, totalPages, onPageChange }: BoardPaginat
   }
 
   return (
-    <nav aria-label="게시글 페이지" className="flex w-full flex-wrap items-center justify-center gap-2 py-6">
+    <nav className="flex w-full flex-wrap items-center justify-center gap-2 py-6">
       <button
         type="button"
         onClick={() => goTo(page - 1)}
@@ -55,9 +55,9 @@ export function BoardPagination({ page, totalPages, onPageChange }: BoardPaginat
           aria-current={number === page ? 'page' : undefined}
           // 손가락으로 누르는 화면에서는 32px 이 좁다. 표를 쓰는 PC 만 작게 둔다.
           className={cn(
-            'flex items-center justify-center rounded-full text-sm transition-colors size-10',
+            'flex items-center justify-center rounded-full text-sm transition-colors mobile:size-10 pc:size-8',
             number === page
-              ? 'bg-white font-semibold text-black'
+              ? 'bg-ember text-ember-ink'
               : 'text-dusk-ink-700 hover:text-dusk-ink-100'
           )}
         >

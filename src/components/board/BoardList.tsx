@@ -53,35 +53,19 @@ export function BoardList<T>({
   const metaColumns = columns.filter((column) => column !== primaryColumn)
   const mobileMetaColumns = metaColumns.filter((column) => !column.mobileHidden)
 
-  const title = (item: T) =>
-    onRowClick ? (
-      <button
-        type="button"
-        className="block w-full min-w-0 text-left hover:underline underline-offset-4"
-        onClick={(event) => {
-          event.stopPropagation()
-          onRowClick(item)
-        }}
-      >
-        {primaryColumn.render(item)}
-      </button>
-    ) : (
-      primaryColumn.render(item)
-    )
-
   return (
     <>
       {/* PC: 표 */}
-      <div className="hidden w-full overflow-x-auto min-[960px]:block">
+      <div className="hidden w-full overflow-x-auto pc:block">
         {/* table-fixed 여야 열 너비가 내용에 밀리지 않는다. auto 로 두면 제목이 긴 글 하나
             때문에 기간·작성자 열까지 통째로 움직여 행마다 칸이 어긋나 보인다.
             너비를 주지 않은 열(제목)이 남은 폭을 가져간다. */}
         <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
           <thead>
-            <tr className="bg-gray-100 text-[13px] text-gray-800 [&>th:first-child]:rounded-tl-xl [&>th:last-child]:rounded-tr-xl">
+            <tr className="border-b border-b-dusk-line text-[13px] text-dusk-ink-700">
               {thumbnail && <th className="w-24 px-4 py-[18px]" />}
               {columns.map((column) => (
-                <th key={column.key} className={cn('px-4 py-3.5 font-medium', column.className)}>
+                <th key={column.key} className={cn('px-4 py-[18px] font-normal', column.className)}>
                   {column.header}
                 </th>
               ))}
@@ -93,8 +77,8 @@ export function BoardList<T>({
                 key={getRowKey(item)}
                 onClick={() => onRowClick?.(item)}
                 className={cn(
-                  'border-b border-gray-200 transition-colors',
-                  onRowClick && 'cursor-pointer hover:bg-gray-50 focus-within:bg-gray-50'
+                  'border-b border-b-[rgba(240,234,228,0.08)] transition-colors',
+                  onRowClick && 'cursor-pointer hover:bg-[rgba(240,234,228,0.04)]'
                 )}
               >
                 {thumbnail && <td className="w-24 px-4 py-[18px]">{thumbnail(item)}</td>}
@@ -104,12 +88,12 @@ export function BoardList<T>({
                     className={cn(
                       'px-4 py-[18px]',
                       column === primaryColumn
-                        ? 'text-base font-semibold text-white'
+                        ? 'text-base text-dusk-ink-100'
                         : 'text-sm text-dusk-ink-600',
                       column.className
                     )}
                   >
-                    {column === primaryColumn ? title(item) : column.render(item)}
+                    {column.render(item)}
                   </td>
                 ))}
               </tr>
@@ -122,23 +106,23 @@ export function BoardList<T>({
           표를 가로 스크롤 컨테이너에 넣어두면 640px 최소폭 때문에 열이 화면 밖으로
           밀리고, 옆으로 밀 때 머리글과 값이 어긋나 보인다. 좁은 화면에서는 한 행을
           카드 하나로 세워서 가로 스크롤 자체를 없앤다. */}
-      <ul className="flex w-full flex-col divide-y divide-gray-200 border-y border-gray-200 min-[960px]:hidden">
+      <ul className="flex w-full flex-col gap-3 pc:hidden">
         {items.map((item) => (
           <li key={getRowKey(item)}>
             <div
               onClick={() => onRowClick?.(item)}
               className={cn(
-                'flex w-full gap-4 py-5 transition-colors',
-                onRowClick && 'cursor-pointer active:bg-white/4'
+                'flex w-full gap-3 rounded-lg border border-dusk-line px-4 py-3.5 transition-colors',
+                onRowClick && 'cursor-pointer active:bg-[rgba(240,234,228,0.04)]'
               )}
             >
               {thumbnail && <div className="shrink-0">{thumbnail(item)}</div>}
               <div className="min-w-0 flex-1">
-                <div className="text-base font-medium text-white">{title(item)}</div>
-                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                <p className="text-[15px] text-dusk-ink-100">{primaryColumn.render(item)}</p>
+                <dl className="mt-2 flex flex-col gap-1 text-[13px]">
                   {mobileMetaColumns.map((column) => (
                     <div key={column.key} className="flex items-start gap-2">
-                      <dt className="shrink-0 text-dusk-ink-800">{column.header}</dt>
+                      <dt className="w-14 shrink-0 text-dusk-ink-800">{column.header}</dt>
                       <dd className="min-w-0 flex-1 text-dusk-ink-600">{column.render(item)}</dd>
                     </div>
                   ))}

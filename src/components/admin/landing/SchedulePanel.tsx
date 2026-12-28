@@ -255,15 +255,15 @@ function PeriodEditor({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-[14px] border border-white/12 p-5">
+    <section className="flex flex-col gap-4 rounded-[14px] border border-[rgba(240,234,228,0.12)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{TYPE_LABEL[recruitType]}</h2>
         {period && (
           <span
             className={`rounded-full px-2.5 py-1 text-[11px] ${
               period.overridden
-                ? 'bg-blue/18 text-ember'
-                : 'bg-white/10 text-dusk-ink-500'
+                ? 'bg-[rgba(208,129,85,0.18)] text-ember'
+                : 'bg-[rgba(240,234,228,0.10)] text-dusk-ink-500'
             }`}
           >
             {period.overridden ? '여기서 저장한 값' : '서버 설정값'}
@@ -282,7 +282,7 @@ function PeriodEditor({
 
           {/* 아래부터는 화면에 보이기만 하는 값이다. 위 두 칸과 섞이면 지원이 열린 줄 알고
               발표 날짜를 지웠다가 창구를 닫아버리는 사고가 난다. */}
-          <div className="mt-2 flex flex-col gap-[18px] border-t border-t-white/12 pt-5">
+          <div className="mt-2 flex flex-col gap-[18px] border-t border-t-[rgba(240,234,228,0.12)] pt-5">
             <p className="text-[13px] leading-[1.7] text-dusk-ink-700">
               아래는 안내 문구입니다. 지원 버튼을 여닫지 않습니다. 비워 두면 배포에 들어 있는
               기본값이 그대로 보입니다.
@@ -388,7 +388,7 @@ export function SchedulePanel({ apiClient }: { apiClient: AxiosInstance }) {
         </p>
       </div>
 
-      <p className="rounded-[14px] border border-yellow/35 bg-yellow/8 px-5 py-4 text-sm leading-[1.7] text-tag-event">
+      <p className="rounded-[14px] border border-[rgba(224,162,78,0.35)] bg-[rgba(224,162,78,0.08)] px-5 py-4 text-sm leading-[1.7] text-[#E9C48A]">
         이 탭은 저장하는 즉시 반영됩니다. 아래쪽 &lsquo;발행&rsquo; 과 무관합니다.
       </p>
 

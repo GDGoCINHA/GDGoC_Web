@@ -7,7 +7,7 @@
 /* ========================================================================
    Theme Tokens
    ======================================================================== */
-@theme static {
+@theme {
   --font-pretendard: var(--font-local-pretendard, 'Pretendard Variable', 'Pretendard', sans-serif);
   --font-google-sans-flex: var(
     --font-local-google-sans-flex,
@@ -26,13 +26,12 @@
   --color-red: #ea4335;
   --color-red-400: #641c16;
   --color-blue: #4285f4;
-  --color-blue-400: #17386e;
+  --color-blue-400: #1c3862;
   --color-green: #34a853;
   --color-green-400: #165a28;
   --color-yellow: #f9ab00;
   --color-yellow-400: #674c14;
 
-  --color-gray-50: #282828;
   --color-gray-100: #333333;
   --color-gray-200: #424242;
   --color-gray-300: #525252;
@@ -48,42 +47,66 @@
   --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-bounce: bounce 1s infinite;
 
-  /* 기존 페이지가 쓰는 이름도 같은 디자인 시스템 토큰을 참조한다. */
-  --color-dusk-base: var(--color-black);
-  --color-dusk-raise: var(--color-gray-50);
-  --color-dusk-slot: var(--color-gray-100);
-  --color-dusk-card: var(--color-gray-50);
-  --color-dusk-field: var(--color-gray-50);
-  --color-dusk-ink-100: var(--color-white);
-  --color-dusk-ink-200: var(--color-gray-900);
-  --color-dusk-ink-300: var(--color-gray-800);
-  --color-dusk-ink-400: var(--color-gray-800);
-  --color-dusk-ink-500: var(--color-gray-700);
-  --color-dusk-ink-600: var(--color-gray-700);
-  --color-dusk-ink-700: var(--color-gray-600);
-  --color-dusk-ink-800: var(--color-gray-600);
-  --color-dusk-line: var(--color-gray-200);
-  --color-dusk-line-soft: var(--color-gray-100);
-  --color-dusk-line-dashed: var(--color-gray-300);
+  /* ----------------------------------------------------------------------
+     Dusk 팔레트 — 2026 리디자인 (온보딩 · 게시판 · 마이페이지 · 지원 · 관리자)
+     핸드오프 문서 "Design Tokens" 기준. 기존 --color-black/white/gray-* 는
+     구 화면들이 계속 쓰므로 건드리지 않고 별도 네임스페이스로 둔다.
+     ---------------------------------------------------------------------- */
 
-  --color-ember: color-mix(in srgb, var(--color-blue) 58%, white);
-  --color-ember-ink: var(--color-black);
-  --color-signal-ok: color-mix(in srgb, var(--color-green) 63%, white);
-  --color-signal-err: color-mix(in srgb, var(--color-red) 58%, white);
-  --color-tag-info: var(--color-ember);
-  --color-tag-event: color-mix(in srgb, var(--color-yellow) 76%, white);
+  /* 표면 */
+  --color-dusk-base: #1b1622;
+  --color-dusk-raise: #221b28;
+  --color-dusk-slot: #251e2c;
+  --color-dusk-card: #241c22;
+  --color-dusk-field: #282132;
 
-  --color-admin-base: var(--color-black);
-  --color-admin-card: var(--color-gray-50);
-  --color-admin-veil: color-mix(in srgb, var(--color-black) 94%, transparent);
-  --color-admin-ink: var(--color-white);
-  --color-admin-ink-muted: var(--color-gray-800);
-  --color-admin-ink-soft: var(--color-gray-700);
-  --color-admin-ink-dim: var(--color-gray-600);
-  --color-admin-ink-faint: var(--color-gray-500);
-  --color-admin-accent: var(--color-ember);
-  --color-admin-accent-ink: var(--color-black);
-  --color-admin-ok: var(--color-signal-ok);
+  /* 텍스트 — 밝은 쪽이 낮은 번호. 디자인 파일의 미세 변형(#B3A7AC, #B0A3AB,
+     #E2DADD 등)은 육안 구분이 안 되는 차이라 가장 가까운 단계로 흡수했다. */
+  --color-dusk-ink-100: #f0eae4;
+  --color-dusk-ink-200: #e4dcd8;
+  --color-dusk-ink-300: #d3c8cb;
+  --color-dusk-ink-400: #cbc1c6;
+  --color-dusk-ink-500: #c2b8be;
+  --color-dusk-ink-600: #b1a6ac;
+  --color-dusk-ink-700: #a3989e;
+  --color-dusk-ink-800: #968b91;
+
+  /* 괘선 — 그리드 1px 라인과 입력 보더에 함께 쓴다 */
+  --color-dusk-line: rgba(240, 234, 228, 0.12);
+  --color-dusk-line-soft: rgba(240, 234, 228, 0.08);
+  --color-dusk-line-dashed: rgba(240, 234, 228, 0.24);
+
+  /* 액센트 */
+  --color-ember: #d08155;
+  --color-ember-ink: #241c22;
+  --color-signal-ok: #86c08f;
+  --color-signal-err: #d9756a;
+  --color-tag-info: #a9bbe0;
+  --color-tag-event: #e0a24e;
+
+  /* ----------------------------------------------------------------------
+     Admin 팔레트 — 2026 관리자 대시보드 리디자인 (허브 · Users)
+     핸드오프 "Design Tokens" 기준. dusk(warm + ember)와 다른 near-black +
+     lavender 계열이며, 이 차이는 의도된 선택이다. 관리자 화면 중
+     /dashboard/landing 은 여전히 dusk 다.
+     ---------------------------------------------------------------------- */
+
+  /* 표면 */
+  --color-admin-base: #0a0a0c;
+  --color-admin-card: #101014;
+  --color-admin-veil: rgba(10, 10, 12, 0.84);
+
+  /* 텍스트 — 밝은 쪽이 앞 */
+  --color-admin-ink: #f4f4f6;
+  --color-admin-ink-muted: #a7a7b2;
+  --color-admin-ink-soft: #8e8e99;
+  --color-admin-ink-dim: #6e6e79;
+  --color-admin-ink-faint: #57575f;
+
+  /* 강조 */
+  --color-admin-accent: #c3b5fd;
+  --color-admin-accent-ink: #15121f;
+  --color-admin-ok: #4ade80;
   --color-admin-pure: #ffffff;
 
   /* 괘선 — 세기가 다른 네 단계를 실제로 구분해 쓴다 */
@@ -125,14 +148,6 @@
     color-mix(in srgb, var(--color-admin-accent) 24%, transparent);
 }
 
-@utility gdg-page {
-  width: min(1120px, calc(100% - 32px));
-  margin-inline: auto;
-  @media (min-width: 48rem) {
-    width: min(1120px, calc(100% - 64px));
-  }
-}
-
 /* Breakpoints */
 @custom-variant mobile (@media (max-width: 47.9375rem));
 @custom-variant pc (@media (min-width: 48rem));
@@ -153,11 +168,6 @@
    Base Layer
    ======================================================================== */
 @layer base {
-  :where(a,button,summary,[tabindex]):focus-visible {
-    outline: 2px solid var(--color-ember);
-    outline-offset: 3px;
-  }
-
   :root {
     background-color: var(--color-black);
     color: var(--color-white);
@@ -300,7 +310,7 @@
 */
 @utility ios-solid-header {
   @supports (-webkit-touch-callout: none) {
-    background-color: rgb(30 30 30 / 0.96) !important;
+    background-color: rgb(27 22 34 / 0.92) !important;
   }
 }
 

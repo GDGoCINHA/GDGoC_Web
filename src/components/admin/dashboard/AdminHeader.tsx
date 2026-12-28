@@ -22,17 +22,17 @@ export default function AdminHeader({ links }: { links: AdminHeaderLink[] }) {
   const { user } = useAuth()
 
   return (
-    <header className="sticky top-0 z-50 flex h-[72px] items-center justify-between gap-6 border-b border-admin-line-veil bg-admin-veil px-4 pc:px-[max(32px,calc((100%_-_1120px)/2))] backdrop-blur-[18px]">
+    <header className="sticky top-0 z-50 flex h-[68px] items-center justify-between gap-6 border-b border-admin-line-veil bg-admin-veil px-[clamp(20px,4vw,44px)] backdrop-blur-[18px]">
       <Link href="/dashboard" className="flex min-w-0 shrink-0 items-center gap-3">
         <Image
           src={gdgocPcLogo}
           alt="GDGoC INHA"
           width={53}
           height={30}
-          className="block h-[26px] w-auto"
+          className="block h-[30px] w-auto"
           priority
         />
-        <span className="flex flex-col gap-0.5 font-google-sans-flex whitespace-nowrap leading-[1.15]">
+        <span className="flex flex-col gap-0.5 whitespace-nowrap leading-[1.15]">
           <span className="text-[15px] tracking-[-0.01em] text-admin-ink">GDGoC INHA</span>
           <span className="text-[11px] tracking-[-0.01em] text-admin-ink-soft">
             Admin Dashboard

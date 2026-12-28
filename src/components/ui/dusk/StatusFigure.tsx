@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 export type StatusFigureKind = 'unauthorized' | 'forbidden' | 'not-found' | 'error'
 
-const LINE = 'rgba(240,240,240,0.26)'
+const LINE = 'rgba(240,234,228,0.26)'
 const EMBER = 'var(--color-ember)'
 
 /**
@@ -31,7 +31,7 @@ const FIGURES: Record<StatusFigureKind, ReactNode> = {
     <>
       <path d="M0 20H112" stroke={EMBER} />
       <circle cx="112" cy="20" r="3" fill={EMBER} />
-      <circle cx="208" cy="20" r="3" fill="#666666" />
+      <circle cx="208" cy="20" r="3" fill="#6b626b" />
       <path d="M211 20H320" stroke={LINE} />
     </>
   ),

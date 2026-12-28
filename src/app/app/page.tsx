@@ -183,7 +183,7 @@ export default function AppInstallPage() {
 
 function Card({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dusk-line bg-white/4 px-5 py-5">
+    <div className="rounded-2xl border border-dusk-line bg-[rgba(240,234,228,0.04)] px-5 py-5">
       {children}
     </div>
   )

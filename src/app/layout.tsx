@@ -78,7 +78,7 @@ export const viewport = {
   initialScale: 1.0,
   minimumScale: 1.0,
   userScalable: true,
-  themeColor: '#1e1e1e',
+  themeColor: '#1b1622',
   colorScheme: 'light dark'
 }
 

@@ -8,10 +8,10 @@ import type {
 import { cn } from '@/utils/cn'
 
 const STATUS_CLASS: Record<ApplicationStatusValue, string> = {
-  SUBMITTED: 'bg-blue/15 text-tag-info',
-  IN_REVIEW: 'bg-yellow/15 text-tag-event',
-  ACCEPTED: 'bg-green/15 text-signal-ok',
-  REJECTED: 'bg-red/15 text-signal-err'
+  SUBMITTED: 'bg-[rgba(126,150,200,0.22)] text-[#A9BBE0]',
+  IN_REVIEW: 'bg-[rgba(224,162,78,0.22)] text-[#E9C48A]',
+  ACCEPTED: 'bg-[rgba(134,192,143,0.22)] text-[#A6D0AC]',
+  REJECTED: 'bg-[rgba(217,117,106,0.22)] text-[#E5A79F]'
 }
 
 const STATUS_LABEL: Record<ApplicationStatusValue, string> = {
@@ -37,7 +37,7 @@ function ApplicationRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3.5 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 text-left transition-colors transition-colors hover:border-gray-500"
+      className="flex w-full items-center gap-3.5 overflow-hidden rounded-full border border-[rgba(240,234,228,0.09)] bg-[rgba(240,234,228,0.05)] text-left transition-colors hover:bg-[rgba(240,234,228,0.09)]"
     >
       <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap px-[22px] py-[15px] text-[15px] text-dusk-ink-400">
         {label}

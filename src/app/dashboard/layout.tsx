@@ -5,7 +5,7 @@ import { DASHBOARD_MIN_ROLE } from '@/utils/auth/role'
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <ApiCodeGuard requiredRole={DASHBOARD_MIN_ROLE} nextOverride={undefined}>
+    <ApiCodeGuard requiredRole={DASHBOARD_MIN_ROLE} nextOverride="/dashboard">
       {children}
     </ApiCodeGuard>
   )

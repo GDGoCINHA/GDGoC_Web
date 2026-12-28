@@ -4,7 +4,7 @@ import type { AxiosInstance } from 'axios'
 import Image from 'next/image'
 import { useCallback, useRef, useState } from 'react'
 
-import { DuskField, DUSK_INPUT, DUSK_SELECT, DUSK_OPTION } from '@/components/ui/dusk/DuskForm'
+import { DuskField, DUSK_INPUT } from '@/components/ui/dusk/DuskForm'
 import {
   describeUploadError,
   requestPresignedUpload,
@@ -12,14 +12,12 @@ import {
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
-import { photoLink, eventCaption } from '@/components/landing/archive'
-import type { LandingPhoto, LandingHackathon } from '@/types/landing'
+import type { LandingPhoto } from '@/types/landing'
 
 /** 서버 S3KeyType.landing 과 같은 값. enum 의 '이름'이지 경로가 아니다. */
 export const LANDING_S3_KEY = 'landing'
 
 export interface PhotoFieldProps {
-  events: LandingHackathon[]
   photo: LandingPhoto
   onChange: (next: LandingPhoto) => void
   apiClient: AxiosInstance
@@ -35,12 +33,10 @@ export interface PhotoFieldProps {
  */
 export function PhotoField({
   photo,
-  events,
   onChange,
   apiClient,
   previewClassName = 'h-[220px]'
 }: PhotoFieldProps) {
-  const { event, subtitle } = photoLink(photo, events)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -100,7 +96,7 @@ export function PhotoField({
         type="button"
         disabled={uploading}
         onClick={() => fileInputRef.current?.click()}
-        className="w-full rounded-xl border border-white/22 px-6 py-3.5 text-sm text-dusk-ink-100 transition-colors hover:border-blue/60 hover:bg-blue/6 disabled:opacity-50"
+        className="w-full rounded-xl border border-[rgba(240,234,228,0.22)] px-6 py-3.5 text-sm text-dusk-ink-100 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:bg-[rgba(208,129,85,0.06)] disabled:opacity-50"
       >
         {uploading ? '올리는 중...' : '사진 교체'}
       </button>
@@ -115,49 +111,10 @@ export function PhotoField({
         />
       </DuskField>
 
-      <DuskField
-        label="연결할 행사"
-        hint="행사를 고르면 캡션에 행사명이 들어갑니다. 부제는 행사명 뒤에 ‘ · ’로 구분해 주세요."
-      >
-        <select
-          className={DUSK_SELECT}
-          value={event ? events.indexOf(event) : ''}
-          onChange={(e) => {
-            const value = e.target.value
-            const caption =
-              value === ''
-                ? subtitle
-                : [
-                    eventCaption(events[Number(value)], events),
-                    event ? subtitle : photo.caption?.trim()
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-            onChange({ ...photo, caption })
-          }}
-        >
-          <option className={DUSK_OPTION} value="">
-            사진만 표시
-          </option>
-          {events.map((item, index) => (
-            <option className={DUSK_OPTION} key={index} value={index} disabled={!item.title.trim()}>
-              {item.year} · {item.title}
-            </option>
-          ))}
-        </select>
-      </DuskField>
-      <DuskField
-        label="캡션"
-        hint={
-          photo.caption?.length > 120
-            ? '120자 이내로 입력해 주세요.'
-            : '행사명과 다르게 작성하면 독립된 활동 사진으로 표시됩니다.'
-        }
-      >
+      <DuskField label="캡션" hint="사진 위에 작게 표시된다.">
         <input
           type="text"
-          maxLength={120}
-          value={photo.caption ?? ''}
+          value={photo.caption}
           onChange={(event) => onChange({ ...photo, caption: event.target.value })}
           className={DUSK_INPUT}
         />
