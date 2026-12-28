@@ -10,9 +10,11 @@ import ApplicationStatus from '@/components/profile/ApplicationStatus'
 import ProfileCard from '@/components/profile/ProfileCard'
 import ProfileInfoSection from '@/components/profile/ProfileInfoSection'
 import Loader from '@/components/ui/common/Loader'
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import {
   fetchMyCoreApplication,
   fetchMyCoreApplicationDetail,
@@ -43,6 +45,7 @@ export default function ProfilePage() {
   const [memberApplication, setMemberApplication] = useState<MyMemberApplication | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [applicationLoading, setApplicationLoading] = useState(true)
   const [applicationError, setApplicationError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -61,8 +64,10 @@ export default function ProfilePage() {
       try {
         const data = await fetchMyProfile(apiClient)
         if (alive) setProfile(data)
-      } catch {
-        if (alive) setLoadError('내 정보를 불러오지 못했습니다.')
+      } catch (error) {
+        if (!alive) return
+        if (isPermissionDenied(error)) setForbidden(true)
+        else setLoadError('내 정보를 불러오지 못했습니다.')
       } finally {
         if (alive) setLoading(false)
       }
@@ -182,6 +187,8 @@ export default function ProfilePage() {
   const closeDetail = useCallback(() => setOpenedApplication(null), [])
 
   if (loading) return <Loader isLoading />
+  if (forbidden) return <ForbiddenScreen />
+
   if (loadError) {
     return (
       <main className="min-h-screen">
