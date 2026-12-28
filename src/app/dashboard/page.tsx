@@ -78,6 +78,18 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
         minRoleRank: 2
       },
       {
+        href: '/dashboard/semesters',
+        title: '지난 학기 명단',
+        description: '보관된 지난 학기의 부원과 운영진 명단을 조회합니다.',
+        minRoleRank: 2
+      },
+      {
+        href: '/dashboard/semesters/transition',
+        title: '학기 전환',
+        description: '멤버 처리, 운영진 이동, 데이터 정리를 한 번에 하고 새 학기를 엽니다.',
+        minRoleRank: 4
+      },
+      {
         href: '/dashboard/homecoming',
         title: '홈커밍 신청',
         description: '2026 홈커밍데이 신청을 집계·수정·취소하고 명찰 CSV 를 내려받습니다.',
@@ -155,7 +167,7 @@ const ROLE_RANK: Record<string, number> = {
 const ROLE_LABEL: Record<number, string> = {
   2: 'CORE 이상',
   3: 'LEAD 이상',
-  4: 'ORGANIZER · HR'
+  4: 'ORGANIZER 이상'
 }
 
 /** 권한 기준 셀렉트에 세울 후보. 내 등급 이하만 남긴다. */
@@ -364,7 +376,9 @@ export default function DashboardIndexPage() {
                       </span>
                       <span className="flex items-center gap-2.5 whitespace-nowrap">
                         <span className="rounded-full bg-admin-tag px-2.5 py-1 text-[11px] tracking-[0.04em] text-admin-tag-ink mobile:hidden">
-                          {ROLE_LABEL[item.minRoleRank] ?? ''}
+                          {item.teams
+                            ? `ORGANIZER · ${item.teams.join(' · ')}`
+                            : (ROLE_LABEL[item.minRoleRank] ?? '')}
                         </span>
                         <span aria-hidden="true" className="text-[15px] text-admin-accent">
                           →
