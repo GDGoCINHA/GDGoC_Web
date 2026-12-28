@@ -44,7 +44,14 @@ body::after {
   pointer-events: none;
   --backdrop-lift: 0vh;
 }
-/* 실제 요소의 단색만 iOS Safari 가 하단 바 뒤로 잇는다. BottomBarBlend.tsx 참고. */
+/* iOS Safari 하단 바 뒤까지 배경을 잇는다. BottomBarBlend.tsx 참고. */
+.bar-ground {
+  display: none;
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  background-color: #704634;
+}
 .bar-fade,
 .bar-edge {
   display: none;
@@ -72,6 +79,7 @@ body::after {
   body::after {
     --backdrop-lift: calc(100lvh - 100svh);
   }
+  .bar-ground,
   .bar-fade,
   .bar-edge {
     display: block;

@@ -223,7 +223,18 @@
   }
 }
 
-/* iOS Safari 하단 바 뒤까지 배경을 잇는 두 층. BottomBarBlend 에서만 쓴다. */
+/* iOS Safari 하단 바 뒤까지 배경을 잇는 세 층. BottomBarBlend 에서만 쓴다. */
+@utility ios-bar-ground {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--bar-color);
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
 @utility ios-bar-fade {
   display: none;
   position: fixed;
