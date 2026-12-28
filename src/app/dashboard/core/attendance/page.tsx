@@ -29,7 +29,6 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
-import { CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
 
 type AttendanceStatus = 'PRESENT' | 'LATE' | 'PRE_ARRANGED' | 'ABSENT'
 
@@ -136,11 +135,7 @@ const HEADER_LINKS = [
 const SIBLING_SCREENS = [
   { label: 'Users', href: '/dashboard/users' },
   { label: 'Members', href: '/dashboard/members' },
-  {
-    label: 'Core 지원서',
-    href: '/dashboard/core/application',
-    minRole: CORE_APPLICATION_MIN_ROLE
-  }
+  { label: 'Core 지원서', href: '/dashboard/core/application' }
 ]
 
 const formatDate = (value?: string | null) => {

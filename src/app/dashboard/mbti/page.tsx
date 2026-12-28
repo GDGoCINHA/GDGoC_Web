@@ -6,9 +6,7 @@ import Link from 'next/link'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
-import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { CORE_APPLICATION_MIN_ROLE, hasAtLeast } from '@/utils/auth/role'
 
 type MbtiResultRow = {
   id: number
@@ -152,7 +150,6 @@ const parseCsvCandidates = (raw: string): CsvCandidate[] => {
 
 export default function DashboardMbtiPage() {
   const { apiClient } = useAuthenticatedApi()
-  const { user } = useAuth()
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -305,14 +302,12 @@ export default function DashboardMbtiPage() {
           >
             Members
           </Link>
-          {hasAtLeast(user?.userRole, CORE_APPLICATION_MIN_ROLE) ? (
-            <Link
-              href="/dashboard/core/application"
-              className="inline-flex h-9 items-center rounded-lg border border-white/20 px-3 typo-pc-c2 text-white hover:border-white"
-            >
-              Core 지원서
-            </Link>
-          ) : null}
+          <Link
+            href="/dashboard/core/application"
+            className="inline-flex h-9 items-center rounded-lg border border-white/20 px-3 typo-pc-c2 text-white hover:border-white"
+          >
+            Core 지원서
+          </Link>
           <Link
             href="/dashboard/core/attendance"
             className="inline-flex h-9 items-center rounded-lg border border-white/20 px-3 typo-pc-c2 text-white hover:border-white"
