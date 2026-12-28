@@ -2,7 +2,12 @@ import type { AxiosInstance } from 'axios'
 
 import { publicClient } from '@/lib/api/publicClient'
 import type { LandingContentDocument } from '@/types/landing'
-import type { RecruitPeriodAdmin, RecruitPeriodUpdate, RecruitType } from '@/types/landing.admin'
+import type {
+  CoreRound,
+  RecruitPeriodAdmin,
+  RecruitPeriodUpdate,
+  RecruitType
+} from '@/types/landing.admin'
 
 /**
  * 응답을 한 겹만 벗긴다. 공용 `unwrapApiResponse` 는 쓰지 않는다 — 문서 안에 'content' 나
@@ -64,4 +69,18 @@ export const clearRecruitPeriod = async (
 ): Promise<RecruitPeriodAdmin> => {
   const response = await apiClient.delete(`/admin/recruit/${recruitType}/period`)
   return unwrapOnce<RecruitPeriodAdmin>(response.data)
+}
+
+/** 지금 모집 중인 운영진 회차와 차수. */
+export const fetchCoreRound = async (apiClient: AxiosInstance): Promise<CoreRound> => {
+  const response = await apiClient.get('/admin/recruit/core/round')
+  return unwrapOnce<CoreRound>(response.data)
+}
+
+export const updateCoreRound = async (
+  apiClient: AxiosInstance,
+  payload: CoreRound
+): Promise<CoreRound> => {
+  const response = await apiClient.put('/admin/recruit/core/round', payload)
+  return unwrapOnce<CoreRound>(response.data)
 }

@@ -8,6 +8,8 @@ export type RecruitCorePeriodStatus = 'BEFORE_OPEN' | 'OPEN' | 'CLOSED'
 
 export type RecruitCorePeriod = {
   session: string
+  /** 같은 회차 안의 차수. 예전 서버에는 없으므로 없을 수 있다. */
+  round?: number
   openAt: string
   closeAt: string
   status: RecruitCorePeriodStatus
@@ -21,6 +23,11 @@ export type RecruitCorePeriod = {
  * 모집 기간은 보는 동안 바뀌는 값이 아니고, 실제 차단은 서버가 제출 시점에 한다.
  */
 let inflight: Promise<unknown> | null = null
+
+/** 관리자가 회차를 바꾼 뒤 부른다. 나눠 쓰던 응답을 버려 다음 화면이 새 값을 받는다. */
+export const resetRecruitCorePeriod = () => {
+  inflight = null
+}
 
 const load = (): Promise<unknown> => {
   inflight ??= (async () => {
