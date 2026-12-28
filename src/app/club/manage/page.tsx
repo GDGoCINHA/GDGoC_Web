@@ -137,7 +137,7 @@ export default function ClubManagePage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="gdg-page flex max-w-[800px] flex-col gap-9 pb-24 pt-11 mobile:pt-6">
+      <div className="mx-auto flex w-full max-w-[880px] flex-col gap-9 px-[clamp(20px,5vw,44px)] pb-24 pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={`/club/detail/?id=${clubId}`} label={club.name} />
           <h1 className="mt-6 text-[clamp(25px,3vw,36px)] font-semibold leading-[1.3] tracking-[-0.03em]">
@@ -154,7 +154,7 @@ export default function ClubManagePage() {
                 'flex min-h-14 flex-col justify-center rounded-[14px] px-4 text-sm',
                 item.primary
                   ? 'bg-ember font-medium text-ember-ink'
-                  : 'border border-white/16 text-dusk-ink-100'
+                  : 'border border-[rgba(240,234,228,0.16)] text-dusk-ink-100'
               )}
             >
               {item.label}
@@ -233,7 +233,7 @@ export default function ClubManagePage() {
           ))}
           {/* 정원은 막지 않는다. 넘는다는 사실만 알린다. */}
           {overCapacity && (
-            <div className="rounded-[10px] border border-yellow/40 bg-yellow/8 px-3.5 py-2.5 text-[13px] text-tag-event">
+            <div className="rounded-[10px] border border-[rgba(224,162,78,0.4)] bg-[rgba(224,162,78,0.08)] px-3.5 py-2.5 text-[13px] text-tag-event">
               모두 승인하면 정원 {club.capacity}명을 넘어요. 승인은 그대로 돼요.
             </div>
           )}

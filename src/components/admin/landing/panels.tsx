@@ -37,10 +37,10 @@ const BLANK_PHOTO: LandingPhoto = {
 }
 
 const RESET_BUTTON =
-  'shrink-0 rounded-full border border-white/22 px-4 py-2 text-[13px] text-dusk-ink-400 transition-colors hover:border-blue/60 hover:text-dusk-ink-100'
+  'shrink-0 rounded-full border border-[rgba(240,234,228,0.22)] px-4 py-2 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:text-dusk-ink-100'
 
 /**
- * 현재 영역의 기본값만 복원한다. 첫 사진과 마지막 사진은 활동 기록에서 관리한다.
+ * 이 탭만 배포에 들어 있는 값으로 되돌린다.
  *
  * 사진을 되돌릴 방법이 사실상 이것뿐이다 — 사진 칸은 파일 업로드만 받고 주소를 직접 적을 수
  * 없어서, 한 번 갈아끼우면 원래 파일을 어디선가 구해 다시 올려야 한다. 기본 사진은 배포 안에
@@ -56,7 +56,7 @@ function resetSection<K extends keyof LandingContentDocument>(
   return () => {
     if (
       !window.confirm(
-        '이 영역을 기본값으로 되돌립니다.\n\n여기서 고친 내용은 사라집니다. 계속할까요?'
+        '이 탭을 배포에 들어 있는 기본값으로 되돌립니다.\n\n여기서 고친 내용은 사라집니다. 계속할까요?'
       )
     ) {
       return
@@ -66,14 +66,6 @@ function resetSection<K extends keyof LandingContentDocument>(
     for (const key of keys) {
       next[key] = LANDING_CONTENT_FALLBACK[key]
     }
-    const original = LANDING_CONTENT_FALLBACK
-    if (keys.some((key) => key === 'hero')) next.hero = { ...next.hero, photo: document.hero.photo }
-    if (keys.some((key) => key === 'photoStrip')) {
-      next.hero = { ...next.hero, photo: original.hero.photo }
-      next.hackathonIntro = { ...next.hackathonIntro, photo: original.hackathonIntro.photo }
-    }
-    if (keys.some((key) => key === 'hackathons'))
-      next.hackathonIntro = { ...original.hackathonIntro, photo: document.hackathonIntro.photo }
     onChange(next)
   }
 }
@@ -103,9 +95,9 @@ function PanelHeading({
 }
 
 const ADD_BUTTON =
-  'w-full rounded-xl border border-dashed border-white/24 px-6 py-4 text-sm text-dusk-ink-400 transition-colors hover:border-blue/60 hover:text-dusk-ink-100'
+  'w-full rounded-xl border border-dashed border-[rgba(240,234,228,0.24)] px-6 py-4 text-sm text-dusk-ink-400 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:text-dusk-ink-100'
 
-export function HeroPanel({ document, onChange }: PanelProps) {
+export function HeroPanel({ document, onChange, apiClient }: PanelProps) {
   const { hero } = document
   const patch = (next: Partial<typeof hero>) =>
     onChange({ ...document, hero: { ...hero, ...next } })
@@ -114,12 +106,19 @@ export function HeroPanel({ document, onChange }: PanelProps) {
     <div className="flex flex-col gap-7">
       <PanelHeading
         title="히어로"
-        body="첫 화면의 소개 문구와 하단의 모집 안내 문구를 관리합니다."
+        body="첫 화면 전면에 깔리는 사진과 문구입니다. 사진은 가로가 긴 단체 사진이 잘 맞습니다."
         onReset={resetSection(document, onChange, 'hero')}
       />
 
-      {/* 소개 문구 중 강조할 부분을 분리한다. 화면에서는 이어져 보인다. */}
-      <DuskField label="소개 문구 앞부분">
+      <PhotoField
+        photo={hero.photo}
+        onChange={(photo) => patch({ photo })}
+        apiClient={apiClient}
+        previewClassName="h-[clamp(200px,26vw,320px)]"
+      />
+
+      {/* 제목은 두 조각으로 나눠 뒷부분만 강조 자간을 쓴다. 화면에서는 이어져 보인다. */}
+      <DuskField label="제목 앞부분">
         <textarea
           rows={2}
           value={hero.titleLead}
@@ -137,7 +136,7 @@ export function HeroPanel({ document, onChange }: PanelProps) {
             className={DUSK_INPUT}
           />
         </DuskField>
-        <DuskField label="소개 문구 끝맺음" hint="‘에서’처럼 강조 문구 뒤에 바로 이어집니다.">
+        <DuskField label="제목 끝맺음" hint="예: 에서">
           <input
             type="text"
             value={hero.titleTail}
@@ -156,7 +155,7 @@ export function HeroPanel({ document, onChange }: PanelProps) {
         />
       </DuskField>
 
-      <DuskField label="모집 안내 문구" hint="홈 하단의 지원하기 버튼 옆에 표시됩니다.">
+      <DuskField label="모집 안내 문구" hint="모집 기간 배지 옆에 붙는다.">
         <input
           type="text"
           value={hero.ctaNote}
@@ -215,7 +214,7 @@ export function AboutPanel({ document, onChange }: PanelProps) {
         {about.values.map((value, index) => (
           <div
             key={index}
-            className="flex flex-col gap-[18px] rounded-[14px] border border-white/12 p-5"
+            className="flex flex-col gap-[18px] rounded-[14px] border border-[rgba(240,234,228,0.12)] p-5"
           >
             <div className="flex items-baseline gap-2.5">
               <span className={`text-sm font-medium ${LANDING_ABOUT_STYLE[index]?.colorClass}`}>
@@ -279,7 +278,7 @@ export function ContactPanel({ document, onChange }: PanelProps) {
 
       {/* FAQ 답변에 적힌 메일 주소는 여기 값과 같을 때만 링크가 걸린다. 답변 문구를 직접
           바꾸지 않고 주소만 고치면 옛 주소가 글자로 남는다. */}
-      <p className="rounded-[14px] border border-white/12 px-5 py-4 text-[13px] leading-[1.7] text-dusk-ink-700">
+      <p className="rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-4 text-[13px] leading-[1.7] text-dusk-ink-700">
         FAQ 답변 안에 메일 주소를 적어 두셨다면 그쪽도 함께 고쳐 주세요. 답변 문구는 FAQ 탭에서
         바꿉니다.
       </p>
@@ -300,27 +299,18 @@ export function ContactPanel({ document, onChange }: PanelProps) {
 }
 
 export function PhotoStripPanel({ document, onChange, apiClient }: PanelProps) {
-  const { hero, photoStrip, hackathonIntro } = document
+  const { photoStrip } = document
   const set = (next: LandingPhoto[]) => onChange({ ...document, photoStrip: next })
 
   return (
     <div className="flex flex-col gap-7">
       <PanelHeading
-        title="활동 기록"
-        body="사진 순서대로 홈에서 자동 재생됩니다. 아래 행사 목록과 연결하면 연도와 설명을 함께 보여 줍니다."
+        title="사진 띠"
+        body="소개와 활동 사이에 들어가는 사진입니다. 최근 행사 사진으로 바꾸면 페이지가 가장 최신처럼 보입니다."
         onReset={resetSection(document, onChange, 'photoStrip')}
       />
 
       <div className="flex flex-col gap-4">
-        <h3 className="text-lg font-semibold">첫 사진 · 로그인 화면 공용</h3>
-        <PhotoField
-          events={document.hackathons}
-          photo={hero.photo}
-          onChange={(photo) => onChange({ ...document, hero: { ...hero, photo } })}
-          apiClient={apiClient}
-          previewClassName="h-[clamp(200px,26vw,320px)]"
-        />
-        <h3 className="mt-5 text-lg font-semibold">중간 사진</h3>
         {photoStrip.map((photo, index) => (
           <ListRow
             key={index}
@@ -330,7 +320,6 @@ export function PhotoStripPanel({ document, onChange, apiClient }: PanelProps) {
             onRemove={(at) => set(photoStrip.filter((_, i) => i !== at))}
           >
             <PhotoField
-              events={document.hackathons}
               photo={photo}
               onChange={(next) => set(photoStrip.map((item, i) => (i === index ? next : item)))}
               apiClient={apiClient}
@@ -349,16 +338,6 @@ export function PhotoStripPanel({ document, onChange, apiClient }: PanelProps) {
       >
         + 사진 추가 ({photoStrip.length}/6)
       </button>
-      <h3 className="text-lg font-semibold">마지막 사진</h3>
-      <PhotoField
-        events={document.hackathons}
-        photo={hackathonIntro.photo}
-        onChange={(photo) =>
-          onChange({ ...document, hackathonIntro: { ...hackathonIntro, photo } })
-        }
-        apiClient={apiClient}
-        previewClassName="h-[200px]"
-      />
     </div>
   )
 }
@@ -419,7 +398,7 @@ export function ActivitiesPanel({ document, onChange }: PanelProps) {
   )
 }
 
-export function HackathonsPanel({ document, onChange }: PanelProps) {
+export function HackathonsPanel({ document, onChange, apiClient }: PanelProps) {
   const { hackathonIntro, hackathons } = document
   const set = (next: LandingHackathon[]) => onChange({ ...document, hackathons: next })
   const patch = (index: number, next: Partial<LandingHackathon>) =>
@@ -428,13 +407,13 @@ export function HackathonsPanel({ document, onChange }: PanelProps) {
   return (
     <div className="flex flex-col gap-7">
       <PanelHeading
-        title="행사 정보"
-        body="사진이 없는 행사도 전체 기록에 표시됩니다. 행사명을 변경했다면 사진 연결을 확인해 주세요."
+        title="대회 · 해커톤"
+        body="목록과 그 옆 사진을 관리합니다. 배지 색은 정해진 세 가지 중에서 고릅니다."
         onReset={resetSection(document, onChange, 'hackathons')}
       />
 
-      <div className="flex flex-col gap-4 rounded-[14px] border border-white/12 p-5">
-        <DuskField label="전체 기록 하단 제목">
+      <div className="flex flex-col gap-4 rounded-[14px] border border-[rgba(240,234,228,0.12)] p-5">
+        <DuskField label="구역 제목">
           <input
             type="text"
             value={hackathonIntro.heading}
@@ -447,7 +426,7 @@ export function HackathonsPanel({ document, onChange }: PanelProps) {
             className={DUSK_INPUT}
           />
         </DuskField>
-        <DuskField label="전체 기록 하단 설명">
+        <DuskField label="구역 설명">
           <textarea
             rows={2}
             value={hackathonIntro.body}
@@ -460,6 +439,14 @@ export function HackathonsPanel({ document, onChange }: PanelProps) {
             className={DUSK_TEXTAREA}
           />
         </DuskField>
+        <PhotoField
+          photo={hackathonIntro.photo}
+          onChange={(photo) =>
+            onChange({ ...document, hackathonIntro: { ...hackathonIntro, photo } })
+          }
+          apiClient={apiClient}
+          previewClassName="h-[200px]"
+        />
       </div>
 
       <div className="flex flex-col gap-4">

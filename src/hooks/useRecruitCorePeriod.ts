@@ -17,8 +17,8 @@ export type RecruitCorePeriod = {
 
 /**
  * 한 화면에서 여러 컴포넌트가 이 훅을 쓴다. 훅마다 따로 요청하면 첫 화면에서 같은 GET 이
- * 여러 번 나가므로 진행 중인 요청만 나눠 쓴다.
- * 화면을 다시 열 때는 운영자가 변경한 일정을 새로 확인한다.
+ * 여러 번 나가므로 진행 중인 요청을 나눠 쓴다. 새로 고치기 전까지는 같은 값을 본다 —
+ * 모집 기간은 보는 동안 바뀌는 값이 아니고, 실제 차단은 서버가 제출 시점에 한다.
  */
 let inflight: Promise<unknown> | null = null
 
@@ -30,8 +30,10 @@ const load = (): Promise<unknown> => {
     const body = await response.json()
     // 응답이 { code, message, data } 로 감싸여 올 수도, 평평하게 올 수도 있다.
     return body?.data ?? body
-  })().finally(() => {
+  })().catch((error) => {
+    // 실패한 약속을 남겨두면 다시 열어도 계속 실패한다.
     inflight = null
+    throw error
   })
 
   return inflight

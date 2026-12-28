@@ -95,7 +95,7 @@ export default function RecruitMemberMemoPage() {
   const emailStatus = isSubmitted && !isEmailValid ? 'error' : undefined
 
   return (
-    <main className="gdg-page max-w-[680px] pb-[100px] pt-14 mobile:pt-8">
+    <main className="mx-auto w-full max-w-[760px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
       <Link
         href="/recruit/"
         className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
@@ -105,12 +105,12 @@ export default function RecruitMemberMemoPage() {
 
       <div className="mt-6 flex items-center gap-3">
         <GdgLogo mode="auto" />
-        <h1 className="text-[clamp(26px,3vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
+        <h1 className="text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
           신입생 지원 알림 신청
         </h1>
       </div>
 
-      <p className="mt-7 rounded-[14px] border border-white/12 px-5 py-[18px] text-[15px] leading-[1.7] text-dusk-ink-300">
+      <p className="mt-7 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px] text-[15px] leading-[1.7] text-dusk-ink-300">
         신입생은 학번 발급 이후 지원이 가능해요. 정보를 남겨주시면 지원 가능 시점에 안내드립니다.
       </p>
 
@@ -121,7 +121,7 @@ export default function RecruitMemberMemoPage() {
             value={formData.name}
             onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
             placeholder="이름을 입력해 주세요."
-            className={cn(DUSK_INPUT, nameStatus && 'border-red/60')}
+            className={cn(DUSK_INPUT, nameStatus && 'border-[rgba(196,88,74,0.6)]')}
           />
         </DuskField>
 
@@ -137,7 +137,7 @@ export default function RecruitMemberMemoPage() {
               setFormData((prev) => ({ ...prev, phoneNumber: formatInput(e.target.value) }))
             }
             placeholder="전화번호를 입력해 주세요. (010-1234-5678)"
-            className={cn(DUSK_INPUT, phoneStatus && 'border-red/60')}
+            className={cn(DUSK_INPUT, phoneStatus && 'border-[rgba(196,88,74,0.6)]')}
           />
         </DuskField>
 
@@ -152,13 +152,13 @@ export default function RecruitMemberMemoPage() {
             value={formData.email}
             onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
             placeholder="이메일을 입력해 주세요."
-            className={cn(DUSK_INPUT, emailStatus && 'border-red/60')}
+            className={cn(DUSK_INPUT, emailStatus && 'border-[rgba(196,88,74,0.6)]')}
           />
         </DuskField>
 
         <PrivacyPolicyNotice target="memo" showTitle={false} compact />
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-white/12 px-[18px] py-4">
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
           <input
             type="checkbox"
             checked={formData.privacyAgreement}
@@ -173,7 +173,7 @@ export default function RecruitMemberMemoPage() {
           </span>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-white/12 px-[18px] py-4">
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
           <input
             type="checkbox"
             checked={formData.freshmanMemoAgreement}

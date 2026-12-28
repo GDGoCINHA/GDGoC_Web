@@ -1,6 +1,15 @@
 'use client'
 
-import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction
+} from 'react'
 import { usePathname } from 'next/navigation'
 
 import {
@@ -28,7 +37,7 @@ export interface AuthUser {
 }
 
 export interface AuthContextValue {
-  user: AuthUser | null
+  user: AuthUser
   setUser: (user: AuthUser, accessToken?: string, refreshToken?: string) => void
   clearAuth: () => void
 }
@@ -41,9 +50,10 @@ interface AuthProviderProps {
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const pathname = usePathname()
-  const [userState, setUserState] = useState<AuthUser | null>(() => readStoredUser<AuthUser>())
+  const [userState, setUserState] = useState<AuthUser>(() => readStoredUser<AuthUser>())
 
   useEffect(() => {
+    if (typeof window === 'undefined') return
     return subscribeAuthStorage(({ key }) => {
       if (key === USER_STORAGE_KEY || key === null) {
         setUserState(readStoredUser<AuthUser>())
@@ -56,11 +66,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     if (accessToken) writeStoredString(ACCESS_TOKEN_KEY, accessToken)
     if (refreshToken) writeStoredString(REFRESH_TOKEN_KEY, refreshToken)
     setUserState(user)
-  }, [])
-
-  const clearAuth = useCallback(() => {
-    clearStoredAuth()
-    setUserState(null)
   }, [])
 
   useEffect(() => {
@@ -112,7 +117,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return () => {
       alive = false
     }
-  }, [setUser, pathname, clearAuth])
+  }, [setUser, pathname])
+
+  const clearAuth = useCallback(() => {
+    clearStoredAuth()
+    setUserState(null)
+  }, [])
 
   const contextValue = useMemo<AuthContextValue>(
     () => ({

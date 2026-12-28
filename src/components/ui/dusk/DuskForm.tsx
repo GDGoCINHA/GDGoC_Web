@@ -2,10 +2,19 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/utils/cn'
 
-export const DUSK_LABEL = 'text-sm font-medium text-gray-800'
+/**
+ * 어두운(dusk) 배경 화면이 함께 쓰는 폼 조각.
+ *
+ * 디자인 시스템의 `GdgInputField`·`GdgDropdown`·`GdgTextarea`·`GdgButton` 은 밝은 배경을
+ * 전제로 만들어졌다. dusk 배경 위에 그대로 두면 흰 입력칸이 떠 버려 여기서는 쓰지 않는다.
+ * 로그인·회원가입도 dusk 로 옮겼다(2026-08-28). 구글 로그인 버튼만은 브랜드 규격이라
+ * 흰 버튼(`GdgGoogleLoginButton`)을 그대로 쓴다.
+ */
+
+export const DUSK_LABEL = 'text-[13px] text-dusk-ink-700'
 
 const CONTROL_BASE =
-  'w-full appearance-none rounded-xl border border-gray-300 bg-gray-50 text-[15px] text-dusk-ink-100 outline-none transition-colors placeholder:text-dusk-ink-800 focus:border-blue focus:ring-2 focus:ring-blue/20 disabled:opacity-50 mobile:text-base'
+  'w-full appearance-none rounded-xl border border-[rgba(240,234,228,0.14)] bg-[rgba(240,234,228,0.05)] text-[15px] text-dusk-ink-100 outline-none transition-colors placeholder:text-dusk-ink-800 focus:border-[rgba(240,234,228,0.32)] disabled:opacity-50 mobile:text-base'
 
 export const DUSK_INPUT = `${CONTROL_BASE} px-4 py-3.5`
 
@@ -18,35 +27,35 @@ export const DUSK_TEXTAREA = `${CONTROL_BASE} resize-y p-4 leading-[1.8]`
  * 같은 밝기면 왜 안 써지는지 알 수 없다.
  */
 export const DUSK_INPUT_READONLY =
-  'w-full appearance-none rounded-xl border border-gray-200 bg-black px-4 py-3.5 text-[15px] text-dusk-ink-800 outline-none mobile:text-base'
+  'w-full appearance-none rounded-xl border border-[rgba(240,234,228,0.09)] bg-[rgba(240,234,228,0.03)] px-4 py-3.5 text-[15px] text-dusk-ink-800 outline-none mobile:text-base'
 
 /** `<select>` 의 펼친 목록은 배경을 상속하지 않는다. 옵션마다 직접 칠해야 흰 목록이 안 뜬다. */
 export const DUSK_OPTION = 'bg-dusk-field text-dusk-ink-100'
 
 /** 목록 화면의 주 버튼(글쓰기 등). 폼 제출 버튼보다 한 단 작다. */
 export const DUSK_PRIMARY_BUTTON =
-  'whitespace-nowrap rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-gray-900 disabled:opacity-50'
+  'whitespace-nowrap rounded-full bg-ember px-6 py-3 text-sm font-medium text-ember-ink transition-colors hover:bg-dusk-ink-100 hover:text-dusk-base disabled:opacity-50'
 
 export const DUSK_GHOST_BUTTON =
-  'whitespace-nowrap rounded-full border border-gray-300 px-[22px] py-[11px] text-sm text-dusk-ink-400 transition-colors hover:border-white/50 hover:text-dusk-ink-100 disabled:opacity-50'
+  'whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-[22px] py-[11px] text-sm text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-50'
 
 export const DUSK_SUBMIT_BUTTON =
-  'flex-1 rounded-full bg-white px-6 py-4 text-center text-[15px] font-semibold text-black transition-colors hover:bg-gray-900 disabled:opacity-50'
+  'flex-1 rounded-full bg-ember px-6 py-4 text-center text-[15px] font-medium text-ember-ink transition-colors hover:bg-dusk-ink-100 hover:text-dusk-base disabled:opacity-50'
 
 export const DUSK_CANCEL_BUTTON =
-  'whitespace-nowrap rounded-full border border-gray-300 px-[26px] py-4 text-[15px] text-dusk-ink-400 transition-colors hover:border-white/50 hover:text-dusk-ink-100 disabled:opacity-50'
+  'whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-[26px] py-4 text-[15px] text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-50'
 
 export const DUSK_DANGER_BUTTON =
-  'whitespace-nowrap rounded-full border border-red/60 px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-red/12 disabled:opacity-50'
+  'whitespace-nowrap rounded-full border border-[rgba(196,88,74,0.6)] px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-[rgba(196,88,74,0.12)] disabled:opacity-50'
 
-export const DUSK_CHECKBOX = 'size-[17px] shrink-0 cursor-pointer accent-blue'
+export const DUSK_CHECKBOX = 'size-[17px] shrink-0 cursor-pointer accent-ember'
 
 /** 하나만 고르는 알약 버튼. 라디오보다 손가락으로 누르기 쉬워 모바일에서 낫다. */
 export const DUSK_CHIP =
-  'cursor-pointer whitespace-nowrap rounded-full border border-white/16 px-[22px] py-3 text-[15px] text-dusk-ink-400 transition-colors hover:border-white/40 hover:text-dusk-ink-100'
+  'cursor-pointer whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.16)] px-[22px] py-3 text-[15px] text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.4)] hover:text-dusk-ink-100'
 
 export const DUSK_CHIP_ACTIVE =
-  'cursor-pointer whitespace-nowrap rounded-full border border-blue bg-blue/15 px-[22px] py-3 text-[15px] text-ember'
+  'cursor-pointer whitespace-nowrap rounded-full border border-ember bg-[rgba(208,129,85,0.14)] px-[22px] py-3 text-[15px] text-ember'
 
 export interface DuskFieldProps {
   label: string
@@ -91,7 +100,7 @@ export function DuskField({
       )}
     </>
   )
-  const classes = cn('flex flex-col gap-2', className)
+  const classes = cn('flex flex-col gap-[9px]', className)
 
   if (group) {
     return (

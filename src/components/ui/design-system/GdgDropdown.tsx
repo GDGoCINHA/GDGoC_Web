@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  Autocomplete,
-  AutocompleteItem,
-  AutocompleteSection,
-  Select,
-  SelectItem
-} from '@nextui-org/react'
-import { useReducedMotion } from 'framer-motion'
-import { Check, ChevronDown } from 'lucide-react'
+import { Autocomplete, AutocompleteItem, AutocompleteSection } from '@nextui-org/react'
 import { type Key, useCallback, useEffect, useMemo, useState } from 'react'
 import { cn } from '@/utils/cn'
 import styles from './GdgDropdown.module.css'
@@ -44,8 +36,7 @@ export type GdgDropdownTone = 'default' | 'dusk'
 
 const DUSK_TEXT_CLASS = 'text-[15px] mobile:text-base'
 
-interface AutocompleteDropdownProps {
-  mode?: 'autocomplete'
+export interface GdgDropdownProps {
   device?: Device
   size?: GdgDropdownSize
   pcVariant?: PcWidthVariant
@@ -69,83 +60,7 @@ const POPOVER_MAX_HEIGHT_CLASS: Record<Device, string> = {
   mobile: 'max-h-66.5'
 }
 
-type SelectDropdownProps = {
-  mode: 'select'
-  ariaLabel: string
-  options: GdgDropdownOption[]
-  value: string
-  onChange: (value: string) => void
-  disabled?: boolean
-}
-
-export type GdgDropdownProps = AutocompleteDropdownProps | SelectDropdownProps
-
-export function GdgDropdown(props: GdgDropdownProps) {
-  return props.mode === 'select' ? (
-    <SelectDropdown {...props} />
-  ) : (
-    <AutocompleteDropdown {...props} />
-  )
-}
-
-// 검색 조건처럼 입력 없이 정해진 항목 중 하나를 고르는 경우에 사용한다.
-function SelectDropdown({ ariaLabel, value, options, onChange, disabled }: SelectDropdownProps) {
-  const reducedMotion = useReducedMotion()
-  return (
-    <Select
-      aria-label={ariaLabel}
-      isDisabled={disabled}
-      disallowEmptySelection
-      selectedKeys={[value]}
-      onSelectionChange={(keys) => {
-        if (keys === 'all') return
-        const [next] = Array.from(keys)
-        if (next != null && next !== value) onChange(String(next))
-      }}
-      disableAnimation={!!reducedMotion}
-      selectorIcon={<ChevronDown size={16} aria-hidden />}
-      classNames={{
-        base: cn(getPcWidthClass('small'), 'mobile:w-27.25 shrink-0'),
-        trigger: styles.trigger,
-        innerWrapper: 'w-full',
-        selectorIcon: styles.chevron,
-        value: styles.value,
-        popoverContent: styles.menu,
-        listbox: 'p-0',
-        listboxWrapper: 'p-0'
-      }}
-      popoverProps={{
-        placement: 'bottom-start',
-        offset: 6,
-        shouldBlockScroll: false,
-        motionProps: {
-          variants: {
-            initial: { opacity: 0, scale: 0.98, y: -5 },
-            enter: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' } },
-            exit: { opacity: 0, scale: 0.98, y: -4, transition: { duration: 0.12 } }
-          }
-        }
-      }}
-      listboxProps={{ classNames: { list: 'gap-1' } }}
-    >
-      {options.map((option) => (
-        <SelectItem
-          key={option.id}
-          textValue={option.label}
-          className={styles.option}
-          classNames={{ selectedIcon: 'size-4' }}
-          selectedIcon={({ isSelected }) =>
-            isSelected ? <Check size={16} strokeWidth={2.5} aria-hidden /> : null
-          }
-        >
-          {option.label}
-        </SelectItem>
-      ))}
-    </Select>
-  )
-}
-
-function AutocompleteDropdown({
+export function GdgDropdown({
   device = 'pc',
   size = 'small',
   pcVariant,
@@ -162,7 +77,7 @@ function AutocompleteDropdown({
   isInvalid,
   errorMessage,
   tone = 'default'
-}: AutocompleteDropdownProps) {
+}: GdgDropdownProps) {
   const controlMeta = getControlMeta(device, size)
   const isDusk = tone === 'dusk'
   const textClass = isDusk ? DUSK_TEXT_CLASS : controlMeta.text
@@ -171,8 +86,8 @@ function AutocompleteDropdown({
         'flex h-10 items-center justify-between rounded-lg px-3 outline-none transition-colors',
         textClass,
         'text-dusk-ink-200 selected:font-medium selected:text-dusk-ink-100',
-        'hover:bg-white/10 hover:text-dusk-ink-100',
-        'focus:bg-white/10 focus:text-dusk-ink-100'
+        'hover:bg-[rgba(240,234,228,0.10)] hover:text-dusk-ink-100',
+        'focus:bg-[rgba(240,234,228,0.10)] focus:text-dusk-ink-100'
       )
     : cn(
         'flex h-9 items-center justify-between rounded-lg px-2 text-white outline-none transition-colors',
@@ -214,9 +129,9 @@ function AutocompleteDropdown({
   // Fixed border color to gray-800 unless it's an error.
   const baseClass = isDusk
     ? cn(
-        'w-full rounded-xl border bg-white/5 transition-colors',
+        'w-full rounded-xl border bg-[rgba(240,234,228,0.05)] transition-colors',
         'h-[50px]',
-        hasError ? 'border-red/60' : 'border-white/14',
+        hasError ? 'border-[rgba(196,88,74,0.6)]' : 'border-[rgba(240,234,228,0.14)]',
         'disabled:cursor-not-allowed disabled:opacity-50'
       )
     : cn(
@@ -296,7 +211,9 @@ function AutocompleteDropdown({
             'bg-transparent block p-0 m-0 w-full items-stretch content-start justify-start',
           popoverContent: cn(
             'gdg-dropdown-popover rounded-xl shadow-[0_20px_120px_rgba(0,0,0,0.75)] p-3 h-auto overflow-auto justify-start',
-            isDusk ? 'bg-dusk-field border border-white/14' : 'bg-gray-100 border border-white/10',
+            isDusk
+              ? 'bg-dusk-field border border-[rgba(240,234,228,0.14)]'
+              : 'bg-gray-100 border border-white/10',
             POPOVER_MAX_HEIGHT_CLASS[device]
           ),
           endContentWrapper: cn(

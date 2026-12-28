@@ -20,13 +20,13 @@ import { formatDate } from '@/utils/formatDate'
  * dusk 배경 위에서는 흰 입력칸이 그대로 떠 버려 여기서는 쓰지 않는다.
  */
 const TEXTAREA_CLASS =
-  'w-full resize-y rounded-xl border border-white/14 bg-white/5 px-4 py-3.5 text-[15px] leading-[1.7] text-dusk-ink-100 outline-none mobile:text-base transition-colors placeholder:text-dusk-ink-800 focus:border-white/32'
+  'w-full resize-y rounded-xl border border-[rgba(240,234,228,0.14)] bg-[rgba(240,234,228,0.05)] px-4 py-3.5 text-[15px] leading-[1.7] text-dusk-ink-100 outline-none mobile:text-base transition-colors placeholder:text-dusk-ink-800 focus:border-[rgba(240,234,228,0.32)]'
 
 const SUBMIT_CLASS =
   'self-end whitespace-nowrap rounded-full bg-ember px-[26px] py-3 text-sm font-medium text-ember-ink transition-colors hover:bg-dusk-ink-100 hover:text-dusk-base disabled:opacity-50'
 
 const CANCEL_CLASS =
-  'whitespace-nowrap rounded-full border border-white/20 px-4 py-2 text-[13px] text-dusk-ink-400 transition-colors hover:border-white/50 hover:text-dusk-ink-100'
+  'whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-4 py-2 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100'
 
 export interface FreeBoardCommentsProps {
   postId: number
@@ -142,7 +142,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
   }
 
   const renderComment = (comment: FreeBoardComment, isReply: boolean) => (
-    <li key={comment.id} className={isReply ? '' : 'border-t border-t-white/8'}>
+    <li key={comment.id} className={isReply ? '' : 'border-t border-t-[rgba(240,234,228,0.08)]'}>
       <div className={`flex flex-col gap-[7px] ${isReply ? 'py-4' : 'py-[18px]'}`}>
         {comment.deleted ? (
           <p className="text-[15px] text-dusk-ink-800">삭제된 댓글입니다.</p>
@@ -248,7 +248,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
       </div>
 
       {comment.replies.length > 0 && (
-        <ul className="ml-[18px] flex flex-col border-l border-l-white/12 pl-[18px]">
+        <ul className="ml-[18px] flex flex-col border-l border-l-[rgba(240,234,228,0.12)] pl-[18px]">
           {comment.replies.map((reply) => renderComment(reply, true))}
         </ul>
       )}
@@ -256,7 +256,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
   )
 
   return (
-    <section className="border-t border-t-white/10 pt-7">
+    <section className="border-t border-t-[rgba(240,234,228,0.10)] pt-7">
       <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
         댓글 {loading || error ? '' : countAll(comments)}
       </h2>
@@ -275,7 +275,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
       )}
 
       {canWrite && (
-        <div className="mt-[26px] flex flex-col gap-3 border-t border-t-white/8 pt-6">
+        <div className="mt-[26px] flex flex-col gap-3 border-t border-t-[rgba(240,234,228,0.08)] pt-6">
           <textarea
             rows={3}
             value={input}

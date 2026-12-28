@@ -144,7 +144,7 @@ export default function ClubDetailPage() {
   return (
     <main className="min-h-screen">
       <ClubSiteHeader />
-      <div className="gdg-page space-y-8 pb-28 pt-11 mobile:pt-6">
+      <div className="mx-auto w-full max-w-[1120px] space-y-8 px-[clamp(20px,5vw,44px)] pb-28 pt-11 mobile:pt-6">
         <ClubBackLink href="/club/" label="소모임 목록" />
 
         {/* 공개 전 소모임은 리더·운영진에게만 열린다. 리더가 다음에 할 일을 알 수 있게 상태를 붙인다. */}
@@ -352,7 +352,7 @@ export default function ClubDetailPage() {
 
       {/* 모바일: 참여 신청을 화면 아래에 붙여 엄지로 누르게 한다. */}
       {canApply && (
-        <div className="sticky bottom-0 z-20 hidden items-center gap-2.5 border-t border-dusk-line bg-black/94 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 mobile:flex">
+        <div className="sticky bottom-0 z-20 hidden items-center gap-2.5 border-t border-dusk-line bg-[rgba(27,22,34,0.94)] px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 mobile:flex">
           <div className="flex flex-1 flex-col">
             <span className="text-[15px] font-semibold">{headcount}</span>
             <span className="text-xs text-ember">모집 중</span>

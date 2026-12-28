@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn'
 
 /** 파일·링크 첨부가 함께 쓰는 한 줄 모양. 글자색만 종류에 따라 다르다. */
 const ITEM_CLASS =
-  'flex items-center gap-2 rounded-[10px] bg-white/6 px-4 py-[9px] text-[15px] transition-colors hover:bg-white/11'
+  'flex items-center gap-2 rounded-[10px] bg-[rgba(240,234,228,0.06)] px-4 py-[9px] text-[15px] transition-colors hover:bg-[rgba(240,234,228,0.11)]'
 
 const formatFileSize = (bytes: number): string => {
   if (bytes < 1024) return `${bytes}B`

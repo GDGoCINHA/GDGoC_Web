@@ -51,7 +51,7 @@ export default function Error({ error, reset }: ErrorProps) {
           <p>다시 시도해도 같은 화면이 나오면 Tech팀에 알려 주세요.</p>
           {/* 개발 환경에서만 표시 */}
           {process.env.NODE_ENV === 'development' && error?.message && (
-            <p className="mt-4 max-h-40 overflow-auto rounded-xl border border-red/40 bg-red/8 px-4 py-3 font-mono text-[13px] text-signal-err wrap-anywhere">
+            <p className="mt-4 max-h-40 overflow-auto rounded-xl border border-[rgba(196,88,74,0.4)] bg-[rgba(196,88,74,0.08)] px-4 py-3 font-mono text-[13px] text-signal-err wrap-anywhere">
               {error.message}
             </p>
           )}

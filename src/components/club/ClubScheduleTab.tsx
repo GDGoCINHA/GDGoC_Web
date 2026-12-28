@@ -15,8 +15,8 @@ import type { ClubMembership, ClubMyAttendance, ClubRsvp, ClubSchedule } from '@
 import { cn } from '@/utils/cn'
 
 const RSVP_BUTTON = 'min-h-11 flex-1 rounded-full border text-sm disabled:opacity-60'
-const RSVP_ON = 'border-ember bg-blue/18 text-dusk-ink-100'
-const RSVP_OFF = 'border-white/20 text-dusk-ink-400'
+const RSVP_ON = 'border-ember bg-[rgba(208,129,85,0.18)] text-dusk-ink-100'
+const RSVP_OFF = 'border-[rgba(240,234,228,0.2)] text-dusk-ink-400'
 const ACTION_LINK = 'min-h-9 text-[13px] text-ember'
 
 /**
@@ -105,7 +105,7 @@ export function ClubScheduleTab({
         {!next && <p className="text-sm text-dusk-ink-800">예정된 일정이 없어요.</p>}
 
         {next && (
-          <div className="flex flex-col gap-3 rounded-[20px] border border-blue/45 bg-dusk-raise p-5">
+          <div className="flex flex-col gap-3 rounded-[20px] border border-[rgba(208,129,85,0.45)] bg-dusk-raise p-5">
             <div className="text-[13px] text-ember">{formatScheduleTime(next.startsAt)}</div>
             <div className="text-lg font-semibold">{next.title}</div>
             <SchedulePlace schedule={next} />
@@ -215,8 +215,8 @@ export function ClubScheduleTab({
                         className={cn(
                           'inline-flex rounded-full px-2.5 py-[3px] text-xs',
                           row.attended
-                            ? 'bg-signal-ok/20 text-signal-ok'
-                            : 'bg-signal-err/18 text-signal-err'
+                            ? 'bg-[rgba(134,192,143,0.20)] text-signal-ok'
+                            : 'bg-[rgba(217,117,106,0.18)] text-signal-err'
                         )}
                       >
                         {row.attended ? '출석' : '결석'}

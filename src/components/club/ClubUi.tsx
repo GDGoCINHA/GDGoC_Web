@@ -1,6 +1,5 @@
 'use client'
 
-import { Braces } from 'lucide-react'
 import Link from 'next/link'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 
@@ -37,10 +36,10 @@ import { cn } from '@/utils/cn'
 const TAG = 'inline-flex shrink-0 rounded-full px-2.5 py-[3px] text-xs'
 
 const CATEGORY_CLASS: Record<ClubCategory, string> = {
-  STUDY: 'bg-blue/20 text-tag-info',
-  HOBBY: 'bg-signal-ok/20 text-signal-ok',
-  CAREER: 'bg-blue/18 text-ember',
-  ETC: 'bg-white/10 text-dusk-ink-500'
+  STUDY: 'bg-[rgba(126,150,200,0.20)] text-tag-info',
+  HOBBY: 'bg-[rgba(134,192,143,0.20)] text-signal-ok',
+  CAREER: 'bg-[rgba(208,129,85,0.18)] text-ember',
+  ETC: 'bg-[rgba(240,234,228,0.10)] text-dusk-ink-500'
 }
 
 export function ClubCategoryTag({ category }: { category: ClubCategory }) {
@@ -49,9 +48,11 @@ export function ClubCategoryTag({ category }: { category: ClubCategory }) {
 
 export function ClubRecruitTag({ recruiting }: { recruiting: boolean }) {
   return recruiting ? (
-    <span className={cn(TAG, 'border border-blue/60 text-ember')}>모집 중</span>
+    <span className={cn(TAG, 'border border-[rgba(208,129,85,0.6)] text-ember')}>모집 중</span>
   ) : (
-    <span className={cn(TAG, 'border border-white/20 text-dusk-ink-800')}>모집 마감</span>
+    <span className={cn(TAG, 'border border-[rgba(240,234,228,0.2)] text-dusk-ink-800')}>
+      모집 마감
+    </span>
   )
 }
 
@@ -62,7 +63,7 @@ export function ClubStatusTag({ status }: { status: 'PENDING' | 'REJECTED' | 'HI
       className={cn(
         TAG,
         status === 'REJECTED' ? 'text-signal-err' : 'text-tag-event',
-        'border border-white/20'
+        'border border-[rgba(240,234,228,0.2)]'
       )}
     >
       {CLUB_STATUS_LABEL[status]}
@@ -71,9 +72,9 @@ export function ClubStatusTag({ status }: { status: 'PENDING' | 'REJECTED' | 'HI
 }
 
 const ACTIVITY_STATUS_CLASS: Record<ClubActivityStatus, string> = {
-  PENDING: 'bg-yellow/18 text-tag-event',
-  APPROVED: 'bg-signal-ok/20 text-signal-ok',
-  REVISION_REQUESTED: 'bg-signal-err/18 text-signal-err'
+  PENDING: 'bg-[rgba(224,162,78,0.18)] text-tag-event',
+  APPROVED: 'bg-[rgba(134,192,143,0.20)] text-signal-ok',
+  REVISION_REQUESTED: 'bg-[rgba(217,117,106,0.18)] text-signal-err'
 }
 
 export function ClubActivityStatusTag({ status }: { status: ClubActivityStatus }) {
@@ -85,10 +86,10 @@ export function ClubActivityStatusTag({ status }: { status: ClubActivityStatus }
 }
 
 const POST_CATEGORY_CLASS: Record<ClubPostCategory, string> = {
-  NOTICE: 'bg-blue/18 text-ember',
-  QUESTION: 'bg-white/10 text-dusk-ink-500',
-  REVIEW: 'bg-signal-ok/20 text-signal-ok',
-  RESOURCE: 'bg-blue/20 text-tag-info'
+  NOTICE: 'bg-[rgba(208,129,85,0.18)] text-ember',
+  QUESTION: 'bg-[rgba(240,234,228,0.10)] text-dusk-ink-500',
+  REVIEW: 'bg-[rgba(134,192,143,0.20)] text-signal-ok',
+  RESOURCE: 'bg-[rgba(126,150,200,0.20)] text-tag-info'
 }
 
 export function ClubPostCategoryTag({ category }: { category: ClubPostCategory }) {
@@ -100,7 +101,7 @@ export function ClubPostCategoryTag({ category }: { category: ClubPostCategory }
 }
 
 export function ClubLeaderTag() {
-  return <span className={cn(TAG, 'bg-blue/18 text-ember')}>리더</span>
+  return <span className={cn(TAG, 'bg-[rgba(208,129,85,0.18)] text-ember')}>리더</span>
 }
 
 /** 이미지가 없을 때 대신 까는 면. 카드 높이가 흔들리지 않게 한다. */
@@ -113,21 +114,10 @@ export function ClubCover({
 }) {
   return (
     <div className={cn('overflow-hidden bg-dusk-slot', className)}>
-      {imageUrl ? (
+      {imageUrl && (
         // next/image 는 못 쓴다 — S3 호스트를 remotePatterns 에 적을 수 없다.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-      ) : (
-        <div
-          aria-hidden
-          className="grid size-full place-items-center bg-black text-ember"
-          style={{
-            backgroundImage: 'radial-gradient(var(--color-gray-200) 1px, transparent 1px)',
-            backgroundSize: '16px 16px'
-          }}
-        >
-          <Braces className="h-1/3 w-auto" strokeWidth={1.6} />
-        </div>
       )}
     </div>
   )
@@ -256,7 +246,7 @@ export function ReactionBar({
         {children}
       </div>
       {open && (
-        <div className="flex flex-col gap-2.5 rounded-[14px] bg-white/4 px-3.5 py-3">
+        <div className="flex flex-col gap-2.5 rounded-[14px] bg-[rgba(240,234,228,0.04)] px-3.5 py-3">
           {comments === null && <span className="text-sm text-dusk-ink-800">불러오는 중…</span>}
           {comments?.length === 0 && (
             <span className="text-sm text-dusk-ink-800">첫 댓글을 남겨 보세요.</span>
@@ -361,7 +351,7 @@ export function KakaoShareButton({
       disabled={disabled}
       title={hint}
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-5 text-sm text-dusk-ink-400 transition-colors hover:border-white/50 hover:text-dusk-ink-100 disabled:opacity-50',
+        'inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-5 text-sm text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-50',
         className
       )}
     >

@@ -20,7 +20,7 @@ function NoticeScreen({
     <RecruitNotice title={title} message={message}>
       <section>
         <h2 className="text-[15px] font-medium text-dusk-ink-200">모집 일정</h2>
-        <p className="mt-3 rounded-[14px] border border-white/12 px-5 py-[18px] text-[15px]">
+        <p className="mt-3 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px] text-[15px]">
           {formatKoreanPeriod(openAt, closeAt)} 23:59:59
         </p>
       </section>

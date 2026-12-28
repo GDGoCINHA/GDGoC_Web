@@ -222,7 +222,7 @@ function IdentityRow({ label, value }: { label: string; value: string }) {
  */
 function IdentitySection({ identity }: { identity: Identity }) {
   return (
-    <section className="flex flex-col gap-[18px] rounded-[14px] border border-white/12 px-5 py-[22px]">
+    <section className="flex flex-col gap-[18px] rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[22px]">
       <div className="flex flex-col gap-1.5">
         <h2 className="text-[15px] font-medium text-dusk-ink-200">지원자 정보</h2>
         <p className="text-[13px] leading-[1.7] text-dusk-ink-700">
@@ -449,14 +449,14 @@ function RecruitMemberForm({
   return (
     <>
       <Loader isLoading={loading} />
-      <main className="gdg-page max-w-[680px] pb-[100px] pt-14 mobile:pt-8">
+      <main className="mx-auto w-full max-w-[760px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
         <Link
           href="/recruit/"
           className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
         >
           ← 지원 종류 선택
         </Link>
-        <h1 className="mt-6 text-[clamp(26px,3vw,36px)] font-semibold leading-tight tracking-[-0.04em]">
+        <h1 className="mt-6 text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
           부원 지원서
         </h1>
         <p className="mt-3 text-[15px] text-dusk-ink-600">
@@ -545,12 +545,12 @@ function RecruitMemberForm({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full rounded-xl border border-white/22 px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-blue/60 hover:bg-blue/6"
+                      className="w-full rounded-xl border border-[rgba(240,234,228,0.22)] px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:bg-[rgba(208,129,85,0.06)]"
                     >
                       + 파일 선택
                     </button>
                   ) : (
-                    <div className="flex items-center gap-3 rounded-[10px] bg-white/6 px-4 py-[9px] text-[15px] text-dusk-ink-100">
+                    <div className="flex items-center gap-3 rounded-[10px] bg-[rgba(240,234,228,0.06)] px-4 py-[9px] text-[15px] text-dusk-ink-100">
                       <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                         {formData.proofFile.name}
                       </span>
@@ -638,9 +638,9 @@ function RecruitMemberForm({
           ) : null}
 
           {step === 2 ? (
-            <section className="flex flex-col gap-4 rounded-[14px] border border-white/12 px-5 py-[22px]">
+            <section className="flex flex-col gap-4 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[22px]">
               <h2 className="text-[15px] font-medium text-dusk-ink-200">모집 일정</h2>
-              <div className="flex flex-wrap justify-between gap-4 border-t border-white/10 py-3.5">
+              <div className="flex flex-wrap justify-between gap-4 border-t border-[rgba(240,234,228,0.10)] py-3.5">
                 <span className="text-sm text-dusk-ink-700">부원 모집</span>
                 <span className="text-[15px]">상시 모집</span>
               </div>
@@ -654,7 +654,7 @@ function RecruitMemberForm({
             <>
               <PrivacyPolicyNotice target="member" showTitle={false} compact />
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-white/12 px-[18px] py-4">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
                 <input
                   type="checkbox"
                   checked={formData.privacyAgreed}
@@ -677,7 +677,7 @@ function RecruitMemberForm({
           {submittedErrorMessages.length > 0 ? (
             <div
               role="alert"
-              className="rounded-[14px] border border-red/45 bg-red/10 px-4 py-3"
+              className="rounded-[14px] border border-[rgba(196,88,74,0.45)] bg-[rgba(196,88,74,0.10)] px-4 py-3"
             >
               <p className="text-[13px] font-medium text-signal-err">필수 항목을 확인해 주세요.</p>
               <ul className="mt-2 flex flex-col gap-1 text-[13px] leading-[1.7] text-signal-err">
@@ -715,7 +715,7 @@ function AlreadyAppliedScreen({ application }: { application: MyMemberApplicatio
     >
       <section className="flex flex-col gap-3">
         <h2 className="text-[15px] font-medium text-dusk-ink-200">접수 내역</h2>
-        <div className="flex flex-col gap-2.5 rounded-[14px] border border-white/12 px-5 py-[18px] text-[15px]">
+        <div className="flex flex-col gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px] text-[15px]">
           <div className="flex gap-3">
             <span className="w-24 shrink-0 text-dusk-ink-700">제출 일시</span>
             <span className="text-dusk-ink-100">{formatDateTime(application.createdAt)}</span>

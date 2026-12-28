@@ -251,7 +251,7 @@ export default function EventBoardEditPage() {
   return (
     <main className="min-h-screen">
       <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
-      <div className="gdg-page max-w-[648px] pb-[100px] pt-11 mobile:pt-6">
+      <div className="mx-auto w-full max-w-[720px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-11">
         <BoardFormHeader backHref="/board/events/" title="행사 게시글 수정" />
 
         <div className="mt-[34px] flex flex-col gap-[22px]">
@@ -313,7 +313,7 @@ export default function EventBoardEditPage() {
               type="button"
               onClick={() => thumbnailInputRef.current?.click()}
               disabled={thumbnailUploading}
-              className="w-full rounded-xl border border-white/22 px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-blue/60 hover:bg-blue/6 disabled:opacity-50"
+              className="w-full rounded-xl border border-[rgba(240,234,228,0.22)] px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:bg-[rgba(208,129,85,0.06)] disabled:opacity-50"
             >
               {thumbnailUploading ? '업로드 중...' : '이미지 변경'}
             </button>

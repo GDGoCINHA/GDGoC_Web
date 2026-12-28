@@ -158,7 +158,7 @@ export default function EventApplicationSection({
     const query = searchParams.toString()
     const loginHref = `/login/?next=${encodeURIComponent(`${pathname}${query ? `?${query}` : ''}`)}`
     return (
-      <div className="border-t border-t-white/10 pt-7">
+      <div className="border-t border-t-[rgba(240,234,228,0.10)] pt-7">
         <p className="text-sm text-dusk-ink-500">
           신청은 로그인 후 이용할 수 있습니다.{' '}
           <Link href={loginHref} className="text-dusk-ink-200 underline">
@@ -171,8 +171,8 @@ export default function EventApplicationSection({
 
   if (anonymousSubmitted) {
     return (
-      <div className="flex flex-col gap-3 border-t border-t-white/10 pt-7">
-        <p className="rounded-xl border border-blue/40 bg-blue/10 px-4 py-3 text-[15px] text-ember">
+      <div className="flex flex-col gap-3 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
+        <p className="rounded-xl border border-[rgba(208,129,85,0.4)] bg-[rgba(208,129,85,0.10)] px-4 py-3 text-[15px] text-ember">
           신청이 완료되었습니다.
         </p>
         <p className="text-[13px] leading-[1.7] text-dusk-ink-800">
@@ -184,7 +184,7 @@ export default function EventApplicationSection({
   }
 
   return (
-    <div className="flex flex-col gap-6 border-t border-t-white/10 pt-7">
+    <div className="flex flex-col gap-6 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
       <div className="flex flex-col gap-1.5">
         <p className="text-sm font-medium text-dusk-ink-500">신청</p>
         <p className="text-[13px] text-dusk-ink-800">
@@ -203,7 +203,7 @@ export default function EventApplicationSection({
       </div>
 
       {applied && (
-        <p className="rounded-xl border border-blue/40 bg-blue/10 px-4 py-3 text-[15px] text-ember">
+        <p className="rounded-xl border border-[rgba(208,129,85,0.4)] bg-[rgba(208,129,85,0.10)] px-4 py-3 text-[15px] text-ember">
           신청이 완료되었습니다. 아래는 제출한 내용입니다.
         </p>
       )}

@@ -3,27 +3,20 @@ import type { ReactNode } from 'react'
 
 export interface BoardPageHeaderProps {
   title: string
-  description?: string
   /** 서버가 준 전체 글 수. 아직 못 받았으면 줄 자체를 그리지 않는다. */
   totalCount?: number
   children?: ReactNode
 }
 
-export function BoardPageHeader({
-  title,
-  totalCount,
-  description,
-  children
-}: BoardPageHeaderProps) {
+export function BoardPageHeader({ title, totalCount, children }: BoardPageHeaderProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-wrap items-baseline justify-between gap-5">
       <div>
-        <h1 className="text-[clamp(30px,4vw,48px)] font-semibold leading-tight tracking-[-0.045em]">
+        <h1 className="text-[clamp(28px,3.2vw,42px)] font-semibold leading-[1.24] tracking-[-0.03em]">
           {title}
         </h1>
-        {description && <p className="mt-3 break-keep text-base text-gray-700">{description}</p>}
         {typeof totalCount === 'number' && (
-          <p className="mt-2 text-sm text-gray-700">전체 {totalCount}개의 글</p>
+          <p className="mt-3 text-sm text-dusk-ink-700">전체 {totalCount}개의 글</p>
         )}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
@@ -43,7 +36,7 @@ export function BoardFormHeader({ backHref, title }: BoardFormHeaderProps) {
     <div>
       <Link
         href={backHref}
-        className="inline-flex min-h-10 items-center text-sm text-gray-700 transition-colors hover:text-dusk-ink-100"
+        className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
       >
         ← 목록으로
       </Link>

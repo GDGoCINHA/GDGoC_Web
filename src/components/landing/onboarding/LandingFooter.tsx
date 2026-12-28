@@ -1,33 +1,26 @@
 'use client'
 
-import Image from 'next/image'
-import { ArrowUp } from 'lucide-react'
-import { useLandingContent } from '../LandingContentProvider'
+import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
-import gdgocPcLogo from '@public/icons/gdgocIcon/pc.svg'
+
+const LINK_CLASS = 'text-dusk-ink-200 transition-colors hover:text-dusk-ink-100'
 
 export default function LandingFooter() {
   const { contact } = useLandingContent()
+
   return (
-    <footer>
-      <div className="wrap headrow">
-        <a className="brand" href="#top">
-          <Image src={gdgocPcLogo} alt="" />
-          <span>GDGoC INHA</span>
+    <footer className="flex flex-wrap items-center justify-between gap-5 border-t border-t-dusk-line-soft px-[clamp(20px,5vw,44px)] py-10 text-[13px] text-dusk-ink-200">
+      <span>GDGoC INHA · 인하대학교</span>
+      <div className="flex gap-[22px]">
+        <a href="/board/events/" className={LINK_CLASS}>
+          게시판
         </a>
-        <div className="row">
-          <a href="/board/">게시판</a>
-          <a href={'mailto:' + contact.email}>{contact.email}</a>
-          <SafeExternalLink href={contact.openChatUrl} fallback="오픈채팅">
-            오픈채팅
-          </SafeExternalLink>
-          <a href="https://github.com/GDGoCINHA" rel="noopener noreferrer" target="_blank">
-            GitHub
-          </a>
-          <a href="#top" aria-label="맨 위로">
-            <ArrowUp className="i" />
-          </a>
-        </div>
+        <a href={`mailto:${contact.email}`} className={LINK_CLASS}>
+          {contact.email}
+        </a>
+        <SafeExternalLink href={contact.openChatUrl} className={LINK_CLASS}>
+          오픈채팅
+        </SafeExternalLink>
       </div>
     </footer>
   )

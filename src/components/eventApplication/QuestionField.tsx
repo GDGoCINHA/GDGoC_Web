@@ -185,14 +185,14 @@ export default function QuestionField({ question, value, onChange, disabled }: Q
           <input
             type="file"
             disabled
-            className="text-[13px] text-dusk-ink-800 file:mr-3 file:rounded-full file:border-0 file:bg-white/8 file:px-4 file:py-2 file:text-dusk-ink-400"
+            className="text-[13px] text-dusk-ink-800 file:mr-3 file:rounded-full file:border-0 file:bg-[rgba(240,234,228,0.08)] file:px-4 file:py-2 file:text-dusk-ink-400"
           />
         </DuskField>
       )
 
     default:
       return (
-        <div className="rounded-xl border border-dashed border-white/18 px-4 py-3">
+        <div className="rounded-xl border border-dashed border-[rgba(240,234,228,0.18)] px-4 py-3">
           <p className={DUSK_LABEL}>{question.label}</p>
           <p className="mt-1 text-[13px] text-dusk-ink-800">
             아직 표시할 수 없는 질문입니다. 새로고침해도 같으면 운영진에게 알려주세요.

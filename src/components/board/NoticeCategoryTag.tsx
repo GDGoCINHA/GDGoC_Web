@@ -5,10 +5,10 @@ import { NOTICE_CATEGORY_LABEL, type NoticeCategory } from '@/types/notice'
  * 배경 투명도가 카테고리마다 다른 것은 원색의 밝기 차이를 맞추려는 것이다.
  */
 const CATEGORY_CLASS: Record<NoticeCategory, string> = {
-  RECRUIT: 'bg-blue/18 text-ember',
-  OPERATION: 'bg-blue/20 text-tag-info',
-  SCHEDULE: 'bg-signal-ok/20 text-signal-ok',
-  ETC: 'bg-white/10 text-dusk-ink-500'
+  RECRUIT: 'bg-[rgba(208,129,85,0.18)] text-ember',
+  OPERATION: 'bg-[rgba(126,150,200,0.20)] text-tag-info',
+  SCHEDULE: 'bg-[rgba(134,192,143,0.20)] text-signal-ok',
+  ETC: 'bg-[rgba(240,234,228,0.10)] text-dusk-ink-500'
 }
 
 export interface NoticeCategoryTagProps {

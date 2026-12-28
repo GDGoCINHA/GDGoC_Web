@@ -1,76 +1,86 @@
 'use client'
 
-import { useState } from 'react'
-import { useLandingContent } from '../LandingContentProvider'
+import Image from 'next/image'
+
+import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import { LANDING_BADGE_CLASS } from '@/types/landing'
-import { activityRecords } from '../archive'
-import { LandingImage } from './PhotoStrip'
+
+import { ROW_CLASS } from './ActivitiesSection'
 
 export default function HackathonsSection() {
-  const content = useLandingContent()
-  const records = activityRecords(content)
-  const [year, setYear] = useState('')
-  const [type, setType] = useState('')
-  const years = [...new Set(records.map((r) => r.event?.year ?? '연도 미지정'))].sort((a, b) =>
-    a === '연도 미지정' ? 1 : b === '연도 미지정' ? -1 : b.localeCompare(a, 'ko', { numeric: true })
-  )
-  const types = [...new Set(records.map((r) => r.event?.badge ?? '활동 사진'))]
-  const visible = records.filter(
-    ({ event }) =>
-      (!year || year === (event?.year ?? '연도 미지정')) &&
-      (!type || type === (event?.badge ?? '활동 사진'))
-  )
+  const { hackathonIntro, hackathons } = useLandingContent()
+  const { heading, body, photo } = hackathonIntro
+
   return (
-    <main id="archive" className="wrap record-index">
-      <h1>활동 기록</h1>
-      <div className="record-tools">
-        <div className="chips" role="group" aria-label="활동 유형">
-          {['', ...types].map((value) => (
-            <button key={value} aria-pressed={type === value} onClick={() => setType(value)}>
-              {value || '전체'}
-            </button>
-          ))}
+    <section id="hackathons" className="scroll-mt-[68px] border-t border-t-dusk-line-soft">
+      <div className="mx-auto max-w-[1120px] px-[clamp(20px,5vw,44px)] py-[118px]">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <h2
+            data-reveal
+            className="max-w-[20ch] break-keep text-[clamp(26px,3.4vw,46px)] font-semibold leading-[1.32] tracking-[-0.03em]"
+          >
+            {heading}
+          </h2>
+          <p
+            data-reveal
+            className="flex-[0_1_320px] break-keep text-[15px] leading-[1.8] text-dusk-ink-600"
+          >
+            {body}
+          </p>
         </div>
-        <select aria-label="활동 연도" value={year} onChange={(e) => setYear(e.target.value)}>
-          <option value="">전체 연도</option>
-          {years.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-      </div>
-      <p className="sub" role="status">
-        {visible.length ? '기록 ' + visible.length + '개' : '해당 조건의 활동 기록이 없습니다.'}
-      </p>
-      <div className="records">
-        {visible.map(({ event, title, photo, subtitle }, i) => (
-          <article key={i}>
-            {photo && (
-              <span className="frame">
-                <LandingImage photo={photo} />
-              </span>
-            )}
-            <div>
-              <div className="story-meta">
-                {event ? (
-                  <>
-                    <time>{event.year}</time>
-                    <span className={LANDING_BADGE_CLASS[event.badgeTone]}>{event.badge}</span>
-                  </>
-                ) : (
-                  '활동 사진'
-                )}
+
+        <div className="mt-14 flex flex-wrap gap-10">
+          <div className="flex min-w-0 flex-[1_1_520px] flex-col">
+            {hackathons.map((item) => (
+              <div
+                key={item.title}
+                data-reveal
+                className={`flex flex-wrap items-baseline gap-x-6 gap-y-1.5 ${ROW_CLASS}`}
+              >
+                <span className="shrink-0 text-sm font-medium text-dusk-ink-800">{item.year}</span>
+                <h3 className="m-0 flex-[1_1_200px] text-xl font-semibold tracking-[-0.02em]">
+                  {item.title}
+                </h3>
+                <span
+                  className={`shrink-0 rounded-full px-[11px] py-1 text-xs ${LANDING_BADGE_CLASS[item.badgeTone]}`}
+                >
+                  {item.badge}
+                </span>
+                <p className="mt-1.5 flex-[1_1_100%] break-keep text-[15px] leading-[1.7] text-dusk-ink-600">
+                  {item.body}
+                </p>
               </div>
-              <h2>{title}</h2>
-              {subtitle && <p className="sub">{subtitle}</p>}
-              {event && <p>{event.body}</p>}
-            </div>
-          </article>
-        ))}
+            ))}
+          </div>
+
+          {/*
+            목록 높이만큼 늘어나면 세로로 아주 긴 슬롯이 되어, 가로로 넓은 단체
+            사진은 가운데 몇 명만 남고 잘린다. 위에 붙여 두고 4:3 으로 고정한다.
+          */}
+          <figure
+            data-reveal
+            className="group relative m-0 aspect-[4/3] min-w-[260px] flex-[1_1_300px] self-start overflow-hidden rounded-lg bg-dusk-slot"
+          >
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              loading="lazy"
+              sizes="(max-width: 47.9375rem) 100vw, 300px"
+              className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-105"
+              style={{ objectPosition: `50% ${photo.focusY}%`, filter: 'saturate(0.82)' }}
+            />
+            <figcaption
+              className="absolute inset-x-0 bottom-0 px-[18px] py-4 text-[13px] text-dusk-ink-100"
+              style={{
+                background: 'linear-gradient(0deg, rgba(23,19,28,0.84), rgba(23,19,28,0))'
+              }}
+            >
+              {photo.caption}
+            </figcaption>
+          </figure>
+        </div>
       </div>
-      <aside className="record-note">
-        <h3>{content.hackathonIntro.heading}</h3>
-        <p className="sub">{content.hackathonIntro.body}</p>
-      </aside>
-    </main>
+    </section>
   )
 }

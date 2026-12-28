@@ -15,8 +15,8 @@ FONT_PATH = ROOT / "public/fonts/pretendard/PretendardVariable.woff2"
 LOGO_PATH = ROOT / "public/icons/gdgocIcon/pc.svg"
 OUTPUT_DIR = ROOT / "public/errors"
 
-LINE = "rgba(240,240,240,0.26)"
-EMBER = "#91baff"
+LINE = "rgba(240,234,228,0.26)"
+EMBER = "#d08155"
 
 # src/components/ui/dusk/StatusFigure.tsx 와 같은 그림이다.
 FIGURES = {
@@ -33,7 +33,7 @@ FIGURES = {
     "not-found": (
         f'<path d="M0 20H112" stroke="{EMBER}"/>'
         f'<circle cx="112" cy="20" r="3" fill="{EMBER}"/>'
-        '<circle cx="208" cy="20" r="3" fill="#666666"/>'
+        '<circle cx="208" cy="20" r="3" fill="#6b626b"/>'
         f'<path d="M211 20H320" stroke="{LINE}"/>'
     ),
     "error": (
