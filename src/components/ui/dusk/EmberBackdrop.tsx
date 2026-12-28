@@ -21,7 +21,7 @@ interface EmberBackdropProps {
  */
 export default function EmberBackdrop({ glowRef, children }: EmberBackdropProps) {
   return (
-    <>
+    <BottomBarBlend color={EMBER_EDGE}>
       <div
         aria-hidden
         className="viewport-backdrop z-0"
@@ -40,7 +40,6 @@ export default function EmberBackdrop({ glowRef, children }: EmberBackdropProps)
         }}
       />
       {children}
-      <BottomBarBlend color={EMBER_EDGE} />
-    </>
+    </BottomBarBlend>
   )
 }

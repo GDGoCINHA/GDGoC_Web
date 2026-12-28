@@ -193,6 +193,18 @@
     background-color: var(--color-admin-base);
   }
 
+  /*
+    iOS 에서 루트 배경은 문서 위(당겨서 새로고침)와 문서 끝 아래(하단 바 뒤)에 모두 보인다.
+    위는 바탕색, 아래는 고정 배경의 끝색이어야 하므로 스크롤 절반에서 바꾼다.
+    절반 지점에서는 루트 배경이 문서에 가려 보이지 않는다.
+  */
+  @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+    :root:has(.ios-bar-ground) {
+      animation: ios-root-bar-color linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
   *,
   ::before,
   ::after {
@@ -223,7 +235,18 @@
   }
 }
 
-/* iOS Safari 하단 바 뒤까지 배경을 잇는 두 층. BottomBarBlend 에서만 쓴다. */
+/* iOS Safari 하단 바 뒤까지 배경을 잇는 세 층. BottomBarBlend 에서만 쓴다. */
+@utility ios-bar-ground {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--bar-color);
+  @supports (-webkit-touch-callout: none) {
+    display: block;
+  }
+}
+
 @utility ios-bar-fade {
   display: none;
   position: fixed;
@@ -252,6 +275,16 @@
   background-color: var(--bar-color);
   @supports (-webkit-touch-callout: none) {
     display: block;
+  }
+}
+
+/*
+  Safari 는 상단 고정 헤더의 색으로 주소창 뒤를 칠하는데, 투명도가 크면 루트 배경을 섞는다.
+  루트 배경이 노을색으로 바뀌어도 위가 물들지 않게 iOS 에서만 더 불투명하게 한다.
+*/
+@utility ios-solid-header {
+  @supports (-webkit-touch-callout: none) {
+    background-color: rgb(27 22 34 / 0.92) !important;
   }
 }
 
@@ -1408,6 +1441,17 @@ input[type='search']::-webkit-search-results-decoration {
 }
 
 /* 회원가입 폼에서 다음 칸이 열릴 때. 갑자기 나타나면 무엇이 늘었는지 놓친다. */
+@keyframes ios-root-bar-color {
+  0%,
+  50% {
+    background-color: var(--color-dusk-base);
+  }
+  50.01%,
+  100% {
+    background-color: var(--bar-color);
+  }
+}
+
 @keyframes dusk-reveal {
   from {
     opacity: 0;
