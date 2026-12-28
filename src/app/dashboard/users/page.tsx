@@ -1,15 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
 
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
+import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import Loader from '@/components/ui/common/Loader'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
 
 type UserSummary = {
   id: number
@@ -70,7 +71,11 @@ const HEADER_LINKS = [
 /** 같은 카테고리(멤버 · 지원)의 형제 화면만 노출한다. 허브의 그룹 구성과 같다. */
 const SIBLING_SCREENS = [
   { label: 'Members', href: '/dashboard/members' },
-  { label: 'Core 지원서', href: '/dashboard/core/application' }
+  {
+    label: 'Core 지원서',
+    href: '/dashboard/core/application',
+    minRole: CORE_APPLICATION_MIN_ROLE
+  }
 ]
 
 const isTeamAssignableRole = (role: string) => role === 'CORE' || role === 'LEAD'
@@ -308,21 +313,7 @@ export default function DashboardUsersPage() {
           </span>
         </div>
 
-        <div data-admin-reveal className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 whitespace-nowrap text-[13px] text-admin-ink-dim">멤버 · 지원</span>
-          <span className="whitespace-nowrap rounded-full border border-admin-line-current px-3.5 py-1.5 text-[13px] text-admin-ink">
-            Users
-          </span>
-          {SIBLING_SCREENS.map((screen) => (
-            <Link
-              key={screen.href}
-              href={screen.href}
-              className="whitespace-nowrap rounded-full border border-admin-line px-3.5 py-1.5 text-[13px] text-admin-ink-muted transition-colors duration-[250ms] hover:border-admin-accent hover:text-admin-ink"
-            >
-              {screen.label}
-            </Link>
-          ))}
-        </div>
+        <AdminCategoryNav category="멤버 · 지원" current="Users" siblings={SIBLING_SCREENS} />
 
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
           <label className="flex min-w-0 flex-1 basis-[300px] items-center gap-2.5 rounded-full border border-admin-line bg-admin-card px-4 py-2.5 shadow-admin transition duration-[250ms] focus-within:border-admin-accent focus-within:shadow-admin-ring">
