@@ -3,7 +3,7 @@
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 
-const LINK_CLASS = 'text-dusk-ink-800 transition-colors hover:text-dusk-ink-100'
+const LINK_CLASS = 'text-dusk-ink-200 transition-colors hover:text-dusk-ink-100'
 
 export default function LandingFooter() {
   const { contact } = useLandingContent()
