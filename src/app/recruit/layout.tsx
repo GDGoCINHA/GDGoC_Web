@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from 'react'
 
+import { LandingContentProvider } from '@/components/landing/LandingContentProvider'
 import Loader from '@/components/ui/common/Loader'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import DuskShell from '@/components/ui/dusk/DuskShell'
@@ -24,7 +25,9 @@ export default function RecruitLayout({ children }: { children: ReactNode }) {
   return (
     <DuskShell>
       <GdgSiteHeader menus={RECRUIT_MENUS} actionMenu={{ label: '메인으로', url: '/' }} />
-      <Suspense fallback={<Loader />}>{children}</Suspense>
+      <LandingContentProvider>
+        <Suspense fallback={<Loader />}>{children}</Suspense>
+      </LandingContentProvider>
     </DuskShell>
   )
 }

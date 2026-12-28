@@ -1,5 +1,6 @@
 'use client'
 
+import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import { GdgLogo } from '@/components/ui/design-system'
 import { RecruitTypeRow } from '@/components/recruit/RecruitTypeRow'
 import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
@@ -11,6 +12,7 @@ import {
 } from '@/constant/recruitSchedule'
 
 export default function RecruitSelect() {
+  const { semesterLabel } = useLandingContent()
   const { period, failed } = useRecruitCorePeriod()
   const { period: memberPeriod, failed: memberFailed } = useRecruitMemberPeriod()
 
@@ -45,7 +47,7 @@ export default function RecruitSelect() {
       <div className="flex items-center gap-3">
         <GdgLogo mode="auto" />
         <h1 className="text-[clamp(26px,3vw,38px)] font-semibold leading-[1.24] tracking-[-0.03em]">
-          GDGoC INHA 2026-2
+          GDGoC INHA {semesterLabel}
         </h1>
       </div>
       <p className="mt-3.5 text-base text-dusk-ink-600">지원 종류를 선택해 주세요.</p>

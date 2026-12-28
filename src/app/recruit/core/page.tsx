@@ -7,6 +7,7 @@ import Link from 'next/link'
 
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
+import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import { RecruitScheduleCard } from '@/components/recruit/RecruitScheduleCard'
 import { PrivacyPolicyNotice } from '@/components/ui/common/PrivacyPolicyNotice'
 import {
@@ -187,6 +188,7 @@ function TextareaField({
 
 export default function RecruitCore() {
   const router = useRouter()
+  const { semesterLabel } = useLandingContent()
   const { apiClient } = useAuthenticatedApi()
   const { formatInput, toDigits } = usePhoneNumber()
 
@@ -469,7 +471,7 @@ export default function RecruitCore() {
       <h1 className="mt-6 text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
         운영진(Core) 지원서
       </h1>
-      <p className="mt-3 text-[15px] text-dusk-ink-600">GDGoC INHA 2026-2 운영진 모집</p>
+      <p className="mt-3 text-[15px] text-dusk-ink-600">GDGoC INHA {semesterLabel} 운영진 모집</p>
 
       <div className="mt-[34px]">
         <StepBar

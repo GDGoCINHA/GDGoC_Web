@@ -254,7 +254,7 @@ export function ContactPanel({ document, onChange }: PanelProps) {
     <div className="flex flex-col gap-7">
       <PanelHeading
         title="문의 · 학기"
-        body="바닥글과 FAQ 답변의 연락처, 그리고 첫 화면 배지에 붙는 학기 표기입니다."
+        body="바닥글과 FAQ에 표시할 연락처와 모집 화면에 표시할 학기를 설정합니다."
         onReset={resetSection(document, onChange, 'contact', 'semesterLabel')}
       />
 
@@ -283,7 +283,10 @@ export function ContactPanel({ document, onChange }: PanelProps) {
         바꿉니다.
       </p>
 
-      <DuskField label="학기 표기" hint="예: 2026-2. 첫 화면 '부원 모집 중' 앞에 붙는다.">
+      <DuskField
+        label="학기 표기"
+        hint="2027-1처럼 입력하세요. 발행하면 홈의 모집 배지, 지원하기 제목, Core·Member 지원서에 반영됩니다."
+      >
         <input
           type="text"
           value={document.semesterLabel}
