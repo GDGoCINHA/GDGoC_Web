@@ -338,7 +338,7 @@ export default function SemesterTransitionPage() {
         <Step
           no={4}
           title="데이터 정리"
-          note={`${from} 데이터는 지우지 않고 보관합니다. 운영진만 볼 수 있고 아무도 고칠 수 없습니다.`}
+          note={`${from} 데이터는 지우지 않고 보관합니다. 명단·지원서·출석·소모임은 운영진만 볼 수 있고 아무도 고칠 수 없습니다.`}
         >
           <Facts
             rows={[
@@ -351,6 +351,10 @@ export default function SemesterTransitionPage() {
                 }`
               ],
               ['지원서 · 출석', '수정 잠금'],
+              [
+                '공지사항 · 자유게시판',
+                '그대로 유지. 작성자는 계속 수정할 수 있고, 글에 쓴 학기가 표시됩니다.'
+              ],
               ['닫는 소모임 기수', preview.closingClubTerms.join(', ') || '없음'],
               ['새로 여는 소모임 기수', `${to}학기`]
             ]}
