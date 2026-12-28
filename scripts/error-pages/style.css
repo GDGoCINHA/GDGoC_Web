@@ -52,32 +52,15 @@ body::after {
   inset: 0;
   background-color: #704634;
 }
-/* 스크롤할 내용이 없어도 바 뒤로 이어지도록 문서를 아래로 더 둔다. */
-.bar-overscan {
-  display: none;
-  position: absolute;
-  inset: 100% 0 auto;
-  height: calc(100lvh - 100svh + 40px);
-  background-color: #704634;
-}
 /* 주소창 뒤를 바탕색으로 붙들어 둔다. */
 .top-guard {
   display: none;
   position: fixed;
   z-index: 1;
   inset: 0 0 auto;
-  height: 12px;
+  height: 24px;
   pointer-events: none;
   background-color: #1b1622;
-}
-@keyframes root-bar-color {
-  0%,
-  99% {
-    background-color: #1b1622;
-  }
-  100% {
-    background-color: #704634;
-  }
 }
 .bar-fade {
   display: none;
@@ -110,22 +93,21 @@ body::after {
     height: calc(100svh + 25vh);
   }
   .bar-ground,
-  .bar-overscan,
   .top-guard,
   .bar-fade {
     display: block;
   }
-  /* 루트 배경은 html 의 색 하나로 정한다. body 에 색이 있으면 Safari 가 그쪽을 쓴다. */
+  /*
+    스크롤이 없는 화면이라 하단 바 뒤에는 루트 배경이 보인다. 노을 끝색으로 두고,
+    당겼을 때 위쪽에 그 색이 드러나지 않게 튕김을 막는다.
+  */
+  html {
+    background: #704634;
+    overscroll-behavior-y: none;
+  }
   body {
     min-height: 100svh;
     background: none;
-  }
-  @supports (animation-timeline: scroll()) {
-    html {
-      animation: root-bar-color linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 48px;
-    }
   }
 }
 body::before {
