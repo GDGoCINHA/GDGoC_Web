@@ -2,9 +2,15 @@
 
 import Link from 'next/link'
 
-type Screen = {
+import { useAuth } from '@/hooks/useAuth'
+import type { UserRoleValue } from '@/types/profile'
+import { hasAtLeast } from '@/utils/auth/role'
+
+export type AdminScreen = {
   label: string
   href: string
+  /** 대시보드 기본 권한보다 높은 권한이 필요한 화면에만 적는다. 못 미치면 링크를 숨긴다. */
+  minRole?: UserRoleValue
 }
 
 /**
@@ -18,15 +24,20 @@ export default function AdminCategoryNav({
 }: {
   category: string
   current: string
-  siblings: Screen[]
+  siblings: AdminScreen[]
 }) {
+  const { user } = useAuth()
+  const visibleSiblings = siblings.filter(
+    (screen) => !screen.minRole || hasAtLeast(user?.userRole, screen.minRole)
+  )
+
   return (
     <div data-admin-reveal className="mt-4 flex flex-wrap items-center gap-2">
       <span className="mr-1 whitespace-nowrap text-[13px] text-admin-ink-dim">{category}</span>
       <span className="whitespace-nowrap rounded-full border border-admin-line-current px-3.5 py-1.5 text-[13px] text-admin-ink">
         {current}
       </span>
-      {siblings.map((screen) => (
+      {visibleSiblings.map((screen) => (
         <Link
           key={screen.href}
           href={screen.href}

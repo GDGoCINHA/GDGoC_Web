@@ -22,6 +22,12 @@ export const canOpenDashboard = (currentRole: string | undefined | null): boolea
   hasAtLeast(currentRole, DASHBOARD_MIN_ROLE)
 
 /**
+ * 운영진 지원서를 볼 수 있는 최소 역할 — 서버 RecruitCoreAdminController 와 같은 규칙이다.
+ * 지원자의 연락처와 심사 메모가 있어 CORE 는 HR 팀이어도 볼 수 없다.
+ */
+export const CORE_APPLICATION_MIN_ROLE: UserRoleValue = 'LEAD'
+
+/**
  * 부원 정보를 고칠 수 있는가 — 서버 LEAD_OR_HR_RULE 과 같은 규칙이다.
  * CORE 는 조회만 되므로 쓰기 버튼은 이 판정으로 막는다.
  */
