@@ -265,12 +265,16 @@
   }
 }
 
-/* Safari 는 높이가 10px 을 넘는 요소의 배경색만 읽는다. */
+/*
+  Safari 는 높이가 10px 을 넘는 요소의 배경색만 읽는다.
+  하단 바가 다시 나타나는 동안 고정 레이어가 잠깐 위로 밀리므로,
+  viewport-backdrop 이 화면 아래로 길게 뺀 부분까지 같은 색으로 덮는다.
+*/
 @utility ios-bar-edge {
   display: none;
   position: fixed;
-  inset: auto 0 0;
-  height: 12px;
+  inset: auto 0 -25vh;
+  height: calc(25vh + 12px);
   pointer-events: none;
   background-color: var(--bar-color);
   @supports (-webkit-touch-callout: none) {

@@ -80,8 +80,10 @@
           rgba(112, 70, 52, 0)
         );
       }
+      /* 화면 아래로 길게 뺀 배경까지 덮는다. */
       .bar-edge {
-        height: 12px;
+        bottom: -25vh;
+        height: calc(25vh + 12px);
         background-color: #704634;
       }
       @supports (-webkit-touch-callout: none) {
