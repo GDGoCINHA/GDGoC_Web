@@ -61,6 +61,7 @@ export default function ProfileCard({
 
         <button
           type="button"
+          aria-busy={uploading}
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
           className="shrink-0 whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.18)] px-4 py-[9px] text-[13px] text-dusk-ink-600 transition-colors hover:border-[rgba(240,234,228,0.45)] hover:text-dusk-ink-100 disabled:opacity-50"

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 
 import Link from 'next/link'
 
+import { toast } from '@/lib/toast'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
@@ -248,7 +249,9 @@ function RecruitCoreForm({
         if (!active) return
         const errorCode = error.response?.data?.code
         if (errorCode === 'ALREADY_APPLIED') {
-          alert('이미 지원이 완료되었습니다. 제출된 지원서는 마이페이지에서 확인하실 수 있습니다.')
+          toast.info(
+            '이미 지원이 완료되었습니다. 제출된 지원서는 마이페이지에서 확인하실 수 있습니다.'
+          )
           router.replace('/recruit/core/completed')
         } else {
           console.error('[코어 리크루팅] 기본 정보 불러오기에 실패했습니다.', error)
@@ -420,19 +423,19 @@ function RecruitCoreForm({
       }
 
       await apiClient.post('/recruit/core/applications', payload)
-      alert('지원서가 제출되었습니다!')
+      toast.success('지원서가 제출되었습니다!')
       router.replace('/recruit/core/completed')
     } catch (error: any) {
       if (error?.response?.status === 409) {
-        alert('이미 지원이 완료되었습니다.')
+        toast.info('이미 지원이 완료되었습니다.')
         router.replace('/recruit/core/completed')
       } else if (error?.response?.status === FORM_CHANGED_STATUS) {
-        alert(FORM_CHANGED_MESSAGE)
+        toast.error(FORM_CHANGED_MESSAGE)
         onFormChanged()
         recruitAnswers.reloadInterviewDates()
         setCurrentStep(1)
       } else {
-        alert(readClubError(error, '지원서 제출 중 오류가 발생했습니다.'))
+        toast.error(readClubError(error, '지원서 제출 중 오류가 발생했습니다.'))
       }
     } finally {
       setIsSubmitting(false)
@@ -690,6 +693,7 @@ function RecruitCoreForm({
           <button
             type="submit"
             disabled={!isCurrentStepValid || isSubmitting || uploading}
+            aria-busy={isSubmitting || uploading}
             className={DUSK_SUBMIT_BUTTON}
           >
             {currentStep === 3 ? (isSubmitting ? '제출 중...' : '제출하기') : '다음'}

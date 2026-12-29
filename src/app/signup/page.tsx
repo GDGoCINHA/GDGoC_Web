@@ -521,6 +521,7 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={!isSignupReady || loading}
+                aria-busy={loading}
                 className={DUSK_SUBMIT_BUTTON}
               >
                 가입하고 시작하기

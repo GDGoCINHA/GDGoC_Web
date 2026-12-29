@@ -77,6 +77,7 @@ export function FileField({
         </div>
       ))}
       <label
+        aria-busy={uploading}
         className={cn(
           DUSK_GHOST_BUTTON,
           'self-start focus-within:border-ember',

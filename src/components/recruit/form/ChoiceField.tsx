@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { DUSK_CHIP, DUSK_CHIP_ACTIVE, DUSK_INPUT } from '@/components/ui/dusk/DuskForm'
 import { cn } from '@/utils/cn'
 import { MAX_OTHER_LENGTH } from '@/utils/recruitForm'
@@ -38,7 +39,7 @@ export function ChoiceField({
     if (!multiple || !maxSelections || known.length + (otherOpen ? 1 : 0) < maxSelections) {
       return false
     }
-    alert(`최대 ${maxSelections}개까지 선택할 수 있습니다.`)
+    toast.info(`최대 ${maxSelections}개까지 선택할 수 있습니다.`)
     return true
   }
 

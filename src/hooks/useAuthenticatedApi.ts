@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { AxiosHeaders, type AxiosHeaderValue, type InternalAxiosRequestConfig } from 'axios'
 
+import { toast } from '@/lib/toast'
 import { createAuthorizedClient, type AuthorizedRequestConfig } from '@/lib/api/authorizedClient'
 import { createAuthorizedFetch } from '@/lib/api/authorizedFetch'
 import { useAuth } from '@/hooks/useAuth'
@@ -124,11 +125,7 @@ export const useAuthenticatedApi = () => {
   const handleUnauthorized = useCallback(
     (_payload?: unknown, ctx?: UnauthorizedContext) => {
       const next = resolveNextUrl(ctx)
-      try {
-        alert('로그인이 만료되었습니다. 재로그인 해주세요.')
-      } catch {
-        // ignore
-      }
+      toast.error('로그인이 만료되었습니다. 다시 로그인해 주세요.')
       clearAuth()
       router.replace(`/login?next=${encodeURIComponent(next)}`)
     },
