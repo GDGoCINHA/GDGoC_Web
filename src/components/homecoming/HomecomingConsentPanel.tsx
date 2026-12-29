@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import {
   ADMIN_EMPTY_CELL,
   ADMIN_ERROR_BANNER,
@@ -50,6 +51,7 @@ export default function HomecomingConsentPanel() {
   const [rows, setRows] = useState<HomecomingConsentEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { pending, busy, run } = useAction()
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -67,18 +69,19 @@ export default function HomecomingConsentPanel() {
     void load()
   }, [load])
 
-  const handleWithdraw = async (row: HomecomingConsentEntry) => {
+  const handleWithdraw = (row: HomecomingConsentEntry) => {
     const ok = window.confirm(
       `${row.name}(${row.phone}) 님의 '${CONSENT_PURPOSE_LABEL[row.purpose]}' 동의 철회를 기록합니다. 되돌릴 수 없습니다.`
     )
     if (!ok) return
-    setError(null)
-    try {
-      await withdrawHomecomingConsent(apiClient, row.applicationId, row.purpose)
-      await load()
-    } catch (e) {
-      setError(readErrorMessage(e))
-    }
+    void run(
+      `${row.applicationId}-${row.purpose}`,
+      async () => {
+        await withdrawHomecomingConsent(apiClient, row.applicationId, row.purpose)
+        await load()
+      },
+      { success: `${row.name} 님의 동의 철회를 기록했습니다.` }
+    )
   }
 
   return (
@@ -161,6 +164,8 @@ export default function HomecomingConsentPanel() {
                       <button
                         type="button"
                         className={ADMIN_GHOST_BUTTON}
+                        disabled={busy}
+                        aria-busy={pending === `${row.applicationId}-${row.purpose}`}
                         onClick={() => handleWithdraw(row)}
                       >
                         철회 기록

@@ -44,10 +44,12 @@ export default function SemesterStaffPicker({
   const { apiClient } = useAuthenticatedApi()
   const [q, setQ] = useState('')
   const [results, setResults] = useState<UserSummary[] | null>(null)
+  const [searching, setSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const search = async () => {
-    if (!q.trim()) return
+    if (!q.trim() || searching) return
+    setSearching(true)
     setError(null)
     try {
       const { data } = await apiClient.get('/admin/users', {
@@ -58,6 +60,8 @@ export default function SemesterStaffPicker({
       setResults(users.filter((user) => !hasAtLeast(user.userRole, 'ORGANIZER')))
     } catch (err) {
       setError(readClubError(err, '유저를 찾지 못했습니다.'))
+    } finally {
+      setSearching(false)
     }
   }
 
@@ -149,7 +153,13 @@ export default function SemesterStaffPicker({
             className={ADMIN_SEARCH_INPUT}
           />
         </label>
-        <button type="button" onClick={() => void search()} className={ADMIN_GHOST_BUTTON}>
+        <button
+          type="button"
+          disabled={searching}
+          aria-busy={searching}
+          onClick={() => void search()}
+          className={ADMIN_GHOST_BUTTON}
+        >
           찾기
         </button>
       </div>

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import {
   ADMIN_ACCENT_BUTTON,
   ADMIN_CONTAINER,
@@ -42,28 +43,25 @@ export default function SemesterTransitionPage() {
   const [previousRoles, setPreviousRoles] = useState<PreviousRoles>({})
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
+  const refresh = useAction()
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
   const [result, setResult] = useState<SemesterTransitionResult | null>(null)
 
   const load = useCallback(
     () =>
-      fetchTransitionPreview(apiClient)
-        .then((next) => {
-          setPreview(next)
-          setError(null)
-        })
-        .catch((err) => {
-          setError(readClubError(err, '전환 정보를 불러오지 못했습니다.'))
-          return err
-        }),
+      fetchTransitionPreview(apiClient).then((next) => {
+        setPreview(next)
+        setError(null)
+      }),
     [apiClient]
   )
 
   useEffect(() => {
-    void load().then((err) => {
+    load().catch((err) => {
       // 처음 여는 조회가 막혔을 때만 화면을 바꾼다. 새로고침에서 막히면 고르던 값을 지킨다.
-      if (err && isPermissionDenied(err)) setForbidden(true)
+      if (isPermissionDenied(err)) setForbidden(true)
+      setError(readClubError(err, '전환 정보를 불러오지 못했습니다.'))
     })
   }, [load])
 
@@ -152,8 +150,14 @@ export default function SemesterTransitionPage() {
           </p>
           <button
             type="button"
-            disabled={busy}
-            onClick={() => void load()}
+            disabled={busy || refresh.busy}
+            aria-busy={refresh.busy}
+            onClick={() =>
+              void refresh.run('refresh', load, {
+                success: '최신 정보로 바꿨습니다.',
+                failure: '전환 정보를 불러오지 못했습니다.'
+              })
+            }
             className={ADMIN_GHOST_BUTTON}
           >
             새로고침
@@ -265,7 +269,8 @@ export default function SemesterTransitionPage() {
             </label>
             <button
               type="button"
-              disabled={busy || typed.trim() !== to}
+              disabled={busy || refresh.busy || typed.trim() !== to}
+              aria-busy={busy}
               onClick={() => void run()}
               className={ADMIN_ACCENT_BUTTON}
             >

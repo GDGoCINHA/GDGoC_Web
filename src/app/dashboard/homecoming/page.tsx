@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { saveBlob } from '@/utils/saveBlob'
+import { toast } from '@/lib/toast'
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
@@ -77,6 +80,7 @@ export default function HomecomingAdminPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
+  const { pending, busy, run } = useAction()
   const [editing, setEditing] = useState<HomecomingApplication | null>(null)
 
   const load = useCallback(async () => {
@@ -116,34 +120,30 @@ export default function HomecomingAdminPage() {
     )
   }, [rows, query])
 
-  const handleCsv = async (kind: 'nametags' | 'applications') => {
-    setError(null)
-    try {
-      const blob = await downloadHomecomingCsv(apiClient, kind)
-      const url = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = kind === 'nametags' ? '홈커밍데이_명찰.csv' : '홈커밍데이_신청명단.csv'
-      anchor.click()
-      URL.revokeObjectURL(url)
-    } catch (e) {
-      setError(readErrorMessage(e))
-    }
-  }
+  const handleCsv = (kind: 'nametags' | 'applications') =>
+    run(
+      kind,
+      async () => {
+        const blob = await downloadHomecomingCsv(apiClient, kind)
+        saveBlob(blob, kind === 'nametags' ? '홈커밍데이_명찰.csv' : '홈커밍데이_신청명단.csv')
+      },
+      { success: 'CSV 를 내려받았습니다.', failure: 'CSV 를 내려받지 못했습니다.' }
+    )
 
-  const handleCancel = async (row: HomecomingApplication) => {
+  const handleCancel = (row: HomecomingApplication) => {
     const reason = window.prompt(
       `${row.name}(${row.phone}) 님의 신청을 취소합니다.\n집계·명찰에서 빠집니다. 사유를 적어주세요 (선택).`,
       ''
     )
     if (reason === null) return
-    setError(null)
-    try {
-      await cancelHomecomingApplication(apiClient, row.id, reason.trim())
-      await load()
-    } catch (e) {
-      setError(readErrorMessage(e))
-    }
+    void run(
+      `cancel-${row.id}`,
+      async () => {
+        await cancelHomecomingApplication(apiClient, row.id, reason.trim())
+        await load()
+      },
+      { success: `${row.name} 님의 신청을 취소했습니다.` }
+    )
   }
 
   if (forbidden) return <ForbiddenScreen />
@@ -163,6 +163,8 @@ export default function HomecomingAdminPage() {
             <button
               type="button"
               className={ADMIN_GHOST_BUTTON}
+              disabled={busy}
+              aria-busy={pending === 'nametags'}
               onClick={() => handleCsv('nametags')}
             >
               명찰 CSV
@@ -170,6 +172,8 @@ export default function HomecomingAdminPage() {
             <button
               type="button"
               className={ADMIN_GHOST_BUTTON}
+              disabled={busy}
+              aria-busy={pending === 'applications'}
               onClick={() => handleCsv('applications')}
             >
               전체 명단 CSV
@@ -322,6 +326,7 @@ export default function HomecomingAdminPage() {
                                 <button
                                   type="button"
                                   className={ADMIN_GHOST_BUTTON}
+                                  disabled={busy}
                                   onClick={() => setEditing(row)}
                                 >
                                   수정
@@ -329,6 +334,8 @@ export default function HomecomingAdminPage() {
                                 <button
                                   type="button"
                                   className={ADMIN_GHOST_BUTTON}
+                                  disabled={busy}
+                                  aria-busy={pending === `cancel-${row.id}`}
                                   onClick={() => handleCancel(row)}
                                 >
                                   취소
@@ -353,6 +360,7 @@ export default function HomecomingAdminPage() {
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null)
+            toast.success('신청을 수정했습니다.')
             void load()
           }}
         />

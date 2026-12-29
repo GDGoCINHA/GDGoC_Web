@@ -143,6 +143,7 @@ export default function CoreRoundEditor({ apiClient }: { apiClient: AxiosInstanc
       <div>
         <button
           type="button"
+          aria-busy={saving}
           onClick={() => void handleSave()}
           disabled={saving || !changed}
           className={DUSK_PRIMARY_BUTTON}

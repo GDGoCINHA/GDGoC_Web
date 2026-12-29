@@ -3,6 +3,7 @@
 import type { AxiosInstance } from 'axios'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import { readClubError } from '@/services/club/clubClient'
 import {
   createCoreReviewClient,
@@ -10,9 +11,15 @@ import {
 } from '@/services/recruit/recruitCoreReviewClient'
 import type { CoreReview } from '@/types/recruitCoreReview'
 
-/** 요청 하나를 보내고 바뀐 심사 상황을 반영한다. 성공했는지 돌려주어 입력칸을 비울지 정하게 한다. */
+/**
+ * 요청 하나를 보내고 바뀐 심사 상황을 반영한다. 성공했는지 돌려주어 입력칸을 비울지 정하게 한다.
+ *
+ * `key` 는 누른 버튼을 가리킨다. 처리하는 동안 `pending` 이 이 값이 된다.
+ */
 export type RunReviewAction = (
-  request: (client: CoreReviewClient) => Promise<CoreReview>
+  key: string,
+  request: (client: CoreReviewClient) => Promise<CoreReview>,
+  success: string
 ) => Promise<boolean>
 
 /** 지원서 하나의 심사 상황. 다른 운영진의 댓글과 투표는 새로고침해야 보인다. */
@@ -27,7 +34,7 @@ export function useCoreReview(
   )
   const [review, setReview] = useState<CoreReview | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { pending, run: runAction } = useAction()
 
   const reload = useCallback(async () => {
     setError(null)
@@ -44,20 +51,16 @@ export function useCoreReview(
     void reload()
   }, [reload])
 
-  const run: RunReviewAction = async (request) => {
-    setBusy(true)
-    try {
-      const next = await request(client)
-      setReview(next)
-      onChange(next)
-      return true
-    } catch (err) {
-      alert(readClubError(err, '저장하지 못했습니다.'))
-      return false
-    } finally {
-      setBusy(false)
-    }
-  }
+  const run: RunReviewAction = (key, request, success) =>
+    runAction(
+      key,
+      async () => {
+        const next = await request(client)
+        setReview(next)
+        onChange(next)
+      },
+      { success, failure: '처리하지 못했습니다.' }
+    )
 
-  return { client, review, error, busy, reload, run }
+  return { client, review, error, pending, reload, run }
 }

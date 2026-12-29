@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
@@ -104,6 +106,7 @@ export default function DashboardUsersPage() {
   const [totalElements, setTotalElements] = useState(0)
   const [drafts, setDrafts] = useState<Record<number, UserDraft>>({})
   const [savingUserId, setSavingUserId] = useState<number | null>(null)
+  const [savingAll, setSavingAll] = useState(false)
 
   const fetchUsers = useCallback(async () => {
     setLoading(true)
@@ -253,9 +256,9 @@ export default function DashboardUsersPage() {
     })
   }
 
-  const handleSave = async (target: UserSummary) => {
-    if (!canEditTarget(target)) return
-    if (!hasChanges(target)) return
+  /** 저장했는지 돌려준다. 실패는 여기서 알리고, 성공 안내는 부른 쪽이 한다. */
+  const save = async (target: UserSummary): Promise<boolean> => {
+    if (!canEditTarget(target) || !hasChanges(target)) return false
 
     const draft = getDraft(target)
     const payload = {
@@ -271,22 +274,32 @@ export default function DashboardUsersPage() {
           item.id === target.id ? { ...item, userRole: payload.role, team: payload.team } : item
         )
       )
+      return true
     } catch (e: any) {
-      setError(e?.response?.data?.message || '유저 권한/팀 수정에 실패했습니다.')
+      toast.error(`${target.name} 님: ${readClubError(e, '권한·팀을 바꾸지 못했습니다.')}`)
       setDrafts((prev) => ({
         ...prev,
         [target.id]: { userRole: target.userRole, team: target.team }
       }))
+      return false
     } finally {
       setSavingUserId((prev) => (prev === target.id ? null : prev))
     }
   }
 
+  const handleSave = async (target: UserSummary) => {
+    if (await save(target)) toast.success(`${target.name} 님의 권한·팀을 저장했습니다.`)
+  }
+
   /** 순차 저장. 한 건이 실패해도 나머지는 계속 간다 — 실패분만 드래프트가 되돌아온다. */
   const handleSaveAll = async () => {
+    setSavingAll(true)
+    let saved = 0
     for (const target of dirtyUsers) {
-      await handleSave(target)
+      if (await save(target)) saved += 1
     }
+    setSavingAll(false)
+    if (saved > 0) toast.success(`${saved}명의 권한·팀을 저장했습니다.`)
   }
 
   const runSearch = () => {
@@ -384,7 +397,8 @@ export default function DashboardUsersPage() {
             <button
               type="button"
               onClick={() => void handleSaveAll()}
-              disabled={savingUserId !== null}
+              disabled={savingAll || savingUserId !== null}
+              aria-busy={savingAll}
               className="whitespace-nowrap rounded-full bg-admin-accent px-5 py-2.5 text-[14px] font-medium text-admin-accent-ink transition-colors duration-200 hover:bg-admin-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               변경 {dirtyUsers.length}건 저장
@@ -517,7 +531,8 @@ export default function DashboardUsersPage() {
                         {dirty ? (
                           <button
                             type="button"
-                            disabled={isSaving}
+                            disabled={savingAll || savingUserId !== null}
+                            aria-busy={isSaving}
                             onClick={() => void handleSave(user)}
                             className="whitespace-nowrap rounded-full bg-admin-accent px-[18px] py-2 text-[13px] font-medium text-admin-accent-ink transition-colors duration-200 hover:bg-admin-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                           >

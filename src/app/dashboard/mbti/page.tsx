@@ -474,8 +474,10 @@ export default function DashboardMbtiPage() {
 
             <button
               type="button"
+              disabled={matchingLoading}
+              aria-busy={matchingLoading}
               onClick={handleRunMatching}
-              className="h-11 rounded-lg bg-red px-4 typo-pc-b3 text-white"
+              className="h-11 rounded-lg bg-red px-4 typo-pc-b3 text-white disabled:opacity-60"
             >
               팀 매칭 실행
             </button>

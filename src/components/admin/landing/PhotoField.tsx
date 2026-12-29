@@ -95,6 +95,7 @@ export function PhotoField({
       <button
         type="button"
         disabled={uploading}
+        aria-busy={uploading}
         onClick={() => fileInputRef.current?.click()}
         className="w-full rounded-xl border border-[rgba(240,234,228,0.22)] px-6 py-3.5 text-sm text-dusk-ink-100 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:bg-[rgba(208,129,85,0.06)] disabled:opacity-50"
       >

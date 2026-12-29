@@ -330,6 +330,7 @@ export default function HomecomingEditModal({
           <button
             type="button"
             className={ADMIN_ACCENT_BUTTON}
+            aria-busy={saving}
             onClick={handleSave}
             disabled={saving}
           >

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
@@ -105,13 +107,12 @@ export default function DashboardMemoPage() {
       )
       const data = response.data?.data
       setLastResult(data ?? null)
-      alert(
-        `큐잉 완료\n학기: ${data?.semester ?? '-'}\n대상: ${data?.distinctTargetCount ?? 0}명\n신규 큐: ${data?.enqueuedCount ?? 0}건\n이미 처리됨: ${data?.alreadyProcessedCount ?? 0}건`
+      toast.success(
+        `${data?.semester ?? ''} 메일 ${data?.enqueuedCount ?? 0}건을 발송 대기열에 넣었습니다. (대상 ${data?.distinctTargetCount ?? 0}명, 이미 처리됨 ${data?.alreadyProcessedCount ?? 0}건)`
       )
       setConfirmText('')
     } catch (e: any) {
-      const message = e?.response?.data?.message || '메일 큐잉 요청에 실패했습니다.'
-      alert(message)
+      toast.error(readClubError(e, '메일 큐잉 요청에 실패했습니다.'))
     } finally {
       setSubmitting(false)
     }
@@ -126,10 +127,11 @@ export default function DashboardMemoPage() {
         '/admin/recruit/member/memo/notifications/retry-failed'
       )
       const data = response.data?.data
-      alert(`실패건 재시도 반영 완료\n학기: ${data?.semester ?? '-'}\n재시도 건수: ${data?.retriedCount ?? 0}`)
+      toast.success(
+        `${data?.semester ?? ''} 실패한 메일 ${data?.retriedCount ?? 0}건을 다시 보냅니다.`
+      )
     } catch (e: any) {
-      const message = e?.response?.data?.message || '실패건 재시도 요청에 실패했습니다.'
-      alert(message)
+      toast.error(readClubError(e, '실패건 재시도 요청에 실패했습니다.'))
     } finally {
       setRetrying(false)
     }
@@ -196,6 +198,7 @@ export default function DashboardMemoPage() {
             />
             <button
               type="button"
+              aria-busy={submitting}
               onClick={handleEnqueue}
               disabled={!canSubmit}
               className="h-11 shrink-0 rounded-lg bg-red px-4 typo-pc-b3 text-white disabled:cursor-not-allowed disabled:opacity-40"
@@ -204,6 +207,7 @@ export default function DashboardMemoPage() {
             </button>
             <button
               type="button"
+              aria-busy={retrying}
               onClick={handleRetryFailed}
               disabled={retrying || !canSend}
               className="h-11 shrink-0 rounded-lg border border-white/20 px-4 typo-pc-b3 text-white disabled:cursor-not-allowed disabled:opacity-40"

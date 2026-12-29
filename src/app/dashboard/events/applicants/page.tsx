@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { saveBlob } from '@/utils/saveBlob'
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
@@ -78,6 +80,7 @@ export default function EventApplicantsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
+  const { pending, busy, run } = useAction()
 
   const load = useCallback(async () => {
     if (Number.isNaN(eventBoardId)) {
@@ -113,40 +116,35 @@ export default function EventApplicantsPage() {
   /** 삭제된 질문도 열로 남긴다. 지운 뒤에도 과거 답변은 살아 있다. */
   const questions = useMemo(() => form?.questions ?? [], [form])
 
-  const handleAttendance = async (applicationId: number, next: EventAttendanceStatus) => {
-    setError(null)
-    try {
-      await updateAttendance(apiClient, eventBoardId, applicationId, next)
-      setApplicants((prev) =>
-        prev.map((applicant) =>
-          applicant.applicationId === applicationId
-            ? { ...applicant, attendanceStatus: next }
-            : applicant
+  const handleAttendance = (applicationId: number, next: EventAttendanceStatus) =>
+    run(
+      `attendance-${applicationId}`,
+      async () => {
+        await updateAttendance(apiClient, eventBoardId, applicationId, next)
+        setApplicants((prev) =>
+          prev.map((applicant) =>
+            applicant.applicationId === applicationId
+              ? { ...applicant, attendanceStatus: next }
+              : applicant
+          )
         )
-      )
-    } catch (e) {
-      setError(readErrorMessage(e))
-    }
-  }
+      },
+      { success: `출석 상태를 바꿨습니다: ${ATTENDANCE_LABEL[next]}` }
+    )
 
-  const handleCsv = async () => {
-    setError(null)
-    try {
-      const blob = await downloadApplicantsCsv(
-        apiClient,
-        eventBoardId,
-        status === '' ? undefined : status
-      )
-      const url = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = `${form?.eventTitle ?? '행사'}_신청자.csv`
-      anchor.click()
-      URL.revokeObjectURL(url)
-    } catch (e) {
-      setError(readErrorMessage(e))
-    }
-  }
+  const handleCsv = () =>
+    run(
+      'csv',
+      async () => {
+        const blob = await downloadApplicantsCsv(
+          apiClient,
+          eventBoardId,
+          status === '' ? undefined : status
+        )
+        saveBlob(blob, `${form?.eventTitle ?? '행사'}_신청자.csv`)
+      },
+      { success: 'CSV 를 내려받았습니다.', failure: 'CSV 를 내려받지 못했습니다.' }
+    )
 
   if (forbidden) return <ForbiddenScreen />
 
@@ -185,7 +183,13 @@ export default function EventApplicantsPage() {
             >
               QR 띄우기
             </Link>
-            <button type="button" className={ADMIN_GHOST_BUTTON} onClick={handleCsv}>
+            <button
+              type="button"
+              className={ADMIN_GHOST_BUTTON}
+              disabled={busy}
+              aria-busy={pending === 'csv'}
+              onClick={handleCsv}
+            >
               CSV 내려받기
             </button>
           </div>
@@ -272,7 +276,7 @@ export default function EventApplicantsPage() {
                           <select
                             className={ADMIN_CELL_SELECT}
                             value={applicant.attendanceStatus}
-                            disabled={applicant.status === 'CANCELED'}
+                            disabled={busy || applicant.status === 'CANCELED'}
                             onChange={(e) =>
                               handleAttendance(
                                 applicant.applicationId,

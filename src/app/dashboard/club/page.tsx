@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { saveBlob } from '@/utils/saveBlob'
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
@@ -66,6 +68,7 @@ export default function ClubAdminDashboardPage() {
   const [filter, setFilter] = useState<Filter>('ALL')
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
+  const { pending, busy, run } = useAction()
 
   useEffect(() => {
     fetchClubTerms(apiClient)
@@ -117,20 +120,16 @@ export default function ClubAdminDashboardPage() {
   const countOf = (value: Filter) => source.filter((row) => matches(row, value)).length
   const pendingReviews = source.reduce((sum, row) => sum + row.pendingReviewCount, 0)
 
-  const exportCsv = async () => {
-    try {
-      const blob = await downloadAdminClubsCsv(apiClient, termId ?? undefined)
-      const url = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = url
-      const termName = terms.find((t) => t.id === termId)?.name ?? '소모임'
-      anchor.download = `${termName}_소모임현황.csv`
-      anchor.click()
-      URL.revokeObjectURL(url)
-    } catch (err) {
-      setError(readClubError(err, 'CSV 를 내려받지 못했어요.'))
-    }
-  }
+  const exportCsv = () =>
+    run(
+      'csv',
+      async () => {
+        const blob = await downloadAdminClubsCsv(apiClient, termId ?? undefined)
+        const termName = terms.find((t) => t.id === termId)?.name ?? '소모임'
+        saveBlob(blob, `${termName}_소모임현황.csv`)
+      },
+      { success: 'CSV 를 내려받았어요.', failure: 'CSV 를 내려받지 못했어요.' }
+    )
 
   const stats = [
     { label: '소모임', value: source.length, href: null, accent: false },
@@ -178,7 +177,8 @@ export default function ClubAdminDashboardPage() {
           <button
             type="button"
             onClick={exportCsv}
-            disabled={termId === null}
+            disabled={termId === null || busy}
+            aria-busy={pending === 'csv'}
             className={ADMIN_GHOST_BUTTON}
           >
             CSV 내보내기

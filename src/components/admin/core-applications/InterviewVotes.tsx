@@ -19,19 +19,21 @@ const VOTE_TONE: Record<CoreReviewVote, string> = {
 
 function VoteForm({
   mine,
-  busy,
+  pending,
   run
 }: {
   /** 면접관으로 지정된 내 자리. 빈자리를 채우는 사람이면 없다. */
   mine: CoreReviewInterviewer | undefined
-  busy: boolean
+  /** 처리 중인 동작의 key. 없으면 null 이다. */
+  pending: string | null
   run: RunReviewAction
 }) {
+  const busy = pending !== null
   const [vote, setVote] = useState<CoreReviewVote | null>(mine?.vote ?? null)
   const [comment, setComment] = useState(mine?.comment ?? '')
 
   const cancel = async () => {
-    if (await run((client) => client.cancelVote())) {
+    if (await run('vote-cancel', (client) => client.cancelVote(), '투표를 취소했습니다.')) {
       setVote(null)
       setComment('')
     }
@@ -71,6 +73,7 @@ function VoteForm({
         {mine?.vote ? (
           <button
             type="button"
+            aria-busy={pending === 'vote-cancel'}
             onClick={() => void cancel()}
             disabled={busy}
             className={ADMIN_GHOST_BUTTON}
@@ -81,8 +84,11 @@ function VoteForm({
         <button
           type="button"
           onClick={() => {
-            if (vote) void run((client) => client.vote(vote, comment.trim()))
+            if (vote) {
+              void run('vote', (client) => client.vote(vote, comment.trim()), '투표했습니다.')
+            }
           }}
+          aria-busy={pending === 'vote'}
           disabled={!vote || !comment.trim() || busy}
           className={ADMIN_ACCENT_BUTTON_SM}
         >
@@ -96,12 +102,13 @@ function VoteForm({
 export function InterviewVotes({
   review,
   myUserId,
-  busy,
+  pending,
   run
 }: {
   review: CoreReview
   myUserId: number | undefined
-  busy: boolean
+  /** 처리 중인 동작의 key. 없으면 null 이다. */
+  pending: string | null
   run: RunReviewAction
 }) {
   const mine = review.interviewers.find(({ userId }) => userId !== null && userId === myUserId)
@@ -136,7 +143,7 @@ export function InterviewVotes({
           ))}
         </ul>
       )}
-      {review.permissions.canVote ? <VoteForm mine={mine} busy={busy} run={run} /> : null}
+      {review.permissions.canVote ? <VoteForm mine={mine} pending={pending} run={run} /> : null}
     </div>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
@@ -253,8 +254,9 @@ export default function DashboardMembersPage() {
       if (selectedMember && selectedMember.studentId) {
         setSelectedMember((prev) => (prev ? { ...prev, isPayed: nextState } : prev))
       }
+      toast.success(`${memberName} 님을 ${nextState ? '입금 완료로' : '미입금으로'} 바꿨습니다.`)
     } catch (e: any) {
-      setError(e?.response?.data?.message || '입금 상태 변경에 실패했습니다.')
+      toast.error(readClubError(e, '입금 상태 변경에 실패했습니다.'))
     } finally {
       setPayUpdatingMemberId((prev) => (prev === memberId ? null : prev))
     }
@@ -267,7 +269,7 @@ export default function DashboardMembersPage() {
       setSelectedMember(response.data?.data ?? null)
       setDetailOpen(true)
     } catch (e: any) {
-      setError(e?.response?.data?.message || '상세 정보를 불러오지 못했습니다.')
+      toast.error(readClubError(e, '상세 정보를 불러오지 못했습니다.'))
     } finally {
       setLoading(false)
     }
@@ -413,8 +415,9 @@ export default function DashboardMembersPage() {
                               <button
                                 key={segment.label}
                                 type="button"
-                                disabled={isUpdating || !canPay || isPast}
+                                disabled={payUpdatingMemberId !== null || !canPay || isPast}
                                 aria-pressed={isPressed}
+                                aria-busy={isUpdating && !isPressed}
                                 onClick={() => {
                                   if (!isUpdating && member.isPayed !== segment.value) {
                                     void handleTogglePay(member.id, member.name, segment.value)

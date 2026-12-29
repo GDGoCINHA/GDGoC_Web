@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
@@ -41,7 +43,7 @@ export default function ClubReviewPage() {
   const [queue, setQueue] = useState<ClubReviewItem[] | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { pending, busy, run } = useAction()
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
 
@@ -69,7 +71,7 @@ export default function ClubReviewPage() {
   const decide = async (action: 'approve' | 'revise') => {
     if (!current) return
     if (action === 'revise' && reason.trim() === '') {
-      setError('보완 요청 사유를 적어 주세요.')
+      toast.error('보완 요청 사유를 적어 주세요.')
       return
     }
     if (
@@ -79,18 +81,17 @@ export default function ClubReviewPage() {
     ) {
       return
     }
-    setBusy(true)
-    try {
-      if (action === 'approve') await approveActivity(apiClient, current.activityId)
-      else await requestActivityRevision(apiClient, current.activityId, reason.trim())
-      setReason('')
-      setSelectedId(null)
-      load()
-    } catch (err) {
-      setError(readClubError(err))
-    } finally {
-      setBusy(false)
-    }
+    await run(
+      action,
+      async () => {
+        if (action === 'approve') await approveActivity(apiClient, current.activityId)
+        else await requestActivityRevision(apiClient, current.activityId, reason.trim())
+        setReason('')
+        setSelectedId(null)
+        load()
+      },
+      { success: action === 'approve' ? '인증을 완료했어요.' : '보완을 요청했어요.' }
+    )
   }
 
   if (forbidden) return <ForbiddenScreen />
@@ -249,6 +250,7 @@ export default function ClubReviewPage() {
                 <button
                   type="button"
                   disabled={busy}
+                  aria-busy={pending === 'revise'}
                   onClick={() => decide('revise')}
                   className={ADMIN_GHOST_BUTTON}
                 >
@@ -257,6 +259,7 @@ export default function ClubReviewPage() {
                 <button
                   type="button"
                   disabled={busy}
+                  aria-busy={pending === 'approve'}
                   onClick={() => decide('approve')}
                   className={ADMIN_ACCENT_BUTTON}
                 >
