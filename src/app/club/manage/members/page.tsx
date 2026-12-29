@@ -7,7 +7,7 @@ import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { clubBackTarget, isFromManage } from '@/components/club/clubNav'
 import { ClubBackLink } from '@/components/club/ClubUi'
-import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
+import { GdgSiteHeader } from '@/components/ui/design-system'
 import {
   DUSK_CHECKBOX,
   DUSK_CHIP_ACTIVE,
@@ -125,7 +125,7 @@ export default function ClubMemberAddPage() {
   if (loadError || !club) {
     return (
       <main className="min-h-screen">
-        <ClubSiteHeader />
+        <GdgSiteHeader />
         <p className="py-24 text-center text-[15px] text-dusk-ink-800">
           {loadError ?? '불러오는 중…'}
         </p>
@@ -139,7 +139,7 @@ export default function ClubMemberAddPage() {
 
   return (
     <main className="min-h-screen">
-      <ClubSiteHeader />
+      <GdgSiteHeader />
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 px-[clamp(20px,5vw,44px)] pb-[100px] pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={back.href} label={back.label} />

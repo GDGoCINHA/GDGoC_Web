@@ -9,7 +9,7 @@ import { toast } from '@/lib/toast'
 import { ClubCompletionTab } from '@/components/club/ClubCompletionTab'
 import { ClubFeedTab } from '@/components/club/ClubFeedTab'
 import { ClubScheduleTab } from '@/components/club/ClubScheduleTab'
-import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
+import { GdgSiteHeader } from '@/components/ui/design-system'
 import {
   ClubBackLink,
   ClubCategoryTag,
@@ -131,7 +131,7 @@ export default function ClubDetailPage() {
   if (error || !club) {
     return (
       <main className="min-h-screen">
-        <ClubSiteHeader />
+        <GdgSiteHeader />
         <p className="py-24 text-center text-[15px] text-dusk-ink-800">{error ?? '불러오는 중…'}</p>
       </main>
     )
@@ -150,7 +150,7 @@ export default function ClubDetailPage() {
 
   return (
     <main className="min-h-screen">
-      <ClubSiteHeader />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[1120px] space-y-8 px-[clamp(20px,5vw,44px)] pb-28 pt-11 mobile:pt-6">
         <ClubBackLink href="/club/" label="소모임 목록" />
 

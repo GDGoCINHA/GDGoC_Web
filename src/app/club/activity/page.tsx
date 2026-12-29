@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { formatActivityDate } from '@/components/club/clubDate'
-import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
+import { GdgSiteHeader } from '@/components/ui/design-system'
 import { ClubActivityStatusTag, ClubBackLink, KakaoShareButton } from '@/components/club/ClubUi'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -51,7 +51,7 @@ export default function ClubActivityPage() {
   if (error || !activity) {
     return (
       <main className="min-h-screen">
-        <ClubSiteHeader />
+        <GdgSiteHeader />
         <p className="py-24 text-center text-[15px] text-dusk-ink-800">{error ?? '불러오는 중…'}</p>
       </main>
     )
@@ -61,7 +61,7 @@ export default function ClubActivityPage() {
 
   return (
     <main className="min-h-screen">
-      <ClubSiteHeader />
+      <GdgSiteHeader />
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7 px-[clamp(20px,5vw,44px)] pb-28 pt-11 mobile:pt-6">
         <ClubBackLink href={`/club/detail/?id=${clubId}`} label="소모임으로" />
 

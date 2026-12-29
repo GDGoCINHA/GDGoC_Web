@@ -12,7 +12,6 @@ import { BoardContent } from '@/components/board/BoardContent'
 import EventApplicationSection from '@/components/eventApplication/EventApplicationSection'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { deleteEvent, fetchEventDetail } from '@/services/board/boardClient'
@@ -138,13 +137,7 @@ export default function EventBoardDetailPage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader
-        menus={BOARD_MENUS}
-        actionMenu={{
-          label: user ? '내 정보' : '로그인',
-          url: user ? '/profile/' : '/login?next=%2Fboard%2Fevents%2F'
-        }}
-      />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[880px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-11">
         <Link
           href="/board/events/"

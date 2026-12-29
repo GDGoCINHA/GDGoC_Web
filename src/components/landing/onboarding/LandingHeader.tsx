@@ -2,8 +2,10 @@
 
 import Image from 'next/image'
 
+import { ADMIN_ENTRY_MENU, PROFILE_MENU } from '@/constant/navigation/publicNav'
 import { useAuth } from '@/hooks/useAuth'
-import { canOpenDashboard, hasAtLeast } from '@/utils/auth/role'
+import { useHydrated } from '@/hooks/useHydrated'
+import { canOpenDashboard } from '@/utils/auth/role'
 
 import gdgocPcLogo from '@public/icons/gdgocIcon/pc.svg'
 
@@ -36,10 +38,9 @@ export function scrollToSection(id: string) {
 }
 
 export default function LandingHeader() {
-  const { user } = useAuth()
+  const { user: storedUser } = useAuth()
+  const user = useHydrated() ? storedUser : null
   const isLoggedIn = Boolean(user)
-  // 콘텐츠 관리 화면과 같은 기준이다 (dashboard/landing/layout.tsx).
-  const canEditContent = hasAtLeast(user, 'LEAD')
   const canOpenAdmin = canOpenDashboard(user)
 
   return (
@@ -73,21 +74,6 @@ export default function LandingHeader() {
         PC 와 같은 간격이면 지원하기가 25px 잘린다.
       */}
       <nav className="flex items-center gap-[clamp(10px,2.4vw,34px)]">
-        {/*
-          좁은 화면에서는 숨긴다. 넣으면 nav 가 헤더보다 길어져 지원하기가 잘린다(360px 기준 62px 초과).
-          운영진은 대시보드 허브의 온보딩 관리로 같은 화면에 갈 수 있다.
-        */}
-        {canEditContent && (
-          <a href="/dashboard/landing/" className={`${ADMIN_LINK_CLASS} mobile:hidden`}>
-            콘텐츠 관리
-          </a>
-        )}
-        {/* 홈 화면 앱을 열면 여기가 첫 화면이라 운영진 입구가 있어야 한다. 짧아서 모바일에도 들어간다. */}
-        {canOpenAdmin && (
-          <a href="/dashboard/" className={ADMIN_LINK_CLASS}>
-            운영
-          </a>
-        )}
         {ANCHORS.map((item) => (
           <a
             key={item.id}
@@ -108,9 +94,21 @@ export default function LandingHeader() {
         <a href="/board/events/" className={LINK_CLASS}>
           게시판
         </a>
+        {/* 여기부터 오른쪽 끝은 GdgSiteHeader 와 같은 순서다: 운영 → 내 정보(비로그인은 로그인) */}
+        {/* 홈 화면 앱을 열면 여기가 첫 화면이라 운영진 입구가 있어야 한다. 짧아서 모바일에도 들어간다. */}
+        {canOpenAdmin && (
+          <a href={ADMIN_ENTRY_MENU.url} className={ADMIN_LINK_CLASS}>
+            {ADMIN_ENTRY_MENU.label}
+          </a>
+        )}
         {/* 로그인 상태에서 /login?next=... 로 보내면 로그인 화면을 한 번 거쳐 되돌아온다. */}
-        <a href={isLoggedIn ? '/profile/' : '/login?next=%2Fprofile%2F'} className={LINK_CLASS}>
-          내 정보
+        <a
+          href={
+            isLoggedIn ? PROFILE_MENU.url : `/login?next=${encodeURIComponent(PROFILE_MENU.url)}`
+          }
+          className={LINK_CLASS}
+        >
+          {isLoggedIn ? PROFILE_MENU.label : '로그인'}
         </a>
         <a
           href="/recruit/"

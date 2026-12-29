@@ -19,7 +19,6 @@ import {
   DUSK_TEXTAREA,
   DuskField
 } from '@/components/ui/dusk/DuskForm'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -252,7 +251,7 @@ export default function EventBoardEditPage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[720px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-11">
         <BoardFormHeader backHref="/board/events/" title="행사 게시글 수정" />
 
