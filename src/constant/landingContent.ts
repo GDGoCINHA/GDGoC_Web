@@ -42,7 +42,9 @@ export const LANDING_HERO: LandingHero = {
   titleAccent: 'GDGoC INHA',
   titleTail: '에서',
   description: '모두가 함께하는 성장을 꿈꿉니다.',
-  ctaNote: 'GDGoC INHA와 함께해요.'
+  ctaNote: 'GDGoC INHA와 함께해요.',
+  recruitStatus: `${LANDING_SEMESTER_LABEL} 부원 모집 중`,
+  recruitNote: '학기 중 상시 모집'
 }
 
 export const LANDING_ABOUT: LandingAbout = {
@@ -218,11 +220,22 @@ export const LANDING_CONTENT_FALLBACK: LandingContentDocument = {
  * 소개글·문의 창구·학기 라벨은 뒤에 추가됐고, 그 이전에 발행된 문서를 그대로 쓰면 그 자리가
  * 비어 화면이 깨진다. 칸 단위로만 얹고 안쪽까지 섞지는 않는다 — 반쯤 섞인 문단이 나오면
  * 관리자가 화면에서 본 것과 방문자가 보는 것이 갈린다.
+ *
+ * 히어로의 모집 배지 문구만 예외다. 히어로에 나중에 추가해서 예전 문서에는 그 두 칸만 없다.
+ * 예전 문서는 지금까지 보이던 대로 그 문서의 학기를 앞에 붙인다. 빈 문자열은 숨기겠다는 뜻이므로 기본값으로 바꾸지 않는다.
  */
 export const mergeLandingContent = (
   document: Partial<LandingContentDocument> | null | undefined
 ): LandingContentDocument => ({
-  hero: document?.hero ?? LANDING_CONTENT_FALLBACK.hero,
+  hero: document?.hero
+    ? {
+        ...document.hero,
+        recruitStatus:
+          document.hero.recruitStatus ??
+          `${document.semesterLabel ?? LANDING_SEMESTER_LABEL} 부원 모집 중`,
+        recruitNote: document.hero.recruitNote ?? LANDING_HERO.recruitNote
+      }
+    : LANDING_CONTENT_FALLBACK.hero,
   about: document?.about ?? LANDING_CONTENT_FALLBACK.about,
   photoStrip: document?.photoStrip ?? LANDING_CONTENT_FALLBACK.photoStrip,
   activities: document?.activities ?? LANDING_CONTENT_FALLBACK.activities,

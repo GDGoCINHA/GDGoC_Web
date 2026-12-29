@@ -9,6 +9,8 @@ import { scrollToSection } from './LandingHeader'
 
 export default function HeroSection() {
   const { hero, semesterLabel } = useLandingContent()
+  // 학기가 비어 있으면 아직 발행본을 받기 전이다. 지난 문구가 잠깐 보이지 않게 자리만 잡아 둔다.
+  const loading = !semesterLabel
   const contentRef = useRef<HTMLDivElement>(null)
 
   /** 스크롤을 내리는 동안 히어로 문구만 살짝 밀려 올라가며 옅어진다. */
@@ -70,11 +72,19 @@ export default function HeroSection() {
           </div>
 
           <div className="flex shrink-0 flex-col items-start gap-3">
-            <div className="flex flex-wrap items-baseline gap-2.5">
-              <span aria-hidden className="size-1.5 rounded-full bg-signal-ok" />
-              <span className="text-sm text-dusk-ink-200">{semesterLabel} 부원 모집 중</span>
-              <span className="text-sm text-dusk-ink-700">학기 중 상시 모집</span>
-            </div>
+            {(hero.recruitStatus || hero.recruitNote) && (
+              <div
+                className={`flex flex-wrap items-baseline gap-2.5 ${loading ? 'invisible' : ''}`}
+              >
+                <span aria-hidden className="size-1.5 rounded-full bg-signal-ok" />
+                {hero.recruitStatus && (
+                  <span className="text-sm text-dusk-ink-200">{hero.recruitStatus}</span>
+                )}
+                {hero.recruitNote && (
+                  <span className="text-sm text-dusk-ink-700">{hero.recruitNote}</span>
+                )}
+              </div>
+            )}
             <a
               href="/recruit/"
               className="whitespace-nowrap rounded-full bg-ember px-[46px] py-[17px] text-base font-medium text-ember-ink transition-colors hover:bg-dusk-ink-100 hover:text-dusk-base"
