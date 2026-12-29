@@ -13,6 +13,8 @@ export interface ListRowProps {
   total: number
   onMove: (from: number, to: number) => void
   onRemove: (index: number) => void
+  /** 주면 복제 버튼을 띄운다. */
+  onDuplicate?: () => void
   /** 순번 배지를 띄운다. 활동처럼 번호가 화면에 나오는 목록에서만 켠다. */
   showNumber?: boolean
   children: ReactNode
@@ -26,6 +28,7 @@ export function ListRow({
   total,
   onMove,
   onRemove,
+  onDuplicate,
   showNumber = false,
   children
 }: ListRowProps) {
@@ -59,6 +62,15 @@ export function ListRow({
           >
             ↓
           </button>
+          {onDuplicate ? (
+            <button
+              type="button"
+              onClick={onDuplicate}
+              className="rounded-full px-2.5 py-1.5 text-[13px] text-dusk-ink-500 transition-colors hover:text-dusk-ink-100"
+            >
+              복제
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => onRemove(index)}
