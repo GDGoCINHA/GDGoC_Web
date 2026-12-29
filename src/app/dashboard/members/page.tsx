@@ -31,6 +31,7 @@ import {
   ADMIN_TR
 } from '@/components/admin/dashboard/adminStyles'
 import { formatMajorLabel } from '@/constant/majorOptions'
+import { AUTO_ASSIGNED_LABEL, getTeamLabel, type TeamValue } from '@/constant/team'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { CORE_APPLICATION_MIN_ROLE, canManageMembers } from '@/utils/auth/role'
@@ -38,6 +39,7 @@ import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
 import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/semester'
 import { readClubError } from '@/services/club/clubClient'
 import { fetchCurrentSemester } from '@/services/semester/semesterClient'
+import type { UserRoleValue } from '@/types/profile'
 import type { CurrentSemester, SemesterCode } from '@/types/semester'
 
 type RecruitMemberSummary = {
@@ -52,6 +54,21 @@ type RecruitMemberSummary = {
   createdAt?: string
   /** 지원 학기보다 앞서 활동한 학기. 최신 학기가 먼저 오고, 신규 지원자는 비어 있다. */
   previousSemesters?: CurrentSemester[]
+}
+
+/** 부원 지원서가 없는 이번 학기 운영진. 서버 StaffMemberResponse. */
+type StaffMember = {
+  userId: number
+  name: string
+  phoneNumber: string
+  major: string
+  studentId: string
+  semester: SemesterCode
+  role: UserRoleValue
+  team?: TeamValue | null
+  /** 이번 학기 운영진 지원에 합격한 것이 아니라 지정되었거나 이어서 하는 사람. */
+  autoAssigned: boolean
+  isPayed: boolean
 }
 
 type RecruitMemberDetail = {
@@ -140,6 +157,45 @@ function formatSubmittedAt(value?: string | null): string {
   })
 }
 
+function PaymentToggle({
+  isPayed,
+  busy,
+  disabled,
+  onChange
+}: {
+  isPayed: boolean
+  busy: boolean
+  disabled: boolean
+  onChange: (next: boolean) => void
+}) {
+  return (
+    <div className="inline-flex overflow-hidden rounded-full border border-admin-line">
+      {PAY_SEGMENTS.map((segment) => {
+        const isPressed = isPayed === segment.value
+        return (
+          <button
+            key={segment.label}
+            type="button"
+            disabled={disabled}
+            aria-pressed={isPressed}
+            aria-busy={busy && !isPressed}
+            onClick={() => {
+              if (!busy && !isPressed) onChange(segment.value)
+            }}
+            className={`whitespace-nowrap px-3 py-1.5 text-[12px] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
+              isPressed
+                ? 'bg-admin-accent text-admin-accent-ink'
+                : 'text-admin-ink-dim hover:text-admin-ink'
+            }`}
+          >
+            {segment.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export default function DashboardMembersPage() {
   const { apiClient } = useAuthenticatedApi()
   const { user } = useAuth()
@@ -161,6 +217,10 @@ export default function DashboardMembersPage() {
   const [size] = useState(20)
   const [totalPages, setTotalPages] = useState(1)
   const [totalElements, setTotalElements] = useState(0)
+
+  const [staff, setStaff] = useState<StaffMember[]>([])
+  const [staffError, setStaffError] = useState<string | null>(null)
+  const [payUpdatingStaffId, setPayUpdatingStaffId] = useState<number | null>(null)
 
   const [selectedMember, setSelectedMember] = useState<RecruitMemberDetail | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
@@ -216,6 +276,21 @@ export default function DashboardMembersPage() {
     void fetchMembers()
   }, [fetchMembers])
 
+  // 운영진은 부원 지원서가 없어 지원자 목록에 나오지 않는다. 몇십 명뿐이라 한 번에 받는다.
+  useEffect(() => {
+    apiClient
+      .get<{ data: StaffMember[] }>('/recruit/member/staff')
+      .then((response) => setStaff(response.data?.data ?? []))
+      .catch((err) => setStaffError(readClubError(err, '운영진 명단을 불러오지 못했습니다.')))
+  }, [apiClient])
+
+  // 지금 운영진만 알 수 있으므로 지난 학기를 고르면 넣지 않는다. 지난 학기 운영진은 학기 관리의 명단에 있다.
+  const keyword = question.trim().toLowerCase()
+  const matchedStaff = isPastSemester(semester, currentSemester)
+    ? []
+    : staff.filter((person) => person.name.toLowerCase().includes(keyword))
+  const visibleStaff = page === 1 ? matchedStaff : []
+
   const handleSearch = () => {
     setPage(1)
     setQuestion(searchInput)
@@ -262,6 +337,29 @@ export default function DashboardMembersPage() {
     }
   }
 
+  const handleToggleStaffPay = async (person: StaffMember, nextState: boolean) => {
+    const label = nextState ? '입금 완료' : '미입금'
+    if (
+      !window.confirm(`${person.name} 님을 '${label}'로 변경합니다. 운영진 역할은 바뀌지 않습니다.`)
+    )
+      return
+
+    setPayUpdatingStaffId(person.userId)
+    try {
+      await apiClient.patch(`/recruit/member/staff/${person.userId}/payment`, {
+        isPayed: nextState
+      })
+      setStaff((prev) =>
+        prev.map((item) => (item.userId === person.userId ? { ...item, isPayed: nextState } : item))
+      )
+      toast.success(`${person.name} 님을 ${nextState ? '입금 완료로' : '미입금으로'} 바꿨습니다.`)
+    } catch (err) {
+      toast.error(readClubError(err, '입금 상태 변경에 실패했습니다.'))
+    } finally {
+      setPayUpdatingStaffId(null)
+    }
+  }
+
   const openDetail = async (memberId: number) => {
     try {
       setLoading(true)
@@ -287,9 +385,11 @@ export default function DashboardMembersPage() {
           Members
         </p>
         <div data-admin-reveal className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <h1 className={ADMIN_TITLE}>신입 멤버 지원서</h1>
+          <h1 className={ADMIN_TITLE}>멤버 명단</h1>
           <span className="text-[14px] text-admin-ink-soft">
-            전체 {totalElements}명 · 페이지 {page} / {totalPages}
+            전체 {totalElements + matchedStaff.length}명
+            {matchedStaff.length > 0 ? ` (운영진 ${matchedStaff.length}명 포함)` : ''} · 페이지{' '}
+            {page} / {totalPages}
           </span>
         </div>
 
@@ -343,11 +443,13 @@ export default function DashboardMembersPage() {
           </p>
         ) : null}
 
-        {error || semesterError ? (
-          <p role="alert" className={ADMIN_ERROR_BANNER}>
-            {error ?? semesterError}
-          </p>
-        ) : null}
+        {[error ?? semesterError, staffError].map((message) =>
+          message ? (
+            <p key={message} role="alert" className={ADMIN_ERROR_BANNER}>
+              {message}
+            </p>
+          ) : null
+        )}
       </section>
 
       <section data-admin-reveal className={`${ADMIN_CONTAINER} pt-4`}>
@@ -366,7 +468,44 @@ export default function DashboardMembersPage() {
               </tr>
             </thead>
             <tbody>
-              {members.length === 0 ? (
+              {visibleStaff.map((person) => (
+                <tr key={`staff-${person.userId}`} className={ADMIN_TR}>
+                  <td className={`${ADMIN_TD} whitespace-nowrap text-[15px]`}>
+                    {person.name}
+                    <span className="mt-1 block text-[12px] text-admin-accent">
+                      운영진 · {person.role}
+                      {person.team ? ` · ${getTeamLabel(person.team)}` : ''}
+                    </span>
+                  </td>
+                  <td className="px-3.5 py-2.5">
+                    <span className="block break-keep text-[14px] text-admin-ink-muted">
+                      {formatMajorLabel(person.major)}
+                    </span>
+                    <span className="mt-[3px] block text-[12px] tabular-nums text-admin-ink-dim">
+                      {person.studentId || '-'}
+                    </span>
+                  </td>
+                  <td className={`${ADMIN_TD_MUTED} whitespace-nowrap tabular-nums`}>
+                    {formatSemesterLabel(person.semester)}
+                  </td>
+                  <td className={`${ADMIN_TD_MUTED} whitespace-nowrap`}>
+                    {person.autoAssigned ? AUTO_ASSIGNED_LABEL : '운영진 지원'}
+                  </td>
+                  <td className={`${ADMIN_TD_MUTED} whitespace-nowrap tabular-nums`}>
+                    {person.phoneNumber ? formatPhoneNumberDisplay(person.phoneNumber) : '-'}
+                  </td>
+                  <td className="px-3.5 py-2.5">
+                    <PaymentToggle
+                      isPayed={person.isPayed}
+                      busy={payUpdatingStaffId === person.userId}
+                      disabled={payUpdatingStaffId !== null || !canPay}
+                      onChange={(next) => void handleToggleStaffPay(person, next)}
+                    />
+                  </td>
+                  <td className={`${ADMIN_TD_MUTED} text-right`}>-</td>
+                </tr>
+              ))}
+              {members.length === 0 && visibleStaff.length === 0 ? (
                 <tr>
                   <td colSpan={7} className={ADMIN_EMPTY_CELL}>
                     조회된 지원자가 없습니다.
@@ -408,32 +547,12 @@ export default function DashboardMembersPage() {
                       </td>
                       <td className="px-3.5 py-2.5">
                         {/* 입금 체크는 계정 역할까지 바꾼다. 지금 상태가 어느 쪽인지 한눈에 보여야 한다. */}
-                        <div className="inline-flex overflow-hidden rounded-full border border-admin-line">
-                          {PAY_SEGMENTS.map((segment) => {
-                            const isPressed = member.isPayed === segment.value
-                            return (
-                              <button
-                                key={segment.label}
-                                type="button"
-                                disabled={payUpdatingMemberId !== null || !canPay || isPast}
-                                aria-pressed={isPressed}
-                                aria-busy={isUpdating && !isPressed}
-                                onClick={() => {
-                                  if (!isUpdating && member.isPayed !== segment.value) {
-                                    void handleTogglePay(member.id, member.name, segment.value)
-                                  }
-                                }}
-                                className={`whitespace-nowrap px-3 py-1.5 text-[12px] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
-                                  isPressed
-                                    ? 'bg-admin-accent text-admin-accent-ink'
-                                    : 'text-admin-ink-dim hover:text-admin-ink'
-                                }`}
-                              >
-                                {segment.label}
-                              </button>
-                            )
-                          })}
-                        </div>
+                        <PaymentToggle
+                          isPayed={member.isPayed}
+                          busy={isUpdating}
+                          disabled={payUpdatingMemberId !== null || !canPay || isPast}
+                          onChange={(next) => void handleTogglePay(member.id, member.name, next)}
+                        />
                       </td>
                       <td className="whitespace-nowrap px-3.5 py-2.5 text-right">
                         <button

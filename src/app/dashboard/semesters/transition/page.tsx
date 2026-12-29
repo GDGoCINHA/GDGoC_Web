@@ -209,7 +209,7 @@ export default function SemesterTransitionPage() {
         <TransitionStep
           no={3}
           title="운영진 이동"
-          note={`${to} 합격자는 CORE가 됩니다. LEAD와 지원 없이 이어서 활동할 CORE는 직접 지정해 주세요.`}
+          note={`${to} 합격자는 CORE가 됩니다. LEAD와 지원 없이 이어서 활동할 CORE는 직접 지정해 주세요. 현재 운영진은 ${to} 모집에 지원할 수 없습니다. 지정한 사람은 새 학기 멤버 명단에 자동으로 들어갑니다.`}
         >
           <AcceptedStaffList
             from={from}

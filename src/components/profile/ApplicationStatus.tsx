@@ -3,6 +3,7 @@
 import { Fragment } from 'react'
 
 import { formatKoreanDateTime } from '@/constant/recruitSchedule'
+import { AUTO_ASSIGNED_LABEL } from '@/constant/team'
 import type {
   ApplicationStatusValue,
   MyCoreApplication,
@@ -17,6 +18,15 @@ const STATUS_CLASS: Record<ApplicationStatusValue, string> = {
   ACCEPTED: 'bg-[rgba(134,192,143,0.22)] text-[#A6D0AC]',
   REJECTED: 'bg-[rgba(217,117,106,0.22)] text-[#E5A79F]'
 }
+
+const ROW_CLASS =
+  'flex w-full items-center gap-3.5 overflow-hidden rounded-full border border-[rgba(240,234,228,0.09)] bg-[rgba(240,234,228,0.05)] text-left'
+
+const ROW_LABEL_CLASS =
+  'min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap px-[22px] py-[15px] text-[15px] text-dusk-ink-400'
+
+const ROW_STATUS_CLASS =
+  'shrink-0 px-[22px] py-[15px] text-center text-sm mobile:min-w-[126px] pc:min-w-[140px]'
 
 const STATUS_LABEL: Record<ApplicationStatusValue, string> = {
   SUBMITTED: 'SUBMITTED',
@@ -71,30 +81,33 @@ function ApplicationRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3.5 overflow-hidden rounded-full border border-[rgba(240,234,228,0.09)] bg-[rgba(240,234,228,0.05)] text-left transition-colors hover:bg-[rgba(240,234,228,0.09)]"
+      className={cn(ROW_CLASS, 'transition-colors hover:bg-[rgba(240,234,228,0.09)]')}
     >
-      <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap px-[22px] py-[15px] text-[15px] text-dusk-ink-400">
-        {label}
-      </span>
+      <span className={ROW_LABEL_CLASS}>{label}</span>
       {/* 좁은 화면에서는 상태 칸에 자리를 내준다. 줄이 두 줄로 접히면 알약 모양이 깨진다. */}
       <span className="shrink-0 text-xs text-dusk-ink-800 mobile:hidden" aria-hidden>
         내용 보기
       </span>
-      <span
-        className={cn(
-          'shrink-0 px-[22px] py-[15px] text-center text-sm mobile:min-w-[126px] pc:min-w-[140px]',
-          statusClass
-        )}
-      >
-        {statusLabel}
-      </span>
+      <span className={cn(ROW_STATUS_CLASS, statusClass)}>{statusLabel}</span>
     </button>
+  )
+}
+
+/** 지원서 없이 운영진이 된 사람. 열어 볼 지원서가 없어 누를 수 없다. */
+function AutoAssignedRow() {
+  return (
+    <div className={ROW_CLASS}>
+      <span className={ROW_LABEL_CLASS}>운영진</span>
+      <span className={cn(ROW_STATUS_CLASS, STATUS_CLASS.ACCEPTED)}>{AUTO_ASSIGNED_LABEL}</span>
+    </div>
   )
 }
 
 interface ApplicationStatusProps {
   coreApplications: MyCoreApplication[]
   memberApplication: MyMemberApplication | null
+  /** 이번 학기 운영진 지원서 없이 운영진인 사람. */
+  autoAssignedStaff?: boolean
   loading?: boolean
   error?: string | null
   onOpenCore: (application: MyCoreApplication) => void
@@ -104,12 +117,13 @@ interface ApplicationStatusProps {
 export default function ApplicationStatus({
   coreApplications,
   memberApplication,
+  autoAssignedStaff = false,
   loading = false,
   error = null,
   onOpenCore,
   onOpenMember
 }: ApplicationStatusProps) {
-  const hasAny = coreApplications.length > 0 || memberApplication !== null
+  const hasAny = autoAssignedStaff || coreApplications.length > 0 || memberApplication !== null
 
   return (
     <section>
@@ -121,6 +135,8 @@ export default function ApplicationStatus({
         <p className="mt-6 text-[15px] text-signal-err">{error}</p>
       ) : hasAny ? (
         <div className="mt-6 flex flex-col gap-3">
+          {autoAssignedStaff ? <AutoAssignedRow /> : null}
+
           {coreApplications.map((application) => (
             <Fragment key={application.applicationId}>
               <ApplicationRow

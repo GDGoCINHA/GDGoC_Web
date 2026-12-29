@@ -19,6 +19,7 @@ import {
   RecruitStepIndicator,
   RecruitStepNav
 } from '@/components/recruit/RecruitFormSteps'
+import AlreadyStaffNotice from '@/components/recruit/AlreadyStaffNotice'
 import { RecruitNotice } from '@/components/recruit/RecruitNotice'
 import Loader from '@/components/ui/common/Loader'
 import { PrivacyPolicyNotice } from '@/components/ui/common/PrivacyPolicyNotice'
@@ -39,6 +40,7 @@ import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { fetchMyMemberApplication, fetchMyProfile } from '@/services/profile/profileClient'
 import type { MyMemberApplication, UserProfile } from '@/types/profile'
 import type { RecruitDocument, RecruitForm } from '@/types/recruitForm'
+import { hasAtLeast } from '@/utils/auth/role'
 import { cn } from '@/utils/cn'
 import { formatDateInput } from '@/utils/date'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
@@ -690,6 +692,7 @@ type EntryState =
   | { kind: 'loading' }
   | { kind: 'login' }
   | { kind: 'error' }
+  | { kind: 'staff' }
   | { kind: 'applied'; application: MyMemberApplication }
   | { kind: 'form'; identity: Identity }
 
@@ -720,6 +723,10 @@ function RecruitMemberEntry() {
         if (!alive) return
         if (application) {
           setState({ kind: 'applied', application })
+          return
+        }
+        if (hasAtLeast(profile.userRole, 'CORE')) {
+          setState({ kind: 'staff' })
           return
         }
         setState({ kind: 'form', identity: toIdentity(profile) })
@@ -757,6 +764,8 @@ function RecruitMemberEntry() {
       />
     )
   }
+
+  if (state.kind === 'staff') return <AlreadyStaffNotice />
 
   if (state.kind === 'applied') {
     return <AlreadyAppliedScreen application={state.application} />

@@ -12,6 +12,9 @@ export const TEAM_LABEL_MAP: Record<TeamValue, string> = {
   HQ: 'HQ'
 }
 
+/** 운영진 지원서 없이 지정되었거나 지난 학기에서 이어서 하는 운영진. */
+export const AUTO_ASSIGNED_LABEL = '자동할당/이월'
+
 export const getTeamLabel = (team?: string | null): string => {
   if (!team) return ''
   return TEAM_LABEL_MAP[team as TeamValue] ?? team
