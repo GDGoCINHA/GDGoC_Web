@@ -1,80 +1,34 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import {
   ADMIN_ACCENT_BUTTON,
-  ADMIN_CELL_SELECT,
   ADMIN_CONTAINER,
   ADMIN_ERROR_BANNER,
   ADMIN_GHOST_BUTTON
 } from '@/components/admin/dashboard/adminStyles'
+import AcceptedStaffList, {
+  type PreviousRoles
+} from '@/components/admin/semester/AcceptedStaffList'
 import SemesterFrame from '@/components/admin/semester/SemesterFrame'
 import SemesterStaffPicker, {
   type NextStaff
 } from '@/components/admin/semester/SemesterStaffPicker'
+import TransitionDone from '@/components/admin/semester/TransitionDone'
+import TransitionStep, { Facts } from '@/components/admin/semester/TransitionStep'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
-import { getTeamLabel } from '@/constant/team'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
 import { fetchTransitionPreview, transitionSemester } from '@/services/semester/semesterClient'
-import type {
-  PreviousRole,
-  SemesterTransitionPreview,
-  SemesterTransitionResult
-} from '@/types/semester'
-
-const PREVIOUS_ROLE_OPTIONS: { value: PreviousRole; label: string }[] = [
-  { value: 'GUEST', label: '활동 안 함 (명단에서 제외)' },
-  { value: 'MEMBER', label: 'MEMBER' },
-  { value: 'CORE', label: 'CORE' },
-  { value: 'LEAD', label: 'LEAD' }
-]
+import type { SemesterTransitionPreview, SemesterTransitionResult } from '@/types/semester'
 
 const formatCounts = (counts: Partial<Record<string, number>>): string =>
   Object.entries(counts)
     .map(([role, count]) => `${role} ${count}명`)
     .join(' · ') || '없음'
-
-function Step({
-  no,
-  title,
-  note,
-  children
-}: {
-  no: number
-  title: string
-  note: string
-  children: ReactNode
-}) {
-  return (
-    <section className="flex flex-col gap-4 rounded-[20px] border border-admin-line-soft bg-admin-card p-[22px] shadow-admin">
-      <div>
-        <h2 className="text-[17px] font-semibold">
-          <span className="mr-2 text-admin-accent">{no}</span>
-          {title}
-        </h2>
-        <p className="mt-1 break-keep text-[13px] leading-[1.6] text-admin-ink-soft">{note}</p>
-      </div>
-      {children}
-    </section>
-  )
-}
-
-function Facts({ rows }: { rows: [string, string][] }) {
-  return (
-    <dl className="grid grid-cols-[200px_minmax(0,1fr)] gap-x-4 gap-y-2 text-[14px] mobile:grid-cols-1">
-      {rows.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt className="text-admin-ink-dim">{label}</dt>
-          <dd className="break-keep">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
 
 /**
  * 학기 전환. 이전 학기에서 새 학기로 넘어갈 때 필요한 일을 이 화면에서 모두 한다.
@@ -85,7 +39,7 @@ export default function SemesterTransitionPage() {
   const { apiClient } = useAuthenticatedApi()
   const [preview, setPreview] = useState<SemesterTransitionPreview | null>(null)
   const [staff, setStaff] = useState<NextStaff[]>([])
-  const [previousRoles, setPreviousRoles] = useState<Record<number, PreviousRole>>({})
+  const [previousRoles, setPreviousRoles] = useState<PreviousRoles>({})
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -119,24 +73,7 @@ export default function SemesterTransitionPage() {
     return (
       <SemesterFrame current="transition" currentLabel={result.to.label}>
         <div className={`${ADMIN_CONTAINER} pt-5`}>
-          <div
-            role="status"
-            className="flex flex-col items-start gap-4 rounded-[20px] border border-admin-line-soft bg-admin-card p-[22px] shadow-admin"
-          >
-            <h2 className="text-[17px] font-semibold">{result.to.label}학기로 전환했습니다</h2>
-            <p className="break-keep text-[14px] leading-[1.6] text-admin-ink-soft">
-              {result.from.label}학기 명단 {result.rosterCount}명을 보관했습니다. 이제 「온보딩
-              관리」에서 {result.to.label} 부원 모집 기간과 학기 표기를 바꿔 주세요.
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              <Link href="/dashboard/semesters/" className={ADMIN_GHOST_BUTTON}>
-                보관된 명단 보기
-              </Link>
-              <Link href="/dashboard/landing/" className={ADMIN_ACCENT_BUTTON}>
-                온보딩 관리로 이동
-              </Link>
-            </div>
-          </div>
+          <TransitionDone result={result} />
         </div>
       </SemesterFrame>
     )
@@ -180,7 +117,6 @@ export default function SemesterTransitionPage() {
       href: '/dashboard/club/review/'
     }
   ]
-  const designatedIds = new Set(staff.map((person) => person.userId))
 
   const run = async () => {
     if (typed.trim() !== to) return
@@ -224,7 +160,7 @@ export default function SemesterTransitionPage() {
           </button>
         </div>
 
-        <Step no={1} title="먼저 끝낼 일" note="남아 있어도 전환할 수 있습니다.">
+        <TransitionStep no={1} title="먼저 끝낼 일" note="남아 있어도 전환할 수 있습니다.">
           <ul className="flex flex-col gap-2.5">
             {todos.map((todo) => (
               <li
@@ -246,9 +182,9 @@ export default function SemesterTransitionPage() {
               </li>
             ))}
           </ul>
-        </Step>
+        </TransitionStep>
 
-        <Step
+        <TransitionStep
           no={2}
           title="멤버 처리"
           note={`새 학기 운영진을 뺀 부원과 운영진이 미가입(GUEST) 상태가 됩니다. ${to}에 다시 지원하고 회비를 내면 MEMBER가 됩니다.`}
@@ -264,78 +200,26 @@ export default function SemesterTransitionPage() {
               아래에서 직접 지정한 {staff.length}명은 이 인원에서 빠집니다.
             </p>
           ) : null}
-        </Step>
+        </TransitionStep>
 
-        <Step
+        <TransitionStep
           no={3}
           title="운영진 이동"
           note={`${to} 합격자는 CORE가 됩니다. LEAD와 지원 없이 이어서 활동할 CORE는 직접 지정해 주세요.`}
         >
-          <div>
-            <h3 className="text-[14px] font-semibold">
-              {to} 합격자 ({preview.accepted.length}명)
-            </h3>
-            {preview.accepted.length === 0 ? (
-              <p className="mt-2 text-[13px] text-admin-ink-dim">합격 처리한 사람이 없습니다.</p>
-            ) : (
-              <ul className="mt-2 flex flex-col gap-2">
-                {preview.accepted.map((person) => (
-                  <li
-                    key={person.userId}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]"
-                  >
-                    <span className="min-w-[90px]">{person.name}</span>
-                    <span className="min-w-[150px] text-admin-ink-soft">
-                      {designatedIds.has(person.userId)
-                        ? '아래 지정을 따름'
-                        : person.roleAfter === 'GUEST'
-                          ? 'GUEST (역할이 내려가 있음)'
-                          : [person.roleAfter, getTeamLabel(person.team)]
-                              .filter(Boolean)
-                              .join(' · ')}
-                    </span>
-                    {person.roleBefore ? (
-                      <span className="text-[13px] text-admin-ink-dim">
-                        {from} {person.roleBefore}
-                      </span>
-                    ) : (
-                      <label className="flex flex-wrap items-center gap-2 text-[13px] text-admin-accent">
-                        {from} 역할 기록 없음
-                        <span className="w-[230px]">
-                          <select
-                            aria-label={`${person.name} 이전 역할`}
-                            disabled={busy}
-                            value={previousRoles[person.userId] ?? ''}
-                            onChange={(e) => {
-                              const value = e.target.value as PreviousRole | ''
-                              setPreviousRoles((prev) => {
-                                const next = { ...prev }
-                                if (value) next[person.userId] = value
-                                else delete next[person.userId]
-                                return next
-                              })
-                            }}
-                            className={ADMIN_CELL_SELECT}
-                          >
-                            <option value="">선택 안 함 (지금 역할로 남김)</option>
-                            {PREVIOUS_ROLE_OPTIONS.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
-                        </span>
-                      </label>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <AcceptedStaffList
+            from={from}
+            to={to}
+            accepted={preview.accepted}
+            designatedIds={new Set(staff.map((person) => person.userId))}
+            previousRoles={previousRoles}
+            disabled={busy}
+            onChange={setPreviousRoles}
+          />
           <SemesterStaffPicker staff={staff} disabled={busy} onChange={setStaff} />
-        </Step>
+        </TransitionStep>
 
-        <Step
+        <TransitionStep
           no={4}
           title="데이터 정리"
           note={`${from} 데이터는 지우지 않고 보관합니다. 명단·지원서·출석·소모임은 운영진만 볼 수 있고 아무도 고칠 수 없습니다.`}
@@ -359,9 +243,9 @@ export default function SemesterTransitionPage() {
               ['새로 여는 소모임 기수', `${to}학기`]
             ]}
           />
-        </Step>
+        </TransitionStep>
 
-        <Step
+        <TransitionStep
           no={5}
           title="실행"
           note="위 내용을 한 번에 적용합니다. 되돌리는 버튼이 없으니 먼저 DB를 백업해 주세요."
@@ -393,7 +277,7 @@ export default function SemesterTransitionPage() {
               {error}
             </p>
           ) : null}
-        </Step>
+        </TransitionStep>
       </div>
     </SemesterFrame>
   )
