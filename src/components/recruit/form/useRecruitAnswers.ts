@@ -24,12 +24,12 @@ export const FORM_CHANGED_MESSAGE =
 const FORM_FILE_S3_KEY = 'recruitForm'
 
 /**
- * 지원서 질문의 답변 상태. 운영진·부원 지원서가 함께 쓴다.
+ * 지원서 질문의 답변 상태. 운영진·부원 지원서와 팀 질문이 함께 쓴다.
  *
  * @param apiClient 미리보기처럼 파일을 올리지 않는 화면이면 null
  */
 export function useRecruitAnswers(
-  form: RecruitDocument<RecruitForm>,
+  form: RecruitDocument<Pick<RecruitForm, 'questions'>>,
   apiClient: AxiosInstance | null
 ) {
   const [answers, setAnswers] = useState<RecruitAnswers>({})

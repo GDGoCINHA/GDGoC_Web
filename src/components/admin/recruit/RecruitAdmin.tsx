@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 
+import { CoreFormEditor } from '@/components/admin/recruit/CoreFormEditor'
 import { FormEditor } from '@/components/admin/recruit/FormEditor'
 import { GuideEditor } from '@/components/admin/recruit/GuideEditor'
 import { SchedulePanel } from '@/components/admin/recruit/SchedulePanel'
@@ -55,7 +56,7 @@ export default function RecruitAdmin() {
           <SchedulePanel apiClient={apiClient} />
         </div>
         <div hidden={tab !== 'core'}>
-          <FormEditor recruitType="CORE" apiClient={apiClient} />
+          <CoreFormEditor apiClient={apiClient} />
         </div>
         <div hidden={tab !== 'member'}>
           <FormEditor recruitType="MEMBER" apiClient={apiClient} />

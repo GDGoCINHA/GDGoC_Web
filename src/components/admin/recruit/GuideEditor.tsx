@@ -18,7 +18,7 @@ import {
   DUSK_CHIP_ACTIVE,
   DUSK_GHOST_BUTTON
 } from '@/components/ui/dusk/DuskForm'
-import { RECRUIT_GUIDE_PATH, saveRecruitGuide } from '@/services/recruit/recruitFormClient'
+import { fetchRecruitGuide, saveRecruitGuide } from '@/services/recruit/recruitFormClient'
 import type { MemberRecruitMode, RecruitDocument, RecruitGuide } from '@/types/recruitForm'
 
 const MODE_OPTIONS: { mode: MemberRecruitMode; label: string }[] = [
@@ -49,7 +49,7 @@ export function GuideEditor({ apiClient }: { apiClient: AxiosInstance }) {
     [apiClient]
   )
   const { saved, draft, dirty, saving, message, error, load, change, save } = useDocumentDraft(
-    RECRUIT_GUIDE_PATH,
+    fetchRecruitGuide,
     send
   )
 

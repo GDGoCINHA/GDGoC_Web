@@ -35,3 +35,11 @@ export const canManageMembers = (
   currentRole: string | undefined | null,
   currentTeam: string | undefined | null
 ): boolean => hasAtLeast(currentRole, 'LEAD') || (currentRole === 'CORE' && currentTeam === 'HR')
+
+/** 운영진 지원서의 팀 질문을 고칠 수 있는지 — 서버 RecruitDocumentAdminController 와 같은 규칙이다. */
+export const canEditTeamQuestions = (
+  currentRole: string | undefined | null,
+  currentTeam: string | undefined | null,
+  team: string
+): boolean =>
+  hasAtLeast(currentRole, 'ORGANIZER') || (hasAtLeast(currentRole, 'LEAD') && currentTeam === team)

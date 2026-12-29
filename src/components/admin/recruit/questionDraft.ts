@@ -28,10 +28,16 @@ export const QUESTION_TYPE_LABEL: Record<RecruitQuestionType, string> = {
 }
 
 /** 고를 수 있는 유형. 부원은 면접이 없어 면접 일시를 물을 수 없다. */
-export const listQuestionTypes = (recruitType: RecruitType) =>
-  (Object.keys(QUESTION_TYPE_LABEL) as RecruitQuestionType[]).filter(
-    (type) => type !== 'INTERVIEW_TIME' || recruitType === 'CORE'
-  )
+const ALL_QUESTION_TYPES = Object.keys(QUESTION_TYPE_LABEL) as RecruitQuestionType[]
+const WITHOUT_INTERVIEW = ALL_QUESTION_TYPES.filter((type) => type !== 'INTERVIEW_TIME')
+
+export const FORM_QUESTION_TYPES: Record<RecruitType, RecruitQuestionType[]> = {
+  CORE: ALL_QUESTION_TYPES,
+  MEMBER: WITHOUT_INTERVIEW
+}
+
+/** 면접 가능 일시는 팀과 상관없이 공통 질문에서 한 번만 묻는다. */
+export const TEAM_QUESTION_TYPES = WITHOUT_INTERVIEW
 
 const DEFAULT_MAX_LENGTH: Partial<Record<RecruitQuestionType, number>> = {
   SHORT_TEXT: 100,
@@ -86,10 +92,8 @@ export const changeQuestionType = (
 })
 
 /** 저장하기 전에 빈 선택지와 빈 줄을 지운다. */
-export const cleanForm = (form: RecruitForm): RecruitForm => ({
-  introNotes: trimLines(form.introNotes),
-  attachmentNote: trimToNull(form.attachmentNote),
-  questions: form.questions.map((question) => ({
+export const cleanQuestions = (questions: RecruitQuestion[]): RecruitQuestion[] =>
+  questions.map((question) => ({
     ...question,
     label: question.label.trim(),
     helpText: trimToNull(question.helpText),
@@ -102,7 +106,12 @@ export const cleanForm = (form: RecruitForm): RecruitForm => ({
           maxLabel: trimToNull(question.scale.maxLabel)
         }
       : null
-  })),
+  }))
+
+export const cleanForm = (form: RecruitForm): RecruitForm => ({
+  introNotes: trimLines(form.introNotes),
+  attachmentNote: trimToNull(form.attachmentNote),
+  questions: cleanQuestions(form.questions),
   privacy: form.privacy.map((row) => ({ ...row, purposes: trimLines(row.purposes) }))
 })
 
