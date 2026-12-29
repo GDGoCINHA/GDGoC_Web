@@ -8,8 +8,6 @@ import { readClubError } from '@/services/club/clubClient'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
-import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import {
   ADMIN_ACCENT_BUTTON,
   ADMIN_CAPTION,
@@ -31,7 +29,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
-import { authorityOf, CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
+import { authorityOf } from '@/utils/auth/role'
 import { fetchCurrentSemester } from '@/services/semester/semesterClient'
 import type { SemesterCode } from '@/types/semester'
 import { formatSemesterLabel, semestersUpTo } from '@/utils/semester'
@@ -135,22 +133,6 @@ const STATUS_META = STATUS_OPTIONS.reduce<
   },
   {} as Record<AttendanceStatus, (typeof STATUS_OPTIONS)[number]>
 )
-
-const HEADER_LINKS = [
-  { label: '← 대시보드', href: '/dashboard' },
-  { label: '온보딩 화면', href: '/' }
-]
-
-const SIBLING_SCREENS = [
-  { label: 'Users', href: '/dashboard/users' },
-  { label: 'Members', href: '/dashboard/members' },
-  { label: '학기 관리', href: '/dashboard/semesters' },
-  {
-    label: 'Core 지원서',
-    href: '/dashboard/core/application',
-    minRole: CORE_APPLICATION_MIN_ROLE
-  }
-]
 
 const formatDate = (value?: string | null) => {
   if (!value) return '-'
@@ -461,7 +443,6 @@ export default function DashboardCoreAttendancePage() {
 
   return (
     <main className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading || saving || creating || deleting} />
 
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
@@ -478,8 +459,6 @@ export default function DashboardCoreAttendancePage() {
                 : 'Core 권한은 조회만 가능합니다.'}
           </span>
         </div>
-
-        <AdminCategoryNav category="멤버 · 지원" current="Core 출석" siblings={SIBLING_SCREENS} />
 
         {/* 날짜 · 범위 · 내려받기 — 표를 보기 전에 정하는 것들이라 한 줄에 모은다 */}
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">

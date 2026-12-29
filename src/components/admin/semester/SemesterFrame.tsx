@@ -3,8 +3,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import {
   ADMIN_CAPTION,
   ADMIN_CONTAINER,
@@ -15,17 +13,6 @@ import { useAuth } from '@/hooks/useAuth'
 import type { UserRoleValue } from '@/types/profile'
 import { hasAtLeast } from '@/utils/auth/role'
 import { cn } from '@/utils/cn'
-
-const HEADER_LINKS = [
-  { label: '← 대시보드', href: '/dashboard' },
-  { label: '온보딩 화면', href: '/' }
-]
-
-const SIBLING_SCREENS = [
-  { label: 'Users', href: '/dashboard/users' },
-  { label: 'Members', href: '/dashboard/members' },
-  { label: 'Core 출석', href: '/dashboard/core/attendance' }
-]
 
 const TABS: {
   key: 'roster' | 'transition'
@@ -56,7 +43,6 @@ export default function SemesterFrame({
 
   return (
     <main className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
         <p className={ADMIN_CAPTION}>Semesters</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
@@ -65,7 +51,6 @@ export default function SemesterFrame({
             <span className="text-[14px] text-admin-ink-soft">현재 학기 {currentLabel}</span>
           ) : null}
         </div>
-        <AdminCategoryNav category="멤버 · 지원" current="학기 관리" siblings={SIBLING_SCREENS} />
         <nav aria-label="학기 관리" className="mt-5 flex gap-6 border-b border-admin-line-soft">
           {TABS.filter((tab) => hasAtLeast(user, tab.minRole)).map((tab) => (
             <Link

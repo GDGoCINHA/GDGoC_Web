@@ -100,7 +100,6 @@ export default function ClubReviewPage() {
     <ClubAdminFrame
       eyebrow="Clubs"
       title="인증 검토"
-      current="인증 검토"
       aside={
         <span className="text-[14px] text-admin-ink-soft">
           확인 중 {queue?.length ?? '…'}건

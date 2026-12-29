@@ -2,8 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 
-import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
 import {
   ADMIN_ACCENT_BUTTON,
@@ -36,15 +34,6 @@ const PAGE_SIZE = 50
 const FIRST_ERROR_STATUS = 400
 const FORBIDDEN_STATUS = 403
 
-const HEADER_LINKS = [
-  { label: '← 대시보드', href: '/dashboard' },
-  { label: '온보딩 화면', href: '/' }
-]
-const SIBLING_SCREENS = [
-  { label: 'Users', href: '/dashboard/users' },
-  { label: 'Members', href: '/dashboard/members' },
-  { label: '지난 학기 명단', href: '/dashboard/semesters' }
-]
 const COLUMNS = ['시각', '운영진', '행위', '대상', '바뀐 내용', '결과']
 const EMPTY_FILTER: Required<AuditLogFilter> = { from: '', to: '', actor: '', action: '' }
 
@@ -129,7 +118,6 @@ export default function AuditLogPage() {
 
   return (
     <main className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
         <p className={ADMIN_CAPTION}>Audit log</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
@@ -138,7 +126,6 @@ export default function AuditLogPage() {
             {totalElements}건 · 고치거나 지울 수 없습니다
           </span>
         </div>
-        <AdminCategoryNav category="멤버 · 지원" current="감사 로그" siblings={SIBLING_SCREENS} />
 
         <form onSubmit={handleSubmit} className="mt-5 flex flex-wrap items-center gap-2.5">
           {field('from', '시작일', 'date')}

@@ -6,13 +6,11 @@ import { readClubError } from '@/services/club/clubClient'
 import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
-import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import Loader from '@/components/ui/common/Loader'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { authorityOf, canManageMembers, CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
+import { authorityOf, canManageMembers } from '@/utils/auth/role'
 
 type UserSummary = {
   id: number
@@ -67,22 +65,6 @@ const ROLE_RANK: Record<string, number> = {
   ORGANIZER: 4,
   ADMIN: 5
 }
-
-const HEADER_LINKS = [
-  { label: '← 대시보드', href: '/dashboard' },
-  { label: '온보딩 화면', href: '/' }
-]
-
-/** 같은 카테고리(멤버 · 지원)의 형제 화면만 노출한다. 허브의 그룹 구성과 같다. */
-const SIBLING_SCREENS = [
-  { label: 'Members', href: '/dashboard/members' },
-  { label: '학기 관리', href: '/dashboard/semesters' },
-  {
-    label: 'Core 지원서',
-    href: '/dashboard/core/application',
-    minRole: CORE_APPLICATION_MIN_ROLE
-  }
-]
 
 const isTeamAssignableRole = (role: string) => role === 'CORE' || role === 'LEAD'
 
@@ -348,7 +330,6 @@ export default function DashboardUsersPage() {
 
   return (
     <div className="min-h-screen bg-admin-base pb-12 font-pretendard text-admin-ink">
-      <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading} />
 
       <section className="mx-auto w-full max-w-[1240px] px-[clamp(20px,4vw,40px)] pt-[clamp(20px,2.5vw,32px)]">
@@ -363,8 +344,6 @@ export default function DashboardUsersPage() {
             전체 {totalElements}명 · 페이지 {page} / {totalPages}
           </span>
         </div>
-
-        <AdminCategoryNav category="멤버 · 지원" current="Users" siblings={SIBLING_SCREENS} />
 
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
           <label className="flex min-w-0 flex-1 basis-[300px] items-center gap-2.5 rounded-full border border-admin-line bg-admin-card px-4 py-2.5 shadow-admin transition duration-[250ms] focus-within:border-admin-accent focus-within:shadow-admin-ring">
