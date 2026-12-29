@@ -42,7 +42,7 @@ export default function FreeBoardListPage() {
   const [error, setError] = useState<string | null>(null)
 
   // 공지가 CORE 이상인 것과 다르다. 자유게시판은 회원이면 누구나 쓴다.
-  const canWrite = hasAtLeast(user?.userRole, 'MEMBER')
+  const canWrite = hasAtLeast(user, 'MEMBER')
   // 회원 전용이다. 행사 게시판과 달리 비로그인은 목록조차 볼 수 없다.
   const isLoggedIn = Boolean(user)
 

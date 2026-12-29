@@ -60,7 +60,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
   const [editInput, setEditInput] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
-  const canWrite = hasAtLeast(user?.userRole, 'MEMBER')
+  const canWrite = hasAtLeast(user, 'MEMBER')
 
   useEffect(() => {
     let alive = true
@@ -129,7 +129,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
   /** 서버 규칙(FreeBoardCommentService.requireAuthorOrOrganizer)과 같은 조건이다. */
   const canManage = (comment: FreeBoardComment): boolean => {
     if (comment.deleted) return false
-    if (hasAtLeast(user?.userRole, 'ORGANIZER')) return true
+    if (hasAtLeast(user, 'ORGANIZER')) return true
     return user?.id !== undefined && user.id === comment.authorId
   }
 

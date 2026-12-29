@@ -152,7 +152,7 @@ export default function EventBoardNewPage() {
     title
   ])
 
-  if (!hasAtLeast(user?.userRole, 'CORE')) {
+  if (!hasAtLeast(user, 'CORE')) {
     // 비로그인은 권한 부족이 아니다. 정적 HTML 도 user 없이 그려지므로 403 화면이 깜빡이지 않게 가른다.
     if (user) return <ForbiddenScreen description="글쓰기 권한이 없습니다." />
 

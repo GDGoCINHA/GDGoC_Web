@@ -64,7 +64,7 @@ export function GdgSiteHeader({
   const resolvedMenus = menus ?? DEFAULT_MENUS
   const resolvedActionMenus = actionMenus ?? (actionMenu ? [actionMenu] : [])
   // 화면에서 숨기는 것일 뿐 막는 것은 대시보드 가드와 서버다
-  const showAdminEntry = canOpenDashboard(user?.userRole)
+  const showAdminEntry = canOpenDashboard(user)
 
   // 모바일은 서랍 없이 탭 줄에 다 꺼내 둔다. 내 정보는 오른쪽 위 아이콘이 맡으므로 탭에서 뺀다.
   const mobileTabs = [HOME_TAB, ...resolvedMenus.filter((menu) => menu.url !== PROFILE_URL)]

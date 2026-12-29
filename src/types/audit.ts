@@ -6,7 +6,10 @@ export type AuditLog = {
   actorUserId: number | null
   /** 그때의 이름. 탈퇴해도 바뀌지 않는다. */
   actorName: string
+  /** 그때의 직책 */
   actorRole: string | null
+  /** ADMIN 권한으로 한 일인지. 예전 서버에는 없다. */
+  actorAdmin?: boolean
   actorTeam: string | null
   action: string
   endpoint: string

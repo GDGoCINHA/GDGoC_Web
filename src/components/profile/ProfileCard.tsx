@@ -4,6 +4,7 @@ import { useRef } from 'react'
 
 import type { UserProfile } from '@/types/profile'
 import { cn } from '@/utils/cn'
+import { authorityOf } from '@/utils/auth/role'
 
 import {
   getRoleBanner,
@@ -30,7 +31,9 @@ export default function ProfileCard({
 }: ProfileCardProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const banner = getRoleBanner(profile.userRole)
+  // 안내 띠는 가장 높은 권한으로 적는다.
+  const authority = authorityOf(profile)
+  const banner = getRoleBanner(authority)
   const activitySemesters = profile.activitySemesters ?? []
 
   return (
@@ -50,6 +53,7 @@ export default function ProfileCard({
             <span className={cn(TAG_BASE, getRoleTagClass(profile.userRole))}>
               {profile.userRole}
             </span>
+            {profile.admin && <span className={cn(TAG_BASE, getRoleTagClass('ADMIN'))}>ADMIN</span>}
             <span className={cn(TAG_BASE, getTeamTagClass(profile.team))}>
               {getTeamLabel(profile.team)}
             </span>
@@ -99,9 +103,7 @@ export default function ProfileCard({
       {imageError && <p className="px-6 pb-4 text-[13px] text-signal-err">{imageError}</p>}
 
       {banner && (
-        <div
-          className={cn('px-6 py-[13px] text-center text-sm', getRoleBannerClass(profile.userRole))}
-        >
+        <div className={cn('px-6 py-[13px] text-center text-sm', getRoleBannerClass(authority))}>
           {banner}
         </div>
       )}

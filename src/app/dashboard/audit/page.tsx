@@ -30,6 +30,7 @@ import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { fetchAuditLogs } from '@/services/audit/auditClient'
 import { readClubError } from '@/services/club/clubClient'
 import type { AuditLog, AuditLogFilter } from '@/types/audit'
+import { formatRole } from '@/utils/auth/role'
 
 const PAGE_SIZE = 50
 const FIRST_ERROR_STATUS = 400
@@ -189,7 +190,7 @@ export default function AuditLogPage() {
                       {row.actorName}
                       <span className="mt-[3px] block text-[12px] text-admin-ink-dim">
                         {[
-                          row.actorRole,
+                          formatRole(row.actorRole, row.actorAdmin),
                           getTeamLabel(row.actorTeam),
                           row.actorUserId === null ? null : `#${row.actorUserId}`
                         ]

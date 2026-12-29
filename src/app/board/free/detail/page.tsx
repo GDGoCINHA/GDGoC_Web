@@ -45,8 +45,7 @@ export default function FreeBoardDetailPage() {
    */
   const canManage =
     detail !== null &&
-    (hasAtLeast(user?.userRole, 'ORGANIZER') ||
-      (user?.id !== undefined && user.id === detail.authorId))
+    (hasAtLeast(user, 'ORGANIZER') || (user?.id !== undefined && user.id === detail.authorId))
 
   useEffect(() => {
     if (isLoggedIn) return
