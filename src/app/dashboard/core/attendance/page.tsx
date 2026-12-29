@@ -401,7 +401,12 @@ export default function DashboardCoreAttendancePage() {
 
   const handleDeleteDate = async () => {
     if (!selectedDate || !canManageAttendance) return
-    if (!window.confirm(`${selectedDate} 출석 일정을 삭제할까요?`)) return
+    if (
+      !window.confirm(
+        `${selectedDate} 출석 일정을 삭제할까요?\n이 날짜에 기록한 출석도 함께 지워지고 되돌릴 수 없습니다.`
+      )
+    )
+      return
 
     setDeleting(true)
     try {
