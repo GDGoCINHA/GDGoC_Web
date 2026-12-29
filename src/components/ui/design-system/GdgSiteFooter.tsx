@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { PUBLIC_MENUS } from '@/constant/navigation/publicNav'
 import { cn } from '@/utils/cn'
 import { GdgLogo } from './GdgLogo'
 import type { GdgMenuLink } from './GdgSiteNav.types'
@@ -19,12 +20,7 @@ export type GdgSiteFooterProps = {
 const DEFAULT_SECTIONS: GdgFooterMenuSection[] = [
   {
     title: 'Menu',
-    links: [
-      { label: '멤버관리', url: '/admin/recruit-manager' },
-      { label: '권한관리', url: '/admin/member-manager' },
-      { label: '운영자 지원관리', url: '/coreadmin' },
-      { label: '출석 관리', url: '/dashboard/core/attendance' }
-    ]
+    links: PUBLIC_MENUS
   },
   {
     title: 'Etc',
