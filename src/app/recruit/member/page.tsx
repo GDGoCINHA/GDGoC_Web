@@ -274,7 +274,7 @@ function RecruitMemberForm({
   const router = useRouter()
   const { semesterLabel } = useLandingContent()
   const [formData, setFormData] = useState<RecruitFormState>(initialFormState)
-  const recruitAnswers = useRecruitAnswers(form)
+  const recruitAnswers = useRecruitAnswers(form, preview ? null : apiClient)
   const answersComplete = Object.keys(recruitAnswers.errors).length === 0
   const [loading, setLoading] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -439,6 +439,7 @@ function RecruitMemberForm({
       if (axios.isAxiosError(error) && error.response?.status === FORM_CHANGED_STATUS) {
         setGlobalError(FORM_CHANGED_MESSAGE)
         onFormChanged()
+        recruitAnswers.reloadInterviewDates()
         setStep(1)
         scrollToTop()
         return
@@ -588,10 +589,8 @@ function RecruitMemberForm({
             ? form.content.questions.map((question) => (
                 <RecruitQuestionField
                   key={question.id}
-                  question={question}
-                  value={recruitAnswers.answers[question.id]}
+                  {...recruitAnswers.fieldProps(question)}
                   error={showStepErrors ? recruitAnswers.errors[question.id] : undefined}
-                  onChange={(value) => recruitAnswers.setAnswer(question.id, value)}
                 />
               ))
             : null}
@@ -638,7 +637,7 @@ function RecruitMemberForm({
 
           <RecruitStepNav
             step={step}
-            loading={loading}
+            loading={loading || recruitAnswers.uploading}
             onPrev={goPrev}
             onNext={goNext}
             submitLabel="제출하기"

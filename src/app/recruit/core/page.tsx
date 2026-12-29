@@ -173,7 +173,7 @@ function RecruitCoreForm({
   const [scheduleChecked, setScheduleChecked] = useState(false)
   const [agreementChecked, setAgreementChecked] = useState(false)
 
-  const recruitAnswers = useRecruitAnswers(form)
+  const recruitAnswers = useRecruitAnswers(form, apiClient)
   const answersComplete = Object.keys(recruitAnswers.errors).length === 0
 
   const [formData, setFormData] = useState<RecruitFormData>({
@@ -406,6 +406,7 @@ function RecruitCoreForm({
       } else if (error?.response?.status === FORM_CHANGED_STATUS) {
         alert(FORM_CHANGED_MESSAGE)
         onFormChanged()
+        recruitAnswers.reloadInterviewDates()
         setCurrentStep(1)
       } else {
         alert(readClubError(error, '지원서 제출 중 오류가 발생했습니다.'))
@@ -541,10 +542,8 @@ function RecruitCoreForm({
             {form.content.questions.map((question) => (
               <RecruitQuestionField
                 key={question.id}
-                question={question}
-                value={recruitAnswers.answers[question.id]}
+                {...recruitAnswers.fieldProps(question)}
                 error={errors.answers ? recruitAnswers.errors[question.id] : undefined}
-                onChange={(value) => recruitAnswers.setAnswer(question.id, value)}
               />
             ))}
 
@@ -643,13 +642,18 @@ function RecruitCoreForm({
 
         <div className="mt-7 flex gap-2.5">
           {currentStep > 0 ? (
-            <button type="button" onClick={handlePrevious} className={DUSK_CANCEL_BUTTON}>
+            <button
+              type="button"
+              onClick={handlePrevious}
+              disabled={recruitAnswers.uploading}
+              className={DUSK_CANCEL_BUTTON}
+            >
               이전
             </button>
           ) : null}
           <button
             type="submit"
-            disabled={!isCurrentStepValid || isSubmitting}
+            disabled={!isCurrentStepValid || isSubmitting || recruitAnswers.uploading}
             className={DUSK_SUBMIT_BUTTON}
           >
             {currentStep === 3 ? (isSubmitting ? '제출 중...' : '제출하기') : '다음'}

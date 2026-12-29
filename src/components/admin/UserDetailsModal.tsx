@@ -3,9 +3,9 @@
 import React, { useEffect } from 'react';
 import { Button } from '@nextui-org/react';
 import clsx from 'clsx';
+import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView';
 import { formatMajorLabel } from '@/constant/majorOptions';
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber';
-import { formatFormAnswer } from '@/utils/recruitForm';
 import { openExternalUrl, toSafeExternalUrl } from '@/utils/safeUrl';
 
 const FIELD_LABELS = {
@@ -158,7 +158,7 @@ export default function UserDetailsModal({ user, isOpen, onClose, preventClose }
             <div key={answer.questionId}>
               <hr className='border-[#5b5b6699]' />
               <div className={clsx(infoTextStyle)}>{answer.label}</div>
-              <div className='text-sm whitespace-pre-line'>{formatFormAnswer(answer)}</div>
+              <div className='text-sm whitespace-pre-line'><RecruitAnswerView answer={answer} /></div>
             </div>
           ))}
 

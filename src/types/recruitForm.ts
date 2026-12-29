@@ -5,12 +5,35 @@
 export type RecruitQuestionType =
   | 'SHORT_TEXT'
   | 'LONG_TEXT'
+  | 'LINK'
   | 'SINGLE_CHOICE'
   | 'MULTI_CHOICE'
   | 'DROPDOWN'
+  | 'SINGLE_GRID'
+  | 'MULTI_GRID'
+  | 'SCALE'
+  | 'RATING'
   | 'DATE'
+  | 'TIME'
+  | 'INTERVIEW_TIME'
+  | 'FILE'
   | 'AGREEMENT'
 
+export type RecruitScale = {
+  min: number
+  max: number
+  minLabel: string | null
+  maxLabel: string | null
+}
+
+/** 하루를 나눈 시간 칸. 날짜는 모집 일정의 면접 기간을 따른다. 하루의 끝은 `24:00` 이다. */
+export type RecruitTimeSlots = {
+  start: string
+  end: string
+  minutes: number
+}
+
+/** 아래 설정은 유형마다 필요한 것만 채우고 나머지는 비운다. 짝은 `QUESTION_SETTINGS` 에 있다. */
 export type RecruitQuestion = {
   /** 답변을 잇는 열쇠. 문구를 고쳐도 바꾸지 않는다. */
   id: string
@@ -18,12 +41,18 @@ export type RecruitQuestion = {
   label: string
   helpText: string | null
   required: boolean
-  /** 선택형에서만 쓴다. */
+  /** 표에서는 열이 된다. */
   options: string[] | null
-  /** 글을 쓰는 유형에서만 쓴다. */
   maxLength: number | null
   /** MULTI_CHOICE 에서만 쓴다. 비우면 제한이 없다. */
   maxSelections: number | null
+  /** 객관식과 체크박스에서 선택지 밖의 답을 직접 적을 수 있는지. */
+  allowOther: boolean
+  /** 표의 행. */
+  rows: string[] | null
+  scale: RecruitScale | null
+  timeSlots: RecruitTimeSlots | null
+  maxFiles: number | null
 }
 
 export type RecruitPrivacyRow = {
@@ -67,7 +96,19 @@ export type RecruitDocument<T> = {
   content: T
 }
 
-export type RecruitAnswerValue = string | string[] | boolean
+export type RecruitUploadedFile = { key: string; name: string }
+
+/** 표의 답변. 행 → 고른 열. */
+export type RecruitGridAnswer = Record<string, string | string[]>
+
+/** 작성 중인 답변. 유형마다 모양이 다르다. */
+export type RecruitAnswerValue =
+  | string
+  | string[]
+  | boolean
+  | number
+  | RecruitGridAnswer
+  | RecruitUploadedFile[]
 
 /** 질문 id → 답변. */
 export type RecruitAnswers = Record<string, RecruitAnswerValue>
@@ -77,5 +118,13 @@ export type RecruitFormAnswer = {
   questionId: string
   type: RecruitQuestionType
   label: string
-  value?: RecruitAnswerValue | null
+  value?:
+    | string
+    | string[]
+    | boolean
+    | number
+    | { row: string; choices: string[] }[]
+    /** 주소는 곧 만료되므로 저장하지 않는다. */
+    | { name: string; url: string }[]
+    | null
 }

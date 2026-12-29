@@ -1,9 +1,17 @@
 'use client'
 
-import type { ClipboardEvent } from 'react'
-
 import { ListRow } from '@/components/admin/landing/ListRow'
-import { changeQuestionType, QUESTION_TYPE_LABEL } from '@/components/admin/recruit/questionDraft'
+import {
+  changeQuestionType,
+  listQuestionTypes,
+  QUESTION_TYPE_LABEL
+} from '@/components/admin/recruit/questionDraft'
+import {
+  type ItemMark,
+  ItemsEditor,
+  ScaleEditor,
+  TimeSlotsEditor
+} from '@/components/admin/recruit/QuestionSettings'
 import {
   DuskField,
   DUSK_CHECKBOX,
@@ -11,11 +19,13 @@ import {
   DUSK_OPTION,
   DUSK_SELECT
 } from '@/components/ui/dusk/DuskForm'
+import type { RecruitType } from '@/types/landing.admin'
 import type { RecruitQuestion, RecruitQuestionType } from '@/types/recruitForm'
 import { cn } from '@/utils/cn'
-import { CHOICE_TYPES, TEXT_TYPES } from '@/utils/recruitForm'
+import { canAllowOther, needsSetting } from '@/utils/recruitForm'
 
 const MAX_TEXT_LENGTH = 3000
+const MAX_FILES = 5
 
 const toNumberOrNull = (text: string, max: number): number | null => {
   const value = Number.parseInt(text, 10)
@@ -23,85 +33,14 @@ const toNumberOrNull = (text: string, max: number): number | null => {
 }
 
 /** 선택지 앞의 표시. 지원자가 하나를 고르는지 여럿을 고르는지 한눈에 보인다. */
-function OptionMark({ type, index }: { type: RecruitQuestionType; index: number }) {
-  if (type === 'DROPDOWN') {
-    return <span className="w-4 shrink-0 text-center text-sm text-dusk-ink-700">{index + 1}</span>
-  }
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'size-4 shrink-0 border border-dusk-ink-700',
-        type === 'MULTI_CHOICE' ? 'rounded-[4px]' : 'rounded-full'
-      )}
-    />
-  )
-}
-
-function OptionsEditor({
-  question,
-  onChange
-}: {
-  question: RecruitQuestion
-  onChange: (options: string[]) => void
-}) {
-  const options = question.options ?? []
-
-  /** 여러 줄을 붙여 넣으면 줄마다 선택지로 나눈다. */
-  const handlePaste = (event: ClipboardEvent<HTMLInputElement>, index: number) => {
-    const lines = event.clipboardData
-      .getData('text')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean)
-    if (lines.length < 2) return
-    event.preventDefault()
-    const before = options.slice(0, index + (options[index] ? 1 : 0))
-    onChange([...before, ...lines, ...options.slice(index + 1)])
-  }
-
-  return (
-    <div className="flex flex-col gap-2.5">
-      <span className="text-[13px] text-dusk-ink-700">선택지</span>
-      {options.map((option, index) => (
-        // 선택지는 값이 곧 내용이라 따로 열쇠가 없다. 순서로 잡아야 입력 중에 칸이 바뀌지 않는다.
-        <div key={index} className="flex items-center gap-2.5">
-          <OptionMark type={question.type} index={index} />
-          <input
-            type="text"
-            value={option}
-            maxLength={100}
-            aria-label={`선택지 ${index + 1}`}
-            placeholder={`선택지 ${index + 1}`}
-            onPaste={(event) => handlePaste(event, index)}
-            onChange={(event) =>
-              onChange(options.map((item, at) => (at === index ? event.target.value : item)))
-            }
-            className={cn(DUSK_INPUT, 'min-w-0 flex-1 py-2.5')}
-          />
-          <button
-            type="button"
-            aria-label={`선택지 ${index + 1} 삭제`}
-            disabled={options.length === 1}
-            onClick={() => onChange(options.filter((_, at) => at !== index))}
-            className="shrink-0 px-2 py-1 text-lg text-dusk-ink-700 transition-colors hover:text-signal-err disabled:opacity-30"
-          >
-            ×
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => onChange([...options, ''])}
-        className="self-start text-sm text-ember transition-colors hover:text-dusk-ink-100"
-      >
-        + 선택지 추가
-      </button>
-    </div>
-  )
+const OPTION_MARK: Partial<Record<RecruitQuestionType, ItemMark>> = {
+  DROPDOWN: 'number',
+  MULTI_CHOICE: 'square',
+  MULTI_GRID: 'square'
 }
 
 export function QuestionCard({
+  recruitType,
   question,
   index,
   total,
@@ -110,6 +49,7 @@ export function QuestionCard({
   onDuplicate,
   onRemove
 }: {
+  recruitType: RecruitType
   question: RecruitQuestion
   index: number
   total: number
@@ -118,6 +58,8 @@ export function QuestionCard({
   onDuplicate: () => void
   onRemove: () => void
 }) {
+  const isGrid = needsSetting(question.type, 'rows')
+  const choiceCount = (question.options?.length ?? 0) + (question.allowOther ? 1 : 0)
   const patch = (next: Partial<RecruitQuestion>) => onChange({ ...question, ...next })
 
   return (
@@ -149,9 +91,9 @@ export function QuestionCard({
               }
               className={DUSK_SELECT}
             >
-              {Object.entries(QUESTION_TYPE_LABEL).map(([type, label]) => (
+              {listQuestionTypes(recruitType).map((type) => (
                 <option key={type} value={type} className={DUSK_OPTION}>
-                  {label}
+                  {QUESTION_TYPE_LABEL[type]}
                 </option>
               ))}
             </select>
@@ -169,8 +111,34 @@ export function QuestionCard({
           />
         </DuskField>
 
-        {CHOICE_TYPES.includes(question.type) ? (
-          <OptionsEditor question={question} onChange={(options) => patch({ options })} />
+        {question.rows ? (
+          <ItemsEditor
+            label="행"
+            mark="number"
+            items={question.rows}
+            onChange={(rows) => patch({ rows })}
+          />
+        ) : null}
+        {question.options ? (
+          <ItemsEditor
+            label={isGrid ? '열' : '선택지'}
+            mark={OPTION_MARK[question.type] ?? 'circle'}
+            items={question.options}
+            onChange={(options) => patch({ options })}
+          />
+        ) : null}
+        {question.scale ? (
+          <ScaleEditor
+            scale={question.scale}
+            fixedStart={question.type === 'RATING'}
+            onChange={(scale) => patch({ scale })}
+          />
+        ) : null}
+        {question.timeSlots ? (
+          <TimeSlotsEditor
+            timeSlots={question.timeSlots}
+            onChange={(timeSlots) => patch({ timeSlots })}
+          />
         ) : null}
 
         <div className="flex flex-wrap items-end gap-x-6 gap-y-4 border-t border-t-[rgba(240,234,228,0.10)] pt-4">
@@ -183,7 +151,34 @@ export function QuestionCard({
             />
             필수 질문
           </label>
-          {TEXT_TYPES.includes(question.type) ? (
+          {canAllowOther(question.type) ? (
+            <label className="flex cursor-pointer items-center gap-2.5 py-2.5 text-sm text-dusk-ink-300">
+              <input
+                type="checkbox"
+                checked={question.allowOther}
+                onChange={(event) => patch({ allowOther: event.target.checked })}
+                className={DUSK_CHECKBOX}
+              />
+              「기타」 직접 입력
+            </label>
+          ) : null}
+          {needsSetting(question.type, 'maxFiles') ? (
+            <label className="flex items-center gap-2.5 text-sm text-dusk-ink-300">
+              최대 파일 수
+              <input
+                type="number"
+                min={1}
+                max={MAX_FILES}
+                value={question.maxFiles ?? 1}
+                onChange={(event) =>
+                  patch({ maxFiles: toNumberOrNull(event.target.value, MAX_FILES) ?? 1 })
+                }
+                className={cn(DUSK_INPUT, 'w-[84px] py-2.5')}
+              />
+              <span className="text-[13px] text-dusk-ink-700">파일당 10MB</span>
+            </label>
+          ) : null}
+          {needsSetting(question.type, 'maxLength') ? (
             <label className="flex items-center gap-2.5 text-sm text-dusk-ink-300">
               최대 글자 수
               <input
@@ -204,12 +199,12 @@ export function QuestionCard({
               <input
                 type="number"
                 min={1}
-                max={question.options?.length}
+                max={choiceCount}
                 value={question.maxSelections ?? ''}
                 placeholder="제한 없음"
                 onChange={(event) =>
                   patch({
-                    maxSelections: toNumberOrNull(event.target.value, question.options?.length ?? 1)
+                    maxSelections: toNumberOrNull(event.target.value, choiceCount)
                   })
                 }
                 className={cn(DUSK_INPUT, 'w-[124px] py-2.5')}

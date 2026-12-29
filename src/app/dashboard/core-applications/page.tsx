@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
@@ -35,7 +36,6 @@ import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
 import type { RecruitFormAnswer } from '@/types/recruitForm'
 import { hasAtLeast } from '@/utils/auth/role'
-import { formatFormAnswer } from '@/utils/recruitForm'
 
 type RecruitCoreResultStatus = 'SUBMITTED' | 'IN_REVIEW' | 'ACCEPTED' | 'REJECTED'
 
@@ -583,7 +583,7 @@ export default function DashboardCoreApplicationsPage() {
                   >
                     <p className={ADMIN_CAPTION}>{answer.label}</p>
                     <p className="mt-2.5 whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
-                      {formatFormAnswer(answer)}
+                      <RecruitAnswerView answer={answer} />
                     </p>
                   </section>
                 ))}

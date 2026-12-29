@@ -16,6 +16,7 @@ import { useDocumentDraft } from '@/components/admin/recruit/useDocumentDraft'
 import { RecruitQuestionField } from '@/components/recruit/form/RecruitQuestionField'
 import { PrivacyPolicyNotice } from '@/components/ui/common/PrivacyPolicyNotice'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
+import { useInterviewDates } from '@/hooks/useInterviewDates'
 import { RECRUIT_FORM_PATH, saveRecruitForm } from '@/services/recruit/recruitFormClient'
 import type { RecruitType } from '@/types/landing.admin'
 import type {
@@ -45,6 +46,7 @@ const MAX_PRIVACY_ROWS = 5
 /** 저장하기 전에 지원자에게 보일 모양을 확인한다. 답은 어디에도 저장하지 않는다. */
 function FormPreview({ form }: { form: RecruitForm }) {
   const [answers, setAnswers] = useState<RecruitAnswers>({})
+  const { dates } = useInterviewDates()
 
   return (
     <div className="flex flex-col gap-7">
@@ -54,6 +56,7 @@ function FormPreview({ form }: { form: RecruitForm }) {
             key={question.id}
             question={{ ...question, label: question.label || '(질문 없음)' }}
             value={answers[question.id]}
+            interviewDates={dates}
             onChange={(value) => setAnswers((prev) => ({ ...prev, [question.id]: value }))}
           />
         ))}
@@ -172,6 +175,7 @@ export function FormEditor({
             {draft.questions.map((question, index) => (
               <QuestionCard
                 key={question.id}
+                recruitType={recruitType}
                 question={question}
                 index={index}
                 total={draft.questions.length}

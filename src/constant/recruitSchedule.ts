@@ -50,6 +50,18 @@ export function formatKoreanPeriod(openAt: string, closeAt: string): string {
   return `${formatKoreanDate(openAt)} - ${formatKoreanDate(closeAt)}`
 }
 
+/** 기간에 든 날짜를 `2026-08-10` 모양으로 모두 준다. 시작일과 마지막 날을 포함한다. */
+export function listKoreanDates(openAt: string, closeAt: string): string[] {
+  const last = toKst(closeAt).toISOString().slice(0, 10)
+  const day = toKst(openAt)
+  const dates: string[] = []
+  while (day.toISOString().slice(0, 10) <= last) {
+    dates.push(day.toISOString().slice(0, 10))
+    day.setUTCDate(day.getUTCDate() + 1)
+  }
+  return dates
+}
+
 /** `2026. 8. 10.(월) - 2026. 8. 30.(일) 23:59` — 접수 기간. 마감은 자정이어도 시각을 보인다. */
 export function formatApplicationPeriod(openAt: string, closeAt: string): string {
   const close = toKst(closeAt)

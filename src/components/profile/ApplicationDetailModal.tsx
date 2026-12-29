@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
+import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import type { MyCoreApplicationDetail, MyMemberApplication } from '@/types/profile'
 import type { RecruitFormAnswer } from '@/types/recruitForm'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
-import { formatFormAnswer } from '@/utils/recruitForm'
 import { toSafeExternalUrl } from '@/utils/safeUrl'
 import { formatSemesterLabel } from '@/utils/semester'
 
@@ -61,11 +61,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-function LongAnswer({ label, value }: { label: string; value: string }) {
+function LongAnswer({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Section title={label}>
       <p className="whitespace-pre-wrap break-keep text-[15px] leading-[1.75] text-dusk-ink-200">
-        {value || '-'}
+        {children}
       </p>
     </Section>
   )
@@ -75,7 +75,9 @@ function FormAnswers({ answers }: { answers: RecruitFormAnswer[] }) {
   return (
     <>
       {answers.map((answer) => (
-        <LongAnswer key={answer.questionId} label={answer.label} value={formatFormAnswer(answer)} />
+        <LongAnswer key={answer.questionId} label={answer.label}>
+          <RecruitAnswerView answer={answer} />
+        </LongAnswer>
       ))}
     </>
   )
