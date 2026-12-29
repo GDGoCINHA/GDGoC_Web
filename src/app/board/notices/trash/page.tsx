@@ -36,7 +36,7 @@ export default function NoticeBoardTrashPage() {
   const [reloadKey, setReloadKey] = useState(0)
 
   // 서버와 같은 경계다. ORGANIZER 미만에게는 서버가 자기 글만 준다.
-  const canOpen = hasAtLeast(user?.userRole, 'CORE')
+  const canOpen = hasAtLeast(user, 'CORE')
 
   useEffect(() => {
     if (!canOpen) return
@@ -137,7 +137,7 @@ export default function NoticeBoardTrashPage() {
           </Link>
         </BoardPageHeader>
 
-        {!hasAtLeast(user?.userRole, 'ORGANIZER') && (
+        {!hasAtLeast(user, 'ORGANIZER') && (
           <p className="text-[13px] text-dusk-ink-700">본인이 삭제한 공지만 보입니다.</p>
         )}
 

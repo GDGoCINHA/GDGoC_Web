@@ -52,10 +52,10 @@ export default function ClubDetailPage() {
   // 비로그인도 상세(소개)는 본다 — 공유 링크용. 서버가 링크·신청 상태를 비워 준다.
   const apiClient = user ? authClient : publicClient
   // 활동·일정·완주는 부원에게만 보인다.
-  const showTeamTabs = hasAtLeast(user?.userRole, 'MEMBER')
+  const showTeamTabs = hasAtLeast(user, 'MEMBER')
   const [tab, setTab] = useState<Tab>(showTeamTabs ? 'feed' : 'about')
-  const isStaff = hasAtLeast(user?.userRole, 'CORE')
-  const canJoin = hasAtLeast(user?.userRole, 'MEMBER')
+  const isStaff = hasAtLeast(user, 'CORE')
+  const canJoin = hasAtLeast(user, 'MEMBER')
   const [club, setClub] = useState<ClubDetail | null>(null)
   const [members, setMembers] = useState<ClubMember[] | null>(null)
   const [error, setError] = useState<string | null>(null)

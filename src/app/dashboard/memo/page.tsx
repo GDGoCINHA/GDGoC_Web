@@ -42,7 +42,7 @@ const CONFIRM_KEYWORD = '발송'
 export default function DashboardMemoPage() {
   const { apiClient } = useAuthenticatedApi()
   const { user } = useAuth()
-  const canSend = canManageMembers(user?.userRole, user?.team)
+  const canSend = canManageMembers(user)
 
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)

@@ -72,6 +72,7 @@ interface LeaderHit {
   major?: string | null
   studentId?: string | null
   userRole: string
+  admin?: boolean
 }
 
 /**
@@ -102,7 +103,7 @@ function LeaderPicker({
       })
       const payload = response.data?.data
       const users: LeaderHit[] = Array.isArray(payload) ? payload : (payload?.content ?? [])
-      setHits(users.filter((u) => hasAtLeast(u.userRole, 'MEMBER')))
+      setHits(users.filter((u) => hasAtLeast(u, 'MEMBER')))
     } catch (err) {
       setError(readClubError(err))
     } finally {
@@ -202,7 +203,7 @@ export default function ClubNewPage() {
   const { apiClient } = useAuthenticatedApi()
   const { user } = useAuth()
   // 리더 지정·즉시 공개는 새로 열 때만이다. 수정 화면에서는 서버가 leaderId 를 무시한다.
-  const staffCreate = !editId && hasAtLeast(user?.userRole, 'CORE')
+  const staffCreate = !editId && hasAtLeast(user, 'CORE')
   const [leader, setLeader] = useState<LeaderHit | null>(null)
 
   const [status, setStatus] = useState<ClubStatus | null>(null)

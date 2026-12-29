@@ -44,8 +44,8 @@ export default function NoticeBoardDetailPage() {
    */
   const canManage =
     detail !== null &&
-    (hasAtLeast(user?.userRole, 'ORGANIZER') ||
-      (hasAtLeast(user?.userRole, 'CORE') && user?.id !== undefined && user.id === detail.authorId))
+    (hasAtLeast(user, 'ORGANIZER') ||
+      (hasAtLeast(user, 'CORE') && user?.id !== undefined && user.id === detail.authorId))
   // 공지는 회원 전용이다. 목록과 같은 게이트를 상세에도 건다 — 링크로 직접 들어올 수 있다.
   const isLoggedIn = Boolean(user)
 

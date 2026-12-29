@@ -12,7 +12,7 @@ import Loader from '@/components/ui/common/Loader'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { canManageMembers, CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
+import { authorityOf, canManageMembers, CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
 
 type UserSummary = {
   id: number
@@ -20,7 +20,10 @@ type UserSummary = {
   major: string
   studentId: string
   email: string
+  /** 직책 */
   userRole: string
+  /** 직책과 별개인 최고 권한. DB 에서만 부여한다. */
+  admin?: boolean
   team: string | null
 }
 
@@ -45,7 +48,7 @@ type UserDraft = {
   team: string | null
 }
 
-const ROLE_OPTIONS = ['GUEST', 'MEMBER', 'CORE', 'LEAD', 'ORGANIZER', 'ADMIN'] as const
+const ROLE_OPTIONS = ['GUEST', 'MEMBER', 'CORE', 'LEAD', 'ORGANIZER'] as const
 const TEAM_OPTIONS = [
   { value: 'HQ', label: 'HQ' },
   { value: 'HR', label: 'HR' },
@@ -164,20 +167,21 @@ export default function DashboardUsersPage() {
     return pages
   }, [page, totalPages])
 
-  const myRole = me?.userRole ?? null
+  const myRole = me ? authorityOf(me) : null
   const myTeam = me?.team ?? null
   const myId = typeof me?.id === 'number' ? me.id : null
 
   const canEditTarget = (target: UserSummary) => {
     if (!myRole) return false
+    // ADMIN 은 본인과 다른 ADMIN 의 직책도 바꾼다. 직책을 바꿔도 ADMIN 권한은 그대로다.
+    if (myRole === 'ADMIN') return true
     if (myId !== null && target.id === myId) return false
 
     const meRank = ROLE_RANK[myRole] ?? -1
-    const targetRank = ROLE_RANK[target.userRole] ?? -1
+    const targetRank = ROLE_RANK[authorityOf(target)] ?? -1
     if (meRank <= targetRank) return false
 
-    if (myRole === 'ADMIN') return true
-    if (myRole === 'ORGANIZER') return target.userRole !== 'ADMIN'
+    if (myRole === 'ORGANIZER') return true
 
     if (myRole === 'LEAD' || myRole === 'CORE') {
       if (!myTeam) return false
@@ -200,9 +204,9 @@ export default function DashboardUsersPage() {
    * 탈퇴시킨다. 역할·팀을 고칠 수 있는 범위(canEditTarget)와 다르다.
    */
   const canWithdrawTarget = (target: UserSummary) => {
-    if (!canManageMembers(myRole, myTeam)) return false
+    if (!canManageMembers(me)) return false
     if (myId !== null && target.id === myId) return false
-    return (ROLE_RANK[myRole ?? ''] ?? -1) > (ROLE_RANK[target.userRole] ?? -1)
+    return (ROLE_RANK[myRole ?? ''] ?? -1) > (ROLE_RANK[authorityOf(target)] ?? -1)
   }
 
   const allowedRoleOptions = (target: UserSummary) => {
@@ -532,6 +536,11 @@ export default function DashboardUsersPage() {
                           </select>
                         ) : (
                           <span className="text-[14px] text-admin-ink-soft">{user.userRole}</span>
+                        )}
+                        {user.admin && (
+                          <span className="mt-1 block text-[12px] font-medium text-admin-accent">
+                            + ADMIN
+                          </span>
                         )}
                       </td>
                       <td className="px-3.5 py-2.5">

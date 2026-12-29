@@ -17,6 +17,7 @@ import { readClubError } from '@/services/club/clubClient'
 import type { CoreReviewClient } from '@/services/recruit/recruitCoreReviewClient'
 import type { CoreInterviewerCandidate, CoreReview } from '@/types/recruitCoreReview'
 import type { RecruitFormAnswer } from '@/types/recruitForm'
+import { formatRole } from '@/utils/auth/role'
 
 type Draft = { at: string; location: string; notice: string; interviewerIds: number[] }
 
@@ -190,7 +191,9 @@ export function InterviewInfo({
                 />
                 {candidate.name}
                 <span className="text-admin-ink-dim">
-                  {[getTeamLabel(candidate.team), candidate.role].filter(Boolean).join(' · ')}
+                  {[getTeamLabel(candidate.team), formatRole(candidate.role, candidate.admin)]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
                 {locked ? <span className="text-admin-ink-dim">투표함</span> : null}
               </label>

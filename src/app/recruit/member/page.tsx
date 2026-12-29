@@ -40,7 +40,7 @@ import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { fetchMyMemberApplication, fetchMyProfile } from '@/services/profile/profileClient'
 import type { MyMemberApplication, UserProfile } from '@/types/profile'
 import type { RecruitDocument, RecruitForm } from '@/types/recruitForm'
-import { hasAtLeast } from '@/utils/auth/role'
+import { isPositionAtLeast } from '@/utils/auth/role'
 import { cn } from '@/utils/cn'
 import { formatDateInput } from '@/utils/date'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
@@ -725,7 +725,7 @@ function RecruitMemberEntry() {
           setState({ kind: 'applied', application })
           return
         }
-        if (hasAtLeast(profile.userRole, 'CORE')) {
+        if (isPositionAtLeast(profile.userRole, 'CORE')) {
           setState({ kind: 'staff' })
           return
         }

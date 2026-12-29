@@ -102,8 +102,7 @@ export default function EventBoardDetailPage() {
    */
   const canManage =
     detail !== null &&
-    (hasAtLeast(user?.userRole, 'ORGANIZER') ||
-      (user?.team != null && user.team === detail.organizingTeam))
+    (hasAtLeast(user, 'ORGANIZER') || (user?.team != null && user.team === detail.organizingTeam))
 
   if (loading) {
     return <p className="py-16 text-center text-[15px] text-dusk-ink-800">불러오는 중...</p>

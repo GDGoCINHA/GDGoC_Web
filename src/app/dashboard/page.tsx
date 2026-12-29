@@ -5,6 +5,7 @@ import Link from 'next/link'
 
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import { useAuth } from '@/hooks/useAuth'
+import { authorityOf } from '@/utils/auth/role'
 
 type DashboardItem = {
   href: string
@@ -195,7 +196,7 @@ const TOTAL_COUNT = DASHBOARD_GROUPS.reduce((n, group) => n + group.items.length
 
 export default function DashboardIndexPage() {
   const { user } = useAuth()
-  const myRole = user?.userRole ?? 'GUEST'
+  const myRole = authorityOf(user)
   const myRoleRank = ROLE_RANK[myRole] ?? 0
   const myTeam = user?.team ?? null
 

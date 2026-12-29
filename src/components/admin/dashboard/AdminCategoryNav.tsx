@@ -28,7 +28,7 @@ export default function AdminCategoryNav({
 }) {
   const { user } = useAuth()
   const visibleSiblings = siblings.filter(
-    (screen) => !screen.minRole || hasAtLeast(user?.userRole, screen.minRole)
+    (screen) => !screen.minRole || hasAtLeast(user, screen.minRole)
   )
 
   return (

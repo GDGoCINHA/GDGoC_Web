@@ -107,6 +107,7 @@ export type CoreInterviewerCandidate = {
   userId: number
   name: string
   role: string
+  admin?: boolean
   team: TeamValue | null
 }
 

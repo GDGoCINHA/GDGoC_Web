@@ -31,7 +31,10 @@ export interface AuthUser {
   id?: number
   name?: string
   email?: string
-  userRole?: string
+  /** 직책. 관리자 로그인 계정은 직책이 없어 null 이다. */
+  userRole?: string | null
+  /** 직책과 별개인 최고 권한. */
+  admin?: boolean
   team?: string | null
   membershipStatus?: string
   image?: string | null

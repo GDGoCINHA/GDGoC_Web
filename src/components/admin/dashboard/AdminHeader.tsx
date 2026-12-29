@@ -6,6 +6,7 @@ import Link from 'next/link'
 import gdgocPcLogo from '@public/icons/gdgocIcon/pc.svg'
 
 import { useAuth } from '@/hooks/useAuth'
+import { formatRole } from '@/utils/auth/role'
 
 type AdminHeaderLink = {
   label: string
@@ -52,7 +53,7 @@ export default function AdminHeader({ links }: { links: AdminHeaderLink[] }) {
         ))}
         <span className="flex items-center gap-2 whitespace-nowrap rounded-full border border-admin-line-strong px-3.5 py-1.5 text-[13px] text-admin-ink-muted">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-admin-ok" />
-          {user?.userRole ?? '운영진'}
+          {formatRole(user?.userRole, user?.admin) || '운영진'}
         </span>
       </nav>
     </header>
