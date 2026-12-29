@@ -44,7 +44,13 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
       {
         href: '/dashboard/landing',
         title: '온보딩 관리',
-        description: '온보딩 화면의 문구, 사진, 모집 일정을 수정하고 발행합니다.',
+        description: '온보딩 화면의 문구와 사진을 수정하고 발행합니다.',
+        minRoleRank: 3
+      },
+      {
+        href: '/dashboard/recruit',
+        title: '모집 관리',
+        description: '모집 일정과 차수, 지원서 질문, 회비·면접 안내를 수정합니다.',
         minRoleRank: 3
       }
     ]

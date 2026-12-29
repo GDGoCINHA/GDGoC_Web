@@ -5,10 +5,11 @@ import { Fragment, useState } from 'react'
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import {
-  CORE_SCHEDULE,
   formatKoreanPeriodShort,
-  resolveCoreSchedule
+  resolveCoreSchedule,
+  UNDECIDED_TEXT
 } from '@/constant/recruitSchedule'
+import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
 import type { LandingContact } from '@/types/landing'
 
@@ -55,24 +56,23 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(-1)
 
   // 랜딩은 안내만 한다. 실제 지원 게이팅은 지원 페이지가 서버에 물어본다.
-  const coreApplication = corePeriod ?? {
-    openAt: CORE_SCHEDULE.fallbackOpenAt,
-    closeAt: CORE_SCHEDULE.fallbackCloseAt
-  }
+  const memberRecruit = useMemberRecruit()
   const scheduleCards = [
     {
       label: '부원 모집',
-      value: '상시 모집',
-      note: '면접 없이 지원서로 합류'
+      value: memberRecruit.period,
+      note: memberRecruit.joinNote
     },
     {
       label: '운영진 서류',
-      value: formatKoreanPeriodShort(coreApplication.openAt, coreApplication.closeAt),
+      value: corePeriod
+        ? formatKoreanPeriodShort(corePeriod.openAt, corePeriod.closeAt)
+        : UNDECIDED_TEXT,
       note: `결과 ${coreSchedule.documentResult}`
     },
     {
       label: '운영진 면접',
-      value: formatKoreanPeriodShort(coreSchedule.interviewOpenAt, coreSchedule.interviewCloseAt),
+      value: coreSchedule.interviewShort,
       note: `최종 발표 ${coreSchedule.finalResult}`
     }
   ]
@@ -140,9 +140,9 @@ export default function FaqSection() {
             </div>
           ))}
         </div>
-        <p data-reveal className="mt-4 text-[13px] text-dusk-ink-800">
-          ※ {coreSchedule.interviewNote}
-        </p>
+        {coreSchedule.interviewNote ? (
+          <p className="mt-4 text-[13px] text-dusk-ink-800">※ {coreSchedule.interviewNote}</p>
+        ) : null}
 
         <div data-reveal className="mt-16 flex flex-wrap items-baseline justify-between gap-7">
           <p className="max-w-[22ch] break-keep text-[clamp(22px,2.6vw,34px)] font-semibold leading-[1.4] tracking-[-0.028em]">

@@ -1,49 +1,22 @@
+import type { RecruitPrivacyRow } from '@/types/recruitForm'
 import { cn } from '@/utils/cn'
 
-type PolicyTarget = 'signup' | 'member' | 'core' | 'memo' | 'event'
+/** 부원·운영진 지원서의 안내는 운영 페이지에서 고치므로 여기 없고, 화면이 `rows` 로 넘긴다. */
+type PolicyTarget = 'signup' | 'memo' | 'event'
 
-type PolicyRow = {
-  category: string
-  purpose: string[]
-  fields: string
-  retention: string
-}
-
-const POLICY_ROWS: Record<PolicyTarget, PolicyRow[]> = {
+const POLICY_ROWS: Record<PolicyTarget, RecruitPrivacyRow[]> = {
   signup: [
     {
       category: '회원가입',
-      purpose: ['본인 확인 및 부원 식별', '서비스 제공 및 공지사항 전달'],
+      purposes: ['본인 확인 및 부원 식별', '서비스 제공 및 공지사항 전달'],
       fields: '이름, 학과, 학번, 휴대전화번호',
       retention: '서비스 탈퇴 시까지'
-    }
-  ],
-  member: [
-    {
-      category: '부원 모집',
-      purpose: ['선발 전형 진행 및 결과 안내', '성별/전공 비율 통계 분석'],
-      fields: '이름, 성별, 생년월일, 주전공, 재학상태, 학번, 휴대전화번호, 이메일',
-      retention: '동아리 탈퇴 시까지'
-    },
-    {
-      category: '군 휴학 증빙',
-      purpose: ['군 휴학 부원 회비 면제 대상 확인'],
-      fields: '복무 확인 서류 (입영통지서, 복무증명서 등)',
-      retention: '확인 후 5일 이내 파기'
-    }
-  ],
-  core: [
-    {
-      category: '운영진 모집',
-      purpose: ['선발 전형 진행 및 결과 안내', '선발 후 명부 관리 및 권한 부여'],
-      fields: '이름, 학번, 이메일, 주전공, 휴대전화번호',
-      retention: '임기 종료 시까지 (미선발 시 5일 이내 파기)'
     }
   ],
   memo: [
     {
       category: '신입생 지원 알림 신청',
-      purpose: ['신입생 지원 일정 안내', '지원 가능 시점 알림 전달'],
+      purposes: ['신입생 지원 일정 안내', '지원 가능 시점 알림 전달'],
       fields: '이름, 휴대전화번호, 이메일',
       retention: '신입생 지원 기간 종료 시까지 (또는 동의 철회 시)'
     }
@@ -51,14 +24,14 @@ const POLICY_ROWS: Record<PolicyTarget, PolicyRow[]> = {
   event: [
     {
       category: '행사 신청 (로그인 없이)',
-      purpose: ['신청 확인 및 참석 관리', '행사 관련 안내 전달'],
+      purposes: ['신청 확인 및 참석 관리', '행사 관련 안내 전달'],
       fields: '이름, 학번, 학과, 휴대전화번호, 신청서 답변',
       retention: '행사 종료 시까지'
     }
   ]
 }
 
-function RowBlock({ row, compact }: { row: PolicyRow; compact?: boolean }) {
+function RowBlock({ row, compact }: { row: RecruitPrivacyRow; compact?: boolean }) {
   const bodySize = compact ? 'text-[13px]' : 'text-sm'
 
   return (
@@ -66,7 +39,7 @@ function RowBlock({ row, compact }: { row: PolicyRow; compact?: boolean }) {
       <p className="text-[15px] text-dusk-ink-100">{row.category}</p>
       <div className={cn('mt-2.5 flex flex-col gap-1.5 leading-[1.7] text-dusk-ink-200', bodySize)}>
         <p>
-          <span className="text-dusk-ink-700">처리 목적</span> {row.purpose.join(' / ')}
+          <span className="text-dusk-ink-700">처리 목적</span> {row.purposes.join(' / ')}
         </p>
         <p>
           <span className="text-dusk-ink-700">수집 항목</span> {row.fields}
@@ -81,18 +54,21 @@ function RowBlock({ row, compact }: { row: PolicyRow; compact?: boolean }) {
 
 export function PrivacyPolicyNotice({
   target,
+  rows: givenRows,
   title = '개인정보 처리방침',
   showTitle = true,
   compact = false,
   className
 }: {
-  target: PolicyTarget
   title?: string
   showTitle?: boolean
   compact?: boolean
   className?: string
-}) {
-  const rows = POLICY_ROWS[target]
+} & (
+  | { target: PolicyTarget; rows?: undefined }
+  | { target?: undefined; rows: RecruitPrivacyRow[] }
+)) {
+  const rows = givenRows ?? POLICY_ROWS[target]
 
   return (
     <div className={className}>

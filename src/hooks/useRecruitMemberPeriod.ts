@@ -21,6 +21,11 @@ export type RecruitMemberPeriod = {
  */
 let inflight: Promise<unknown> | null = null
 
+/** 관리자가 기간을 바꾼 뒤 부른다. 나눠 쓰던 응답을 버려 다음 화면이 새 값을 받는다. */
+export const resetRecruitMemberPeriod = () => {
+  inflight = null
+}
+
 const load = (): Promise<unknown> => {
   inflight ??= (async () => {
     const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_API_URL}/recruit/member/period`)

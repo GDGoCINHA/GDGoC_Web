@@ -29,6 +29,9 @@ export interface PresignedUpload {
   uploadUrl: string
 }
 
+/** hwp 처럼 브라우저가 형식을 모르는 파일은 type 이 비어 있다. 서명과 업로드가 같은 값을 써야 한다. */
+const contentTypeOf = (file: File): string => file.type || 'application/octet-stream'
+
 export const requestPresignedUpload = async (
   apiClient: AxiosInstance,
   file: File,
@@ -36,7 +39,7 @@ export const requestPresignedUpload = async (
 ): Promise<PresignedUpload> => {
   const response = await apiClient.post('/resource/presigned-upload', {
     fileName: file.name,
-    contentType: file.type,
+    contentType: contentTypeOf(file),
     fileSize: file.size,
     s3key
   })
@@ -53,11 +56,15 @@ export const toPublicUrl = (uploadUrl: string): string => {
 }
 
 /**
- * presigned URL은 서명에 헤더 집합이 포함돼 있어 Authorization 헤더 등을 더 붙이면
- * 서명이 깨진다. apiClient가 아니라 순수 fetch를 쓴다.
+ * presigned URL은 서명에 헤더 집합이 포함돼 있어 서명한 Content-Type 외에 Authorization 헤더
+ * 등을 더 붙이면 서명이 깨진다. apiClient가 아니라 순수 fetch를 쓴다.
  */
 export const uploadFileToS3 = async (uploadUrl: string, file: File): Promise<void> => {
-  const response = await fetch(uploadUrl, { method: 'PUT', body: file })
+  const response = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': contentTypeOf(file) },
+    body: file
+  })
   if (!response.ok) {
     throw new Error(`파일 업로드에 실패했습니다. (status: ${response.status})`)
   }

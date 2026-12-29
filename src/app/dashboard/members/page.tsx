@@ -111,6 +111,7 @@ const HEADER_LINKS = [
 ]
 
 const SIBLING_SCREENS = [
+  { label: '모집 관리', href: '/dashboard/recruit/?tab=member', minRole: 'LEAD' as const },
   { label: 'Users', href: '/dashboard/users' },
   { label: '학기 관리', href: '/dashboard/semesters' },
   {
