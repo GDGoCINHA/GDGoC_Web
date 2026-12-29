@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
+import { useAction } from '@/hooks/useAction'
 import {
   DUSK_GHOST_BUTTON,
   DUSK_INPUT,
@@ -76,7 +78,9 @@ export function ClubCompletionTab({
   const [data, setData] = useState<ClubCompletion | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing>(null)
-  const [busy, setBusy] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const { pending, busy: acting, run: runAction } = useAction()
+  const busy = acting || uploading
 
   const [goal, setGoal] = useState('')
   const [criteria, setCriteria] = useState('')
@@ -95,17 +99,16 @@ export function ClubCompletionTab({
 
   useEffect(load, [load])
 
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true)
-    try {
-      await action()
-      load()
-    } catch (err) {
-      window.alert(readClubError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  /** 요청을 보내고 완주 현황을 다시 불러온다. */
+  const run = (key: string, action: () => Promise<unknown>, success: string) =>
+    runAction(
+      key,
+      async () => {
+        await action()
+        load()
+      },
+      { success }
+    )
 
   const openGoal = () => {
     setGoal(data?.goal ?? '')
@@ -120,7 +123,7 @@ export function ClubCompletionTab({
 
   const upload = async (files: FileList | null) => {
     if (!files || files.length === 0) return
-    setBusy(true)
+    setUploading(true)
     try {
       const urls: string[] = []
       for (const file of Array.from(files)) {
@@ -132,9 +135,9 @@ export function ClubCompletionTab({
       }
       setEvidence((prev) => [...prev, ...urls].slice(0, 10))
     } catch (err) {
-      window.alert(describeUploadError(err))
+      toast.error(describeUploadError(err))
     } finally {
-      setBusy(false)
+      setUploading(false)
     }
   }
 
@@ -144,9 +147,11 @@ export function ClubCompletionTab({
     const next = data.restWeeks.includes(weekStart)
       ? data.restWeeks.filter((w) => w !== weekStart)
       : [...data.restWeeks, weekStart]
-    void run(async () => {
-      await saveRestWeeks(apiClient, clubId, next)
-    })
+    void run(
+      `rest-${weekStart}`,
+      () => saveRestWeeks(apiClient, clubId, next),
+      next.includes(weekStart) ? '쉬는 주로 지정했어요.' : '쉬는 주를 해제했어요.'
+    )
   }
 
   if (error) return <p className="py-16 text-center text-[15px] text-dusk-ink-800">{error}</p>
@@ -223,14 +228,19 @@ export function ClubCompletionTab({
                 <button
                   type="button"
                   disabled={busy || goal.trim() === ''}
+                  aria-busy={pending === 'goal'}
                   onClick={() =>
-                    run(async () => {
-                      await saveClubGoal(apiClient, clubId, {
-                        goal: goal.trim(),
-                        goalCriteria: criteria.trim() || null
-                      })
-                      setEditing(null)
-                    })
+                    run(
+                      'goal',
+                      async () => {
+                        await saveClubGoal(apiClient, clubId, {
+                          goal: goal.trim(),
+                          goalCriteria: criteria.trim() || null
+                        })
+                        setEditing(null)
+                      },
+                      '목표를 저장했어요.'
+                    )
                   }
                   className={DUSK_PRIMARY_BUTTON}
                 >
@@ -302,7 +312,9 @@ export function ClubCompletionTab({
             />
           </label>
           <div className="flex flex-col gap-1.5">
-            <span className={DUSK_LABEL}>증빙 파일 (최대 10개, 파일당 10MB)</span>
+            <span className={DUSK_LABEL}>
+              {uploading ? '증빙 파일 올리는 중…' : '증빙 파일 (최대 10개, 파일당 10MB)'}
+            </span>
             <input
               type="file"
               multiple
@@ -339,14 +351,19 @@ export function ClubCompletionTab({
             <button
               type="button"
               disabled={busy || result.trim() === ''}
+              aria-busy={pending === 'result'}
               onClick={() =>
-                run(async () => {
-                  await submitClubGoalResult(apiClient, clubId, {
-                    goalResult: result.trim(),
-                    evidenceUrls: evidence
-                  })
-                  setEditing(null)
-                })
+                run(
+                  'result',
+                  async () => {
+                    await submitClubGoalResult(apiClient, clubId, {
+                      goalResult: result.trim(),
+                      evidenceUrls: evidence
+                    })
+                    setEditing(null)
+                  },
+                  '최종 결과를 제출했어요.'
+                )
               }
               className={DUSK_PRIMARY_BUTTON}
             >
@@ -409,6 +426,7 @@ export function ClubCompletionTab({
                       <button
                         type="button"
                         disabled={busy}
+                        aria-busy={pending === `rest-${week.weekStart}`}
                         onClick={() => toggleRest(week.weekStart)}
                         aria-pressed={week.rest}
                         className={cn(

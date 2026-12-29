@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import { formatActivityDate } from '@/components/club/clubDate'
 import { DUSK_GHOST_BUTTON, DUSK_PRIMARY_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -34,8 +35,7 @@ export function ClubFixRequestSection({ clubId }: { clubId: number }) {
   const { apiClient } = useAuthenticatedApi()
   const [requests, setRequests] = useState<ClubFixRequest[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  /** 처리 중인 요청. 버튼을 두 번 눌러 요청이 겹치지 않게 한다. */
-  const [working, setWorking] = useState<number | null>(null)
+  const { pending, busy, run } = useAction()
 
   const load = useCallback(() => {
     if (!clubId) return
@@ -49,25 +49,24 @@ export function ClubFixRequestSection({ clubId }: { clubId: number }) {
 
   useEffect(load, [load])
 
-  const handle = async (request: ClubFixRequest, accept: boolean) => {
+  const handle = (request: ClubFixRequest, accept: boolean) => {
     const confirmText = accept
       ? `${request.userName}님의 출석을 ${label(request.requestedAttended)}(으)로 바꿀까요? 그 기록은 다시 검토 중이 돼요.`
       : `${request.userName}님의 요청을 거절할까요?`
     if (!window.confirm(confirmText)) return
-    setWorking(request.id)
-    try {
-      if (accept) {
-        await acceptFixRequest(apiClient, request.id)
-      } else {
-        await rejectFixRequest(apiClient, request.id)
-      }
-      load()
-    } catch (err) {
-      window.alert(readClubError(err))
-      load()
-    } finally {
-      setWorking(null)
-    }
+    void run(
+      `${accept ? 'accept' : 'reject'}-${request.id}`,
+      async () => {
+        try {
+          if (accept) await acceptFixRequest(apiClient, request.id)
+          else await rejectFixRequest(apiClient, request.id)
+        } finally {
+          // 실패해도 다시 받는다. 그 사이 다른 사람이 처리했을 수 있다.
+          load()
+        }
+      },
+      { success: accept ? '출석에 반영했어요.' : '요청을 거절했어요.' }
+    )
   }
 
   return (
@@ -106,16 +105,18 @@ export function ClubFixRequestSection({ clubId }: { clubId: number }) {
             <div className="flex gap-2">
               <button
                 type="button"
-                disabled={working === request.id}
-                onClick={() => void handle(request, false)}
+                disabled={busy}
+                aria-busy={pending === `reject-${request.id}`}
+                onClick={() => handle(request, false)}
                 className={cn(DUSK_GHOST_BUTTON, SMALL)}
               >
                 거절
               </button>
               <button
                 type="button"
-                disabled={working === request.id || blocked !== null}
-                onClick={() => void handle(request, true)}
+                disabled={busy || blocked !== null}
+                aria-busy={pending === `accept-${request.id}`}
+                onClick={() => handle(request, true)}
                 className={cn(DUSK_PRIMARY_BUTTON, SMALL, 'disabled:opacity-50')}
               >
                 반영

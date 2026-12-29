@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { formatActivityDate } from '@/components/club/clubDate'
 import { ClubActivityStatusTag } from '@/components/club/ClubUi'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
@@ -46,7 +47,7 @@ export function ClubGlobalFeed() {
       setPage(page + 1)
       setHasNext(meta.hasNext)
     } catch (err) {
-      window.alert(readClubError(err, '더 불러오지 못했어요.'))
+      toast.error(readClubError(err, '더 불러오지 못했어요.'))
     } finally {
       setLoadingMore(false)
     }
@@ -69,6 +70,7 @@ export function ClubGlobalFeed() {
         <button
           type="button"
           disabled={loadingMore}
+          aria-busy={loadingMore}
           onClick={() => void loadMore()}
           className={cn(DUSK_GHOST_BUTTON, 'self-center')}
         >

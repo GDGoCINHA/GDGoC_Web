@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { AttachmentUploader, type AttachmentDraft } from '@/components/board/AttachmentUploader'
 import { BoardFormHeader } from '@/components/board/BoardPageHeader'
@@ -140,6 +141,7 @@ export default function NoticeBoardEditPage() {
               : { url: item.url }
           )
       })
+      toast.success('글을 저장했습니다.')
       router.push(`/board/notices/detail?id=${id}`)
     } catch (err) {
       if (axios.isAxiosError(err) && typeof err.response?.data?.message === 'string') {
@@ -255,6 +257,7 @@ export default function NoticeBoardEditPage() {
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
+              aria-busy={submitting}
               className={DUSK_SUBMIT_BUTTON}
             >
               {submitting ? '저장 중...' : '저장'}

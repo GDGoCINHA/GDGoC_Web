@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { type FormEvent, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { fromKstInputValue, toKstInputValue } from '@/components/club/clubDate'
@@ -49,7 +50,8 @@ export default function ClubScheduleEditPage() {
   const [blocked, setBlocked] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<'save' | 'remove' | null>(null)
+  const busy = pending !== null
 
   // 일정 하나를 읽는 API 는 없다. 목록에서 찾는다.
   useEffect(() => {
@@ -87,7 +89,7 @@ export default function ClubScheduleEditPage() {
       setMessage('회차 제목과 날짜·시간을 입력해 주세요.')
       return
     }
-    setBusy(true)
+    setPending('save')
     setMessage(null)
     const payload = {
       title: title.trim(),
@@ -102,23 +104,26 @@ export default function ClubScheduleEditPage() {
       } else {
         await createSchedule(apiClient, clubId, payload)
       }
+      toast.success(scheduleId ? '일정을 수정했어요.' : '일정을 등록했어요.')
       router.push(backHref)
     } catch (err) {
       setMessage(readClubError(err, '저장하지 못했어요. 잠시 후 다시 시도해 주세요.'))
-      setBusy(false)
+      setPending(null)
     }
   }
 
   const remove = async () => {
     if (!scheduleId) return
     if (!window.confirm('이 일정을 지울까요? 연결된 활동 기록은 남고 연결만 끊겨요.')) return
-    setBusy(true)
+    setPending('remove')
+    setMessage(null)
     try {
       await deleteSchedule(apiClient, clubId, scheduleId)
+      toast.success('일정을 지웠어요.')
       router.push(backHref)
     } catch (err) {
       setMessage(readClubError(err, '지우지 못했어요.'))
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -205,6 +210,7 @@ export default function ClubScheduleEditPage() {
                 <button
                   type="button"
                   disabled={busy}
+                  aria-busy={pending === 'remove'}
                   onClick={() => void remove()}
                   className={DUSK_DANGER_BUTTON}
                 >
@@ -215,8 +221,13 @@ export default function ClubScheduleEditPage() {
                   취소
                 </a>
               )}
-              <button type="submit" disabled={busy} className={DUSK_SUBMIT_BUTTON}>
-                {busy ? '저장하는 중…' : isEdit ? '수정하기' : '등록하기'}
+              <button
+                type="submit"
+                disabled={busy}
+                aria-busy={pending === 'save'}
+                className={DUSK_SUBMIT_BUTTON}
+              >
+                {pending === 'save' ? '저장하는 중…' : isEdit ? '수정하기' : '등록하기'}
               </button>
             </div>
           </form>

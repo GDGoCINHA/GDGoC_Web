@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
+import { toast } from '@/lib/toast'
 import { formatActivityDate, formatScheduleTime } from '@/components/club/clubDate'
 import {
   ClubActivityStatusTag,
@@ -85,7 +87,7 @@ export function ClubFeedTab({
       setPage(page + 1)
       setHasNext(meta.hasNext)
     } catch (err) {
-      window.alert(readClubError(err, '더 불러오지 못했어요.'))
+      toast.error(readClubError(err, '더 불러오지 못했어요.'))
     } finally {
       setLoadingMore(false)
     }
@@ -115,6 +117,7 @@ export function ClubFeedTab({
         <button
           type="button"
           disabled={loadingMore}
+          aria-busy={loadingMore}
           onClick={() => void loadMore()}
           className={cn(DUSK_GHOST_BUTTON, 'self-center')}
         >
@@ -141,7 +144,7 @@ function PostComposer({ clubId, onPosted }: { clubId: number; onPosted: () => vo
       for (const file of Array.from(files).slice(0, MAX_POST_IMAGES - imageUrls.length)) {
         const sizeError = validateUploadSize(file)
         if (sizeError) {
-          window.alert(sizeError)
+          toast.error(sizeError)
           continue
         }
         const { uploadUrl } = await requestPresignedUpload(apiClient, file, POST_IMAGE_S3_KEY)
@@ -150,7 +153,7 @@ function PostComposer({ clubId, onPosted }: { clubId: number; onPosted: () => vo
         setImageUrls((prev) => [...prev, url])
       }
     } catch (err) {
-      window.alert(describeUploadError(err))
+      toast.error(describeUploadError(err))
     } finally {
       setUploading(false)
     }
@@ -163,9 +166,10 @@ function PostComposer({ clubId, onPosted }: { clubId: number; onPosted: () => vo
       await createPost(apiClient, clubId, { category, content: content.trim(), imageUrls })
       setContent('')
       setImageUrls([])
+      toast.success('글을 올렸어요.')
       onPosted()
     } catch (err) {
-      window.alert(readClubError(err, '글을 올리지 못했어요.'))
+      toast.error(readClubError(err, '글을 올리지 못했어요.'))
     } finally {
       setPosting(false)
     }
@@ -224,6 +228,7 @@ function PostComposer({ clubId, onPosted }: { clubId: number; onPosted: () => vo
           ))}
           {imageUrls.length < MAX_POST_IMAGES && (
             <label
+              aria-busy={uploading}
               className={cn(
                 'min-h-9 cursor-pointer px-2 text-xs leading-9 text-dusk-ink-700',
                 uploading && 'cursor-wait opacity-60'
@@ -247,6 +252,7 @@ function PostComposer({ clubId, onPosted }: { clubId: number; onPosted: () => vo
         <button
           type="button"
           disabled={posting || uploading || !content.trim()}
+          aria-busy={posting}
           onClick={() => void submit()}
           className={cn(DUSK_PRIMARY_BUTTON, 'px-5 py-2 disabled:opacity-50')}
         >
@@ -322,36 +328,36 @@ function PostCard({
   const { apiClient } = useAuthenticatedApi()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(item.content)
-  const [busy, setBusy] = useState(false)
+  const { pending, busy, run } = useAction()
 
-  const save = async () => {
-    if (!draft.trim() || !item.category) return
-    setBusy(true)
-    try {
-      await updatePost(apiClient, clubId, item.id, {
-        category: item.category,
-        content: draft.trim(),
-        imageUrls: item.imageUrls ?? []
-      })
-      setEditing(false)
-      onChanged()
-    } catch (err) {
-      window.alert(readClubError(err, '고치지 못했어요.'))
-    } finally {
-      setBusy(false)
-    }
+  const save = () => {
+    const { category } = item
+    if (!draft.trim() || !category) return
+    void run(
+      'save',
+      async () => {
+        await updatePost(apiClient, clubId, item.id, {
+          category,
+          content: draft.trim(),
+          imageUrls: item.imageUrls ?? []
+        })
+        setEditing(false)
+        onChanged()
+      },
+      { success: '글을 고쳤어요.', failure: '고치지 못했어요.' }
+    )
   }
 
-  const remove = async () => {
+  const remove = () => {
     if (!window.confirm('이 글을 지울까요?')) return
-    setBusy(true)
-    try {
-      await deletePost(apiClient, clubId, item.id)
-      onChanged()
-    } catch (err) {
-      window.alert(readClubError(err, '지우지 못했어요.'))
-      setBusy(false)
-    }
+    void run(
+      'remove',
+      async () => {
+        await deletePost(apiClient, clubId, item.id)
+        onChanged()
+      },
+      { success: '글을 지웠어요.', failure: '지우지 못했어요.' }
+    )
   }
 
   return (
@@ -375,7 +381,8 @@ function PostCard({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void remove()}
+                aria-busy={pending === 'remove'}
+                onClick={remove}
                 className="min-h-9 text-dusk-ink-700"
               >
                 삭제
@@ -408,7 +415,8 @@ function PostCard({
             <button
               type="button"
               disabled={busy || !draft.trim()}
-              onClick={() => void save()}
+              aria-busy={pending === 'save'}
+              onClick={save}
               className={cn(DUSK_PRIMARY_BUTTON, 'px-4 py-2 text-[13px] disabled:opacity-50')}
             >
               저장

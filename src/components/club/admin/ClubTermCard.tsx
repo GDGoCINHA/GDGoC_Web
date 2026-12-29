@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { ADMIN_ACCENT_BUTTON, ADMIN_GHOST_BUTTON } from '@/components/admin/dashboard/adminStyles'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { readClubError } from '@/services/club/clubClient'
@@ -70,7 +71,7 @@ export function ClubTermCard() {
           ? await createClubTerm(apiClient, payload)
           : await updateClubTerm(apiClient, editingId, payload)
       await load(saved.id)
-      setMessage('저장했어요.')
+      toast.success('기수를 저장했어요.')
     } catch (err) {
       setMessage(readClubError(err))
     } finally {
@@ -115,10 +116,11 @@ export function ClubTermCard() {
               : '1 ~ 100 사이 정수로 적어 주세요'}
           </span>
         </label>
-        {message && <p className="text-[13px] text-admin-ink-muted">{message}</p>}
+        {message && <p className="text-[13px] text-signal-err">{message}</p>}
         <button
           type="button"
           disabled={busy || !valid}
+          aria-busy={busy}
           onClick={save}
           className={cn(ADMIN_ACCENT_BUTTON, 'self-end')}
         >

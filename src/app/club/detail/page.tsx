@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
+import { toast } from '@/lib/toast'
 import { ClubCompletionTab } from '@/components/club/ClubCompletionTab'
 import { ClubFeedTab } from '@/components/club/ClubFeedTab'
 import { ClubScheduleTab } from '@/components/club/ClubScheduleTab'
@@ -57,7 +59,7 @@ export default function ClubDetailPage() {
   const [club, setClub] = useState<ClubDetail | null>(null)
   const [members, setMembers] = useState<ClubMember[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const { pending, busy, run } = useAction()
 
   // kakaoLink 는 멤버·운영진이 아니면 서버가 null 로 준다.
   const load = useCallback(() => {
@@ -80,45 +82,50 @@ export default function ClubDetailPage() {
       .catch(() => setMembers([]))
   }, [apiClient, clubId, tab, isMemberOrStaff])
 
-  const run = async (action: () => Promise<void>, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return
-    setBusy(true)
-    try {
-      await action()
-      load()
-    } catch (err) {
-      window.alert(readClubError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
   const apply = () => {
     if (!user) {
       router.push(`/login?next=${encodeURIComponent(`/club/detail/?id=${clubId}`)}`)
       return
     }
-    void run(() => applyClub(apiClient, clubId, null))
+    void run(
+      'apply',
+      async () => {
+        await applyClub(apiClient, clubId, null)
+        load()
+      },
+      { success: '참여를 신청했어요. 리더가 승인하면 멤버가 돼요.' }
+    )
   }
-  const leave = (text: string) => run(() => leaveClub(apiClient, clubId), text)
+  const leave = (question: string, success: string) => {
+    if (!window.confirm(question)) return
+    void run(
+      'leave',
+      async () => {
+        await leaveClub(apiClient, clubId)
+        load()
+      },
+      { success }
+    )
+  }
   // 되돌릴 수 없어 이름을 직접 입력받는다.
-  const remove = async () => {
+  const remove = () => {
     if (!club) return
     const typed = window.prompt(
       `삭제하면 되돌릴 수 없어요. 삭제하려면 소모임 이름(${club.name})을 입력해 주세요.`
     )
     if (typed === null) return
     if (typed.trim() !== club.name) {
-      window.alert('이름이 달라 삭제하지 않았어요.')
+      toast.error('이름이 달라 삭제하지 않았어요.')
       return
     }
-    setBusy(true)
-    try {
-      await deleteClub(apiClient, clubId)
-      router.push('/club/')
-    } catch (err) {
-      window.alert(readClubError(err))
-      setBusy(false)
-    }
+    void run(
+      'remove',
+      async () => {
+        await deleteClub(apiClient, clubId)
+        router.push('/club/')
+      },
+      { success: '소모임을 삭제했어요.' }
+    )
   }
 
   if (error || !club) {
@@ -176,6 +183,7 @@ export default function ClubDetailPage() {
                 <button
                   type="button"
                   disabled={busy}
+                  aria-busy={pending === 'remove'}
                   onClick={remove}
                   className="min-h-11 px-3 text-[13px] text-signal-err"
                 >
@@ -220,6 +228,7 @@ export default function ClubDetailPage() {
                 <button
                   type="button"
                   disabled={busy}
+                  aria-busy={pending === 'apply'}
                   onClick={apply}
                   className={cn(DUSK_PRIMARY_BUTTON, 'px-[26px] py-3 text-[15px] mobile:hidden')}
                 >
@@ -232,7 +241,8 @@ export default function ClubDetailPage() {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => leave('참여 신청을 취소할까요?')}
+                    aria-busy={pending === 'leave'}
+                    onClick={() => leave('참여 신청을 취소할까요?', '참여 신청을 취소했어요.')}
                     className="min-h-11 px-2 text-[13px] text-dusk-ink-800"
                   >
                     신청 취소
@@ -278,7 +288,8 @@ export default function ClubDetailPage() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => leave('이 소모임에서 탈퇴할까요?')}
+                  aria-busy={pending === 'leave'}
+                  onClick={() => leave('이 소모임에서 탈퇴할까요?', '소모임에서 탈퇴했어요.')}
                   className="min-h-11 px-2 text-[13px] text-dusk-ink-800"
                 >
                   탈퇴하기
@@ -360,6 +371,7 @@ export default function ClubDetailPage() {
           <button
             type="button"
             disabled={busy}
+            aria-busy={pending === 'apply'}
             onClick={apply}
             className={cn(DUSK_PRIMARY_BUTTON, 'min-h-12 px-8 text-base')}
           >

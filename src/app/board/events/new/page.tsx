@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useRef, useState, type ChangeEvent } from 'react'
 
+import { toast } from '@/lib/toast'
 import { AttachmentUploader, type AttachmentDraft } from '@/components/board/AttachmentUploader'
 import { BoardFormHeader } from '@/components/board/BoardPageHeader'
 import {
@@ -128,6 +129,7 @@ export default function EventBoardNewPage() {
               : { url: item.url }
           )
       })
+      toast.success('글을 등록했습니다.')
       router.push(`/board/events/detail?id=${id}`)
     } catch (err) {
       if (axios.isAxiosError(err) && typeof err.response?.data?.message === 'string') {
@@ -226,6 +228,7 @@ export default function EventBoardNewPage() {
               type="button"
               onClick={() => thumbnailInputRef.current?.click()}
               disabled={thumbnailUploading}
+              aria-busy={thumbnailUploading}
               className="w-full rounded-xl border border-[rgba(240,234,228,0.22)] px-6 py-[15px] text-[15px] text-dusk-ink-100 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:bg-[rgba(208,129,85,0.06)] disabled:opacity-50"
             >
               {thumbnailUploading ? '업로드 중...' : '이미지 선택'}
@@ -272,6 +275,7 @@ export default function EventBoardNewPage() {
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
+              aria-busy={submitting}
               className={DUSK_SUBMIT_BUTTON}
             >
               {submitting ? '등록 중...' : '등록'}
