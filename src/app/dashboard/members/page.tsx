@@ -37,7 +37,7 @@ import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
 import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/semester'
 import { readClubError } from '@/services/club/clubClient'
 import { fetchCurrentSemester } from '@/services/semester/semesterClient'
-import type { SemesterCode } from '@/types/semester'
+import type { CurrentSemester, SemesterCode } from '@/types/semester'
 
 type RecruitMemberSummary = {
   id: number
@@ -49,6 +49,8 @@ type RecruitMemberSummary = {
   admissionSemester: string | null
   isPayed: boolean
   createdAt?: string
+  /** 지원 학기보다 앞서 활동한 학기. 최신 학기가 먼저 오고, 신규 지원자는 비어 있다. */
+  previousSemesters?: CurrentSemester[]
 }
 
 type RecruitMemberDetail = {
@@ -370,11 +372,20 @@ export default function DashboardMembersPage() {
               ) : (
                 members.map((member) => {
                   const isUpdating = payUpdatingMemberId === member.id
+                  const previousSemesters = member.previousSemesters ?? []
                   const isPast = isPastSemester(member.admissionSemester, currentSemester)
 
                   return (
                     <tr key={member.id} className={ADMIN_TR}>
-                      <td className={`${ADMIN_TD} whitespace-nowrap text-[15px]`}>{member.name}</td>
+                      <td className={`${ADMIN_TD} whitespace-nowrap text-[15px]`}>
+                        {member.name}
+                        {previousSemesters.length > 0 ? (
+                          <span className="mt-1 block text-[12px] text-admin-accent">
+                            기존 부원 ·{' '}
+                            {previousSemesters.map(({ label }) => label.slice(2)).join(', ')}
+                          </span>
+                        ) : null}
+                      </td>
                       <td className="px-3.5 py-2.5">
                         <span className="block break-keep text-[14px] text-admin-ink-muted">
                           {formatMajorLabel(member.major)}
