@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect } from 'react'
 
+import { FormAnswerSections } from '@/components/recruit/form/FormAnswerSections'
 import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { formatMajorLabel } from '@/constant/majorOptions'
@@ -73,13 +74,16 @@ function LongAnswer({ label, children }: { label: string; children: ReactNode })
 
 function FormAnswers({ answers }: { answers: RecruitFormAnswer[] }) {
   return (
-    <>
-      {answers.map((answer) => (
-        <LongAnswer key={answer.questionId} label={answer.label}>
+    <FormAnswerSections
+      answers={answers}
+      headingClassName="pt-2 text-[15px] font-semibold text-dusk-ink-200"
+    >
+      {(answer) => (
+        <LongAnswer label={answer.label}>
           <RecruitAnswerView answer={answer} />
         </LongAnswer>
-      ))}
-    </>
+      )}
+    </FormAnswerSections>
   )
 }
 

@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
-import { RecruitFormGate } from '@/components/recruit/form/RecruitFormGate'
+import { RecruitFormGate, RecruitTeamFormsGate } from '@/components/recruit/form/RecruitFormGate'
 import { RecruitQuestionField } from '@/components/recruit/form/RecruitQuestionField'
 import {
   FORM_CHANGED_MESSAGE,
@@ -30,9 +30,15 @@ import {
   DUSK_SUBMIT_BUTTON
 } from '@/components/ui/dusk/DuskForm'
 import { majorOptions, normalizeMajorCode } from '@/constant/majorOptions'
+import { CORE_TEAM_VALUES, getTeamLabel } from '@/constant/team'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { usePhoneNumber } from '@/hooks/usePhoneNumber'
-import type { RecruitDocument, RecruitForm } from '@/types/recruitForm'
+import type {
+  RecruitDocument,
+  RecruitForm,
+  RecruitTeamForm,
+  RecruitTeamFormDocument
+} from '@/types/recruitForm'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 import { cn } from '@/utils/cn'
 
@@ -68,12 +74,8 @@ type PresignedUploadResponse = {
 }
 
 const STEPS = ['기본정보', '내용작성', '일정안내', '약관동의'] as const
-const TEAM_OPTIONS = [
-  { id: 'BD', label: 'BD' },
-  { id: 'HR', label: 'HR' },
-  { id: 'TECH', label: 'TECH' },
-  { id: 'PR_DESIGN', label: 'PR·DESIGN' }
-] as const
+/** 팀을 고르기 전이거나 묻는 것이 없는 팀. */
+const NO_TEAM_FORM: RecruitDocument<RecruitTeamForm> = { revision: 0, content: { questions: [] } }
 
 const unwrapPrefill = (raw: unknown): PrefillPayload | null => {
   if (!raw || typeof raw !== 'object') return null
@@ -148,16 +150,31 @@ function StepBar({
 export default function RecruitCore() {
   return (
     <RecruitFormGate recruitType="CORE">
-      {(form, reload) => <RecruitCoreForm form={form} onFormChanged={reload} />}
+      {(form, reloadForm) => (
+        <RecruitTeamFormsGate>
+          {(teamForms, reloadTeamForms) => (
+            <RecruitCoreForm
+              form={form}
+              teamForms={teamForms}
+              onFormChanged={() => {
+                reloadForm()
+                reloadTeamForms()
+              }}
+            />
+          )}
+        </RecruitTeamFormsGate>
+      )}
     </RecruitFormGate>
   )
 }
 
 function RecruitCoreForm({
   form,
+  teamForms,
   onFormChanged
 }: {
   form: RecruitDocument<RecruitForm>
+  teamForms: RecruitTeamFormDocument[]
   onFormChanged: () => void
 }) {
   const router = useRouter()
@@ -173,9 +190,6 @@ function RecruitCoreForm({
   const [scheduleChecked, setScheduleChecked] = useState(false)
   const [agreementChecked, setAgreementChecked] = useState(false)
 
-  const recruitAnswers = useRecruitAnswers(form, apiClient)
-  const answersComplete = Object.keys(recruitAnswers.errors).length === 0
-
   const [formData, setFormData] = useState<RecruitFormData>({
     name: '',
     studentId: '',
@@ -185,6 +199,13 @@ function RecruitCoreForm({
     team: '',
     files: []
   })
+
+  const teamForm = teamForms.find(({ team }) => team === formData.team) ?? NO_TEAM_FORM
+  const recruitAnswers = useRecruitAnswers(form, apiClient)
+  const teamAnswers = useRecruitAnswers(teamForm, apiClient)
+  const uploading = recruitAnswers.uploading || teamAnswers.uploading
+  const answersComplete =
+    Object.keys(recruitAnswers.errors).length === 0 && Object.keys(teamAnswers.errors).length === 0
 
   const isCurrentStepValid = useMemo(() => {
     if (currentStep === 0) {
@@ -393,7 +414,9 @@ function RecruitCoreForm({
         },
         team: formData.team,
         fileUrls,
-        ...recruitAnswers.payload
+        ...recruitAnswers.payload,
+        teamFormRevision: teamAnswers.payload.formRevision,
+        teamAnswers: teamAnswers.payload.answers
       }
 
       await apiClient.post('/recruit/core/applications', payload)
@@ -523,14 +546,14 @@ function RecruitCoreForm({
                 희망 팀<span className="text-signal-err"> *</span>
               </span>
               <div className="flex flex-wrap gap-2">
-                {TEAM_OPTIONS.map((team) => (
+                {CORE_TEAM_VALUES.map((team) => (
                   <button
-                    key={team.id}
+                    key={team}
                     type="button"
-                    onClick={() => handleTeamChange(team.id)}
-                    className={formData.team === team.id ? DUSK_CHIP_ACTIVE : DUSK_CHIP}
+                    onClick={() => handleTeamChange(team)}
+                    className={formData.team === team ? DUSK_CHIP_ACTIVE : DUSK_CHIP}
                   >
-                    {team.label}
+                    {getTeamLabel(team)}
                   </button>
                 ))}
               </div>
@@ -544,6 +567,19 @@ function RecruitCoreForm({
                 key={question.id}
                 {...recruitAnswers.fieldProps(question)}
                 error={errors.answers ? recruitAnswers.errors[question.id] : undefined}
+              />
+            ))}
+
+            {teamForm.content.questions.length > 0 ? (
+              <h2 className="mt-3 border-t border-t-[rgba(240,234,228,0.12)] pt-7 text-[17px] font-semibold tracking-[-0.02em]">
+                {getTeamLabel(formData.team)} 팀 질문
+              </h2>
+            ) : null}
+            {teamForm.content.questions.map((question) => (
+              <RecruitQuestionField
+                key={question.id}
+                {...teamAnswers.fieldProps(question)}
+                error={errors.answers ? teamAnswers.errors[question.id] : undefined}
               />
             ))}
 
@@ -645,7 +681,7 @@ function RecruitCoreForm({
             <button
               type="button"
               onClick={handlePrevious}
-              disabled={recruitAnswers.uploading}
+              disabled={uploading}
               className={DUSK_CANCEL_BUTTON}
             >
               이전
@@ -653,7 +689,7 @@ function RecruitCoreForm({
           ) : null}
           <button
             type="submit"
-            disabled={!isCurrentStepValid || isSubmitting || recruitAnswers.uploading}
+            disabled={!isCurrentStepValid || isSubmitting || uploading}
             className={DUSK_SUBMIT_BUTTON}
           >
             {currentStep === 3 ? (isSubmitting ? '제출 중...' : '제출하기') : '다음'}

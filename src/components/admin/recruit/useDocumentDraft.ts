@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { resetRecruitDocuments } from '@/hooks/useRecruitDocument'
 import { readClubError } from '@/services/club/clubClient'
-import { fetchRecruitDocument } from '@/services/recruit/recruitFormClient'
 import type { RecruitDocument } from '@/types/recruitForm'
 
 /**
@@ -12,9 +11,11 @@ import type { RecruitDocument } from '@/types/recruitForm'
  *
  * 고치기 시작할 때 받은 판 번호를 함께 보낸다. 그 사이 다른 운영진이 저장했으면 서버가 거절하므로
  * 서로의 수정을 모르고 덮어쓰지 않는다.
+ *
+ * 두 함수는 바뀔 때마다 다시 불러오므로 `useCallback` 으로 고정해 넘긴다.
  */
 export function useDocumentDraft<T>(
-  path: string,
+  receive: () => Promise<RecruitDocument<T>>,
   send: (document: RecruitDocument<T>) => Promise<RecruitDocument<T>>
 ) {
   const [saved, setSaved] = useState<RecruitDocument<T> | null>(null)
@@ -29,13 +30,13 @@ export function useDocumentDraft<T>(
     setError(null)
     setMessage(null)
     try {
-      const document = await fetchRecruitDocument<T>(path)
+      const document = await receive()
       setSaved(document)
       setDraft(document.content)
     } catch {
       setError('불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
     }
-  }, [path])
+  }, [receive])
 
   useEffect(() => {
     void load()

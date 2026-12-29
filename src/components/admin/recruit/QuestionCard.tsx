@@ -1,11 +1,7 @@
 'use client'
 
 import { ListRow } from '@/components/admin/landing/ListRow'
-import {
-  changeQuestionType,
-  listQuestionTypes,
-  QUESTION_TYPE_LABEL
-} from '@/components/admin/recruit/questionDraft'
+import { changeQuestionType, QUESTION_TYPE_LABEL } from '@/components/admin/recruit/questionDraft'
 import {
   type ItemMark,
   ItemsEditor,
@@ -19,7 +15,6 @@ import {
   DUSK_OPTION,
   DUSK_SELECT
 } from '@/components/ui/dusk/DuskForm'
-import type { RecruitType } from '@/types/landing.admin'
 import type { RecruitQuestion, RecruitQuestionType } from '@/types/recruitForm'
 import { cn } from '@/utils/cn'
 import { canAllowOther, needsSetting } from '@/utils/recruitForm'
@@ -40,7 +35,7 @@ const OPTION_MARK: Partial<Record<RecruitQuestionType, ItemMark>> = {
 }
 
 export function QuestionCard({
-  recruitType,
+  questionTypes,
   question,
   index,
   total,
@@ -49,7 +44,7 @@ export function QuestionCard({
   onDuplicate,
   onRemove
 }: {
-  recruitType: RecruitType
+  questionTypes: RecruitQuestionType[]
   question: RecruitQuestion
   index: number
   total: number
@@ -91,7 +86,7 @@ export function QuestionCard({
               }
               className={DUSK_SELECT}
             >
-              {listQuestionTypes(recruitType).map((type) => (
+              {questionTypes.map((type) => (
                 <option key={type} value={type} className={DUSK_OPTION}>
                   {QUESTION_TYPE_LABEL[type]}
                 </option>

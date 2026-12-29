@@ -1,3 +1,5 @@
+import type { TeamValue } from '@/constant/team'
+
 /**
  * 지원서 양식과 모집 안내. 서버 `inha.gdgoc.domain.recruit.form.dto` 와 같은 모양이라
  * **한쪽을 바꾸면 반대쪽도 같은 작업에서 고쳐야 한다.**
@@ -70,6 +72,13 @@ export type RecruitForm = {
   privacy: RecruitPrivacyRow[]
 }
 
+/** 한 팀을 희망한 사람에게만 묻는 질문. 묻지 않는 팀이면 비어 있다. */
+export type RecruitTeamForm = {
+  questions: RecruitQuestion[]
+}
+
+export type RecruitTeamFormDocument = RecruitDocument<RecruitTeamForm> & { team: TeamValue }
+
 /** ALWAYS 는 날짜 대신 「상시 모집」, PERIOD 는 모집 기간의 날짜를 보인다. 지원 창구를 여닫지는 않는다. */
 export type MemberRecruitMode = 'ALWAYS' | 'PERIOD'
 
@@ -118,6 +127,8 @@ export type RecruitFormAnswer = {
   questionId: string
   type: RecruitQuestionType
   label: string
+  /** 팀 질문이면 그 팀, 공통 질문이면 비어 있다. */
+  team?: TeamValue | null
   value?:
     | string
     | string[]

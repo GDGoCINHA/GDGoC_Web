@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { FormAnswerSections } from '@/components/recruit/form/FormAnswerSections'
 import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
@@ -576,17 +577,19 @@ export default function DashboardCoreApplicationsPage() {
                   </section>
                 ) : null}
 
-                {detail.formAnswers.map((answer) => (
-                  <section
-                    key={answer.questionId}
-                    className="rounded-2xl border border-admin-line-soft bg-admin-base p-4"
-                  >
-                    <p className={ADMIN_CAPTION}>{answer.label}</p>
-                    <p className="mt-2.5 whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
-                      <RecruitAnswerView answer={answer} />
-                    </p>
-                  </section>
-                ))}
+                <FormAnswerSections
+                  answers={detail.formAnswers}
+                  headingClassName="pt-2 text-[15px] font-semibold text-admin-ink"
+                >
+                  {(answer) => (
+                    <section className="rounded-2xl border border-admin-line-soft bg-admin-base p-4">
+                      <p className={ADMIN_CAPTION}>{answer.label}</p>
+                      <p className="mt-2.5 whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
+                        <RecruitAnswerView answer={answer} />
+                      </p>
+                    </section>
+                  )}
+                </FormAnswerSections>
 
                 <section className="rounded-2xl border border-admin-line-soft bg-admin-base p-4">
                   <p className={ADMIN_CAPTION}>첨부 파일</p>
