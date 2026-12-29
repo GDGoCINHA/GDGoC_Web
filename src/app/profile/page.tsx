@@ -7,8 +7,10 @@ import { BOARD_MENUS } from '@/components/board/boardMenus'
 import MyEventActivitySection from '@/components/eventApplication/MyEventActivitySection'
 import ApplicationDetailModal from '@/components/profile/ApplicationDetailModal'
 import ApplicationStatus, { coreApplicationTitle } from '@/components/profile/ApplicationStatus'
+import CompletedClubs from '@/components/profile/CompletedClubs'
 import ProfileCard from '@/components/profile/ProfileCard'
 import ProfileInfoSection from '@/components/profile/ProfileInfoSection'
+import ReapplyNotice from '@/components/profile/ReapplyNotice'
 import Loader from '@/components/ui/common/Loader'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { GdgSiteHeader } from '@/components/ui/design-system'
@@ -215,6 +217,12 @@ export default function ProfilePage() {
           내 정보
         </h1>
 
+        {profile.reapplySemester ? (
+          <div className="mt-9">
+            <ReapplyNotice semester={profile.reapplySemester} />
+          </div>
+        ) : null}
+
         <div className="mt-9">
           <ProfileCard
             profile={profile}
@@ -243,6 +251,12 @@ export default function ProfilePage() {
             onOpenMember={openMemberDetail}
           />
         </div>
+
+        {profile.completedClubs?.length ? (
+          <div className="mt-15">
+            <CompletedClubs clubs={profile.completedClubs} />
+          </div>
+        ) : null}
 
         <div className="mt-15">
           <MyEventActivitySection />

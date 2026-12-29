@@ -1,8 +1,22 @@
+import type { CurrentSemester } from '@/types/semester'
+
 export type UserRoleValue = 'GUEST' | 'MEMBER' | 'CORE' | 'LEAD' | 'ORGANIZER' | 'ADMIN'
 
 export type TeamValue = 'HQ' | 'HR' | 'PR_DESIGN' | 'TECH' | 'BD' | null
 
 export type MembershipStatusValue = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+/** 활동한 학기와 그때의 역할·팀. */
+export interface ActivitySemester extends CurrentSemester {
+  role: UserRoleValue
+  team?: TeamValue
+}
+
+/** 완주한 소모임. 지난 학기 소모임은 운영진만 열람하므로 이름과 기수만 온다. */
+export interface CompletedClub {
+  name: string
+  termName: string
+}
 
 export interface UserProfile {
   id: number
@@ -15,6 +29,11 @@ export interface UserProfile {
   team: TeamValue
   membershipStatus: MembershipStatusValue
   image: string | null
+  /** 최신 학기가 먼저 온다. */
+  activitySemesters?: ActivitySemester[]
+  completedClubs?: CompletedClub[]
+  /** 지난 학기 부원이 이번 학기에 아직 지원하지 않았을 때만 온다. */
+  reapplySemester?: CurrentSemester | null
 }
 
 export interface UpdateProfilePayload {
