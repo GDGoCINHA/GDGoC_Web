@@ -53,10 +53,11 @@ export default function FreeBoardEditPage() {
   const { uploading: contentImageUploading, handlePaste: handleContentPaste } =
     useContentImagePaste({ apiClient, s3key: FREE_S3_KEY, setContent, setErrorMessage })
 
-  const isMember = hasAtLeast(user?.userRole, 'MEMBER')
+  // 역할은 보지 않는다. 학기가 바뀌어 GUEST 가 된 작성자도 자기 글은 고칠 수 있다.
+  const isLoggedIn = Boolean(user)
 
   useEffect(() => {
-    if (!isMember) return
+    if (!isLoggedIn) return
     if (!Number.isFinite(id)) {
       setLoading(false)
       setLoadError('잘못된 접근입니다.')
@@ -101,7 +102,7 @@ export default function FreeBoardEditPage() {
     return () => {
       alive = false
     }
-  }, [apiClient, id, isMember, user?.id, user?.userRole])
+  }, [apiClient, id, isLoggedIn, user?.id, user?.userRole])
 
   const handleSubmit = useCallback(async () => {
     if (!Number.isFinite(id)) return
@@ -139,8 +140,12 @@ export default function FreeBoardEditPage() {
     }
   }, [apiClient, attachments, content, id, router, title])
 
-  if (!isMember) {
-    return <ForbiddenScreen description="수정 권한이 없습니다." />
+  if (!isLoggedIn) {
+    return (
+      <main className="min-h-screen px-6 py-16 text-center">
+        <p className="text-base text-dusk-ink-600">로그인이 필요합니다.</p>
+      </main>
+    )
   }
 
   if (loading) {

@@ -11,6 +11,7 @@ import {
   fetchFreeComments,
   updateFreeComment
 } from '@/services/board/freeClient'
+import { WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import type { FreeBoardComment } from '@/types/free'
 import { hasAtLeast } from '@/utils/auth/role'
 import { formatDate } from '@/utils/formatDate'
@@ -151,6 +152,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
             <div className="flex flex-wrap items-center gap-3 text-[13px] text-dusk-ink-800">
               <span className="text-dusk-ink-100">{comment.authorName}</span>
               <span>{formatDate(comment.createdAt)}</span>
+              {comment.semester.past && <WrittenSemesterTag semester={comment.semester} />}
             </div>
 
             {editingId === comment.id ? (

@@ -30,11 +30,17 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 import { CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
+import { fetchCurrentSemester } from '@/services/semester/semesterClient'
+import type { SemesterCode } from '@/types/semester'
+import { formatSemesterLabel, semestersUpTo } from '@/utils/semester'
 
 type AttendanceStatus = 'PRESENT' | 'LATE' | 'PRE_ARRANGED' | 'ABSENT'
 
 type DateListResponse = {
   dates?: string[]
+  semester?: SemesterCode
+  /** 지난 학기면 false. 날짜와 출석을 고칠 수 없다. */
+  editable?: boolean
 }
 
 type TeamMember = {
@@ -136,6 +142,7 @@ const HEADER_LINKS = [
 const SIBLING_SCREENS = [
   { label: 'Users', href: '/dashboard/users' },
   { label: 'Members', href: '/dashboard/members' },
+  { label: '학기 관리', href: '/dashboard/semesters' },
   {
     label: 'Core 지원서',
     href: '/dashboard/core/application',
@@ -181,7 +188,12 @@ export default function DashboardCoreAttendancePage() {
   const myRole = user?.userRole ?? 'GUEST'
   const myTeam = user?.team ?? null
   const myRoleRank = ROLE_RANK[myRole] ?? 0
-  const canManageAttendance = myRoleRank >= ROLE_RANK.LEAD
+
+  const [currentSemester, setCurrentSemester] = useState<SemesterCode | null>(null)
+  /** null 이면 서버가 정한 현재 학기 */
+  const [semester, setSemester] = useState<SemesterCode | null>(null)
+  const [editable, setEditable] = useState(true)
+  const canManageAttendance = myRoleRank >= ROLE_RANK.LEAD && editable
   const canSelectTeam = myRoleRank >= ROLE_RANK.ORGANIZER || (myRole === 'LEAD' && myTeam === 'HR')
 
   const [dates, setDates] = useState<string[]>([])
@@ -211,14 +223,18 @@ export default function DashboardCoreAttendancePage() {
 
     try {
       const [datesResponse, teamsResponse] = await Promise.all([
-        apiClient.get('/core-attendance/meetings'),
+        apiClient.get('/core-attendance/meetings', {
+          params: semester ? { semester } : undefined
+        }),
         apiClient.get('/core-attendance/meetings/teams')
       ])
 
-      const nextDates = unwrapApiResponse<DateListResponse>(datesResponse.data)?.dates ?? []
+      const dateList = unwrapApiResponse<DateListResponse>(datesResponse.data)
+      const nextDates = dateList?.dates ?? []
       const nextTeams = unwrapApiResponse<TeamResponse[]>(teamsResponse.data) ?? []
 
       setDates(nextDates)
+      setEditable(dateList?.editable ?? true)
       setTeams(nextTeams)
       setSelectedDate((prev) => {
         if (prev && nextDates.includes(prev)) return prev
@@ -239,7 +255,14 @@ export default function DashboardCoreAttendancePage() {
     } finally {
       setLoading(false)
     }
-  }, [apiClient, canSelectTeam, myTeam])
+  }, [apiClient, canSelectTeam, myTeam, semester])
+
+  useEffect(() => {
+    // 학기 목록은 보조 정보다. 못 받으면 현재 학기만 보여 준다.
+    fetchCurrentSemester(apiClient)
+      .then(({ code }) => setCurrentSemester(code))
+      .catch(() => setCurrentSemester(null))
+  }, [apiClient])
 
   const fetchAttendanceData = useCallback(
     async (date: string) => {
@@ -426,6 +449,11 @@ export default function DashboardCoreAttendancePage() {
     { label: '결석', value: summary?.absent ?? 0, tone: STATUS_META.ABSENT.badgeClassName }
   ]
 
+  const matrixQuery = new URLSearchParams({
+    ...(effectiveTeamParam ? { team: effectiveTeamParam } : {}),
+    ...(semester ? { semester } : {})
+  }).toString()
+
   if (forbidden) return <ForbiddenScreen />
 
   return (
@@ -440,9 +468,11 @@ export default function DashboardCoreAttendancePage() {
         <div data-admin-reveal className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className={ADMIN_TITLE}>코어 출석</h1>
           <span className="break-keep text-[13px] text-admin-ink-dim">
-            {canManageAttendance
-              ? 'Lead 이상은 출석 상태를 기록할 수 있습니다.'
-              : 'Core 권한은 조회만 가능합니다.'}
+            {!editable
+              ? '보관된 학기입니다. 그때 명단으로 보여주며 고칠 수 없습니다.'
+              : canManageAttendance
+                ? 'Lead 이상은 출석 상태를 기록할 수 있습니다.'
+                : 'Core 권한은 조회만 가능합니다.'}
           </span>
         </div>
 
@@ -450,6 +480,25 @@ export default function DashboardCoreAttendancePage() {
 
         {/* 날짜 · 범위 · 내려받기 — 표를 보기 전에 정하는 것들이라 한 줄에 모은다 */}
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
+          {currentSemester ? (
+            <label className={ADMIN_PILL}>
+              <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">학기</span>
+              <select
+                value={semester ?? currentSemester}
+                onChange={(e) => {
+                  const next = e.target.value as SemesterCode
+                  setSemester(next === currentSemester ? null : next)
+                }}
+                className={ADMIN_PILL_SELECT}
+              >
+                {semestersUpTo(currentSemester).map((code) => (
+                  <option key={code} value={code} className={ADMIN_OPTION}>
+                    {formatSemesterLabel(code)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label className={ADMIN_PILL}>
             <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">팀</span>
             {canSelectTeam ? (
@@ -497,10 +546,8 @@ export default function DashboardCoreAttendancePage() {
             disabled={downloading !== null}
             onClick={() =>
               downloadCsv(
-                `/core-attendance/meetings/summary.csv${
-                  effectiveTeamParam ? `?team=${effectiveTeamParam}` : ''
-                }`,
-                'attendance-summary.csv',
+                `/core-attendance/meetings/summary.csv${matrixQuery ? `?${matrixQuery}` : ''}`,
+                `attendance-summary${semester ? `-${semester}` : ''}.csv`,
                 'matrix'
               )
             }

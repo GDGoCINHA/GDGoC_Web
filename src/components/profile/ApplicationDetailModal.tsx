@@ -7,6 +7,7 @@ import { formatMajorLabel } from '@/constant/majorOptions'
 import type { MyCoreApplicationDetail, MyMemberApplication } from '@/types/profile'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
 import { toSafeExternalUrl } from '@/utils/safeUrl'
+import { formatSemesterLabel } from '@/utils/semester'
 
 /** 서버 InputType enum 이름 → 지원 폼에 쓰인 문항 이름. 값이 없으면 원문을 그대로 보여준다. */
 const ANSWER_LABELS: Record<string, string> = {
@@ -49,16 +50,9 @@ const formatDateTime = (value?: string | null) => {
   })
 }
 
-/** 'Y26_2' → '2026-2학기' */
 /** 첨부 주소를 링크로 보일 때와, 링크로 열 수 없어 글자로만 보일 때의 모양. */
 const FILE_LINK_CLASS = 'block break-all text-[15px] text-tag-info underline'
 const FILE_TEXT_CLASS = 'break-all text-[15px] text-dusk-ink-500'
-
-const formatSemesterLabel = (value?: string | null) => {
-  if (!value) return '-'
-  const matched = /^Y(\d{2})_(\d)$/.exec(value)
-  return matched ? `20${matched[1]}-${matched[2]}학기` : value
-}
 
 const formatAnswerValue = (value: unknown): string => {
   if (value === null || value === undefined || value === '') return '-'

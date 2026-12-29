@@ -1,4 +1,9 @@
-import type { AttachmentEntry, AttachmentResponse, BoardSearchType } from '@/types/board'
+import type {
+  AttachmentEntry,
+  AttachmentResponse,
+  BoardSearchType,
+  WrittenSemester
+} from '@/types/board'
 
 /**
  * 백엔드는 board/common/enums/SearchType 하나를 행사·공지·자유가 공유한다(값이 동일).
@@ -11,6 +16,7 @@ export interface FreeBoardSummary {
   title: string
   authorName: string
   viewCount: number
+  semester: WrittenSemester
   createdAt: string
 }
 
@@ -26,6 +32,7 @@ export interface FreeBoardDetail {
   authorName: string
   viewCount: number
   attachments: AttachmentResponse[]
+  semester: WrittenSemester
   createdAt: string
   updatedAt: string
 }
@@ -62,6 +69,7 @@ export interface FreeBoardComment {
   authorId: number | null
   authorName: string | null
   deleted: boolean
+  semester: WrittenSemester
   createdAt: string
   updatedAt: string
   replies: FreeBoardComment[]

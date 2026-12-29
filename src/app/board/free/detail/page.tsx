@@ -9,6 +9,7 @@ import { readClubError } from '@/services/club/clubClient'
 import { AttachmentList } from '@/components/board/AttachmentList'
 import { BoardContent } from '@/components/board/BoardContent'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
+import { PastSemesterNotice, WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { FreeBoardComments } from '@/components/board/FreeBoardComments'
 import { GdgSiteHeader } from '@/components/ui/design-system'
@@ -159,13 +160,16 @@ export default function FreeBoardDetailPage() {
           <h1 className="break-keep text-[clamp(25px,3vw,38px)] font-semibold leading-[1.3] tracking-[-0.03em]">
             {detail.title}
           </h1>
-          <div className="flex flex-wrap gap-[18px] text-[13px] text-dusk-ink-800">
+          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-[13px] text-dusk-ink-800">
+            <WrittenSemesterTag semester={detail.semester} />
             <span>{detail.authorName}</span>
             <span>{formatDate(detail.createdAt)}</span>
             {/* 조회수는 서버가 상세 조회마다 +1 한다. 이 값은 이번 조회가 반영된 뒤의 수치다. */}
             <span>조회 {detail.viewCount}</span>
           </div>
         </div>
+
+        <PastSemesterNotice semester={detail.semester} />
 
         <BoardContent content={detail.content} />
 

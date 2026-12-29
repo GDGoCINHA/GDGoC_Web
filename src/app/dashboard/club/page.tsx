@@ -72,7 +72,7 @@ export default function ClubAdminDashboardPage() {
       .then((list) => {
         setTerms(list)
         // 기수가 하나도 없으면 null 로 두고, 서버도 빈 목록을 준다.
-        setTermId((prev) => prev ?? list[0]?.id ?? null)
+        setTermId((prev) => prev ?? (list.find((t) => !t.closedAt) ?? list[0])?.id ?? null)
         if (list.length === 0) setAllRows([])
       })
       .catch((err) => {
@@ -170,6 +170,7 @@ export default function ClubAdminDashboardPage() {
               {terms.map((term) => (
                 <option key={term.id} value={term.id} className={ADMIN_OPTION}>
                   {term.name}
+                  {term.closedAt ? ' (보관)' : ''}
                 </option>
               ))}
             </select>

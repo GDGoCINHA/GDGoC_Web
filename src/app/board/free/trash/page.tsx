@@ -34,8 +34,8 @@ export default function FreeBoardTrashPage() {
   // 복원하면 그 행이 목록에서 빠져야 하므로 다시 읽는다.
   const [reloadKey, setReloadKey] = useState(0)
 
-  // 서버와 같은 경계다. MEMBER 이상이면 열리고, ORGANIZER 미만에게는 서버가 자기 글만 준다.
-  const canOpen = hasAtLeast(user?.userRole, 'MEMBER')
+  // 서버와 같은 경계다. 로그인하면 열리고, ORGANIZER 미만에게는 서버가 자기 글만 준다.
+  const canOpen = Boolean(user)
 
   useEffect(() => {
     if (!canOpen) return
@@ -108,9 +108,6 @@ export default function FreeBoardTrashPage() {
   if (forbidden) return <ForbiddenScreen />
 
   if (!canOpen) {
-    // 비로그인은 권한 부족이 아니다. 정적 HTML 도 user 없이 그려지므로 403 화면이 깜빡이지 않게 가른다.
-    if (user) return <ForbiddenScreen />
-
     return (
       <main className="min-h-screen px-6 py-16 text-center">
         <p className="text-base text-dusk-ink-600">로그인이 필요합니다.</p>

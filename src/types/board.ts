@@ -1,3 +1,5 @@
+import type { SemesterCode } from '@/types/semester'
+
 import type { TeamValue } from '@/types/profile'
 
 export type AttachmentKind = 'FILE' | 'LINK'
@@ -81,3 +83,11 @@ export interface EventBoardCreatePayload {
 }
 
 export type EventBoardUpdatePayload = Partial<EventBoardCreatePayload>
+
+/** 글을 쓴 학기. 서버가 작성 시각과 실제 학기 전환 시각으로 정한다. */
+export interface WrittenSemester {
+  code: SemesterCode
+  /** '2026-2' */
+  label: string
+  past: boolean
+}

@@ -282,6 +282,8 @@ export interface ClubTerm {
   name: string
   /** 0.01 ~ 1.00 (0.5 = 50%). 서버 BigDecimal 이라 number 로 온다. */
   attendanceRatio: number
+  /** 있으면 지난 학기 기수다. 운영진도 고칠 수 없다. */
+  closedAt?: string
 }
 
 /** 화면에서 칸 색을 고르는 상태. 서버 값(`rest`·`satisfied`·활동 상태)에서 `weekStateOf` 로 만든다. */

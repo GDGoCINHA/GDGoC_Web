@@ -58,6 +58,7 @@ export default function NoticeBoardEditPage() {
   const { uploading: contentImageUploading, handlePaste: handleContentPaste } =
     useContentImagePaste({ apiClient, s3key: NOTICE_S3_KEY, setContent, setErrorMessage })
 
+  // 자유게시판과 달리 작성자라도 지금 운영진이 아니면 고칠 수 없다.
   const canManage = hasAtLeast(user?.userRole, 'CORE')
   // 남의 글이면 서버가 403 을 줄 것을 미리 알아내 폼 대신 안내를 띄운다.
   const [forbidden, setForbidden] = useState(false)

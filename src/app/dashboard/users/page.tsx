@@ -71,6 +71,7 @@ const HEADER_LINKS = [
 /** 같은 카테고리(멤버 · 지원)의 형제 화면만 노출한다. 허브의 그룹 구성과 같다. */
 const SIBLING_SCREENS = [
   { label: 'Members', href: '/dashboard/members' },
+  { label: '학기 관리', href: '/dashboard/semesters' },
   {
     label: 'Core 지원서',
     href: '/dashboard/core/application',
