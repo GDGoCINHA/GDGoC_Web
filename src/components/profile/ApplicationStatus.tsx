@@ -1,5 +1,8 @@
 'use client'
 
+import { Fragment } from 'react'
+
+import { formatKoreanDateTime } from '@/constant/recruitSchedule'
 import type {
   ApplicationStatusValue,
   MyCoreApplication,
@@ -10,6 +13,7 @@ import { cn } from '@/utils/cn'
 const STATUS_CLASS: Record<ApplicationStatusValue, string> = {
   SUBMITTED: 'bg-[rgba(126,150,200,0.22)] text-[#A9BBE0]',
   IN_REVIEW: 'bg-[rgba(224,162,78,0.22)] text-[#E9C48A]',
+  INTERVIEW: 'bg-[rgba(224,162,78,0.22)] text-[#E9C48A]',
   ACCEPTED: 'bg-[rgba(134,192,143,0.22)] text-[#A6D0AC]',
   REJECTED: 'bg-[rgba(217,117,106,0.22)] text-[#E5A79F]'
 }
@@ -17,6 +21,7 @@ const STATUS_CLASS: Record<ApplicationStatusValue, string> = {
 const STATUS_LABEL: Record<ApplicationStatusValue, string> = {
   SUBMITTED: 'SUBMITTED',
   IN_REVIEW: 'IN-REVIEW',
+  INTERVIEW: 'INTERVIEW',
   ACCEPTED: 'ACCEPTED',
   REJECTED: 'REJECTED'
 }
@@ -27,6 +32,28 @@ const STATUS_LABEL: Record<ApplicationStatusValue, string> = {
  */
 export const coreApplicationTitle = ({ round }: Pick<MyCoreApplication, 'round'>) =>
   `운영진 지원서 · ${round}차`
+
+/** 서류를 통과한 지원자에게 보이는 면접 안내. 면접관은 서버가 알려 주지 않는다. */
+function InterviewNotice({ application }: { application: MyCoreApplication }) {
+  const { interviewAt, interviewLocation, interviewNotice } = application
+
+  return (
+    <dl className="mx-[22px] flex flex-col gap-1.5 text-[15px] leading-[1.7] text-dusk-ink-400">
+      {[
+        ['면접 일시', interviewAt ? formatKoreanDateTime(interviewAt) : '추후 안내'],
+        ['장소', interviewLocation ?? '추후 안내'],
+        ['안내', interviewNotice]
+      ].map(([label, value]) =>
+        value ? (
+          <div key={label} className="flex gap-3">
+            <dt className="w-[68px] shrink-0 text-dusk-ink-800">{label}</dt>
+            <dd className="min-w-0 whitespace-pre-wrap break-words">{value}</dd>
+          </div>
+        ) : null
+      )}
+    </dl>
+  )
+}
 
 /** 클릭하면 지원서 내용을 펼친다. 전에는 상태만 보이고 눌러도 아무 일이 없었다. */
 function ApplicationRow({
@@ -95,13 +122,20 @@ export default function ApplicationStatus({
       ) : hasAny ? (
         <div className="mt-6 flex flex-col gap-3">
           {coreApplications.map((application) => (
-            <ApplicationRow
-              key={application.applicationId}
-              label={coreApplicationTitle(application)}
-              statusLabel={STATUS_LABEL[application.resultStatus]}
-              statusClass={STATUS_CLASS[application.resultStatus]}
-              onClick={() => onOpenCore(application)}
-            />
+            <Fragment key={application.applicationId}>
+              <ApplicationRow
+                label={coreApplicationTitle(application)}
+                statusLabel={STATUS_LABEL[application.resultStatus]}
+                statusClass={STATUS_CLASS[application.resultStatus]}
+                onClick={() => onOpenCore(application)}
+              />
+              {application.resultStatus === 'INTERVIEW' ? (
+                <InterviewNotice application={application} />
+              ) : null}
+              {application.resultStatus === 'REJECTED' && application.documentPassed ? (
+                <p className="mx-[22px] text-sm text-dusk-ink-800">면접까지 진행한 결과입니다.</p>
+              ) : null}
+            </Fragment>
           ))}
 
           {/* 부원 지원에는 합불 판정이 없다. 상태 칸은 제출 사실만 알린다. */}

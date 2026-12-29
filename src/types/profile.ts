@@ -43,7 +43,12 @@ export interface UpdateProfilePayload {
   phoneNumber: string
 }
 
-export type ApplicationStatusValue = 'SUBMITTED' | 'IN_REVIEW' | 'ACCEPTED' | 'REJECTED'
+export type ApplicationStatusValue =
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'INTERVIEW'
+  | 'ACCEPTED'
+  | 'REJECTED'
 
 export interface MyCoreApplication {
   applicationId: number
@@ -51,6 +56,11 @@ export interface MyCoreApplication {
   round: number
   team: string
   resultStatus: ApplicationStatusValue
+  /** 서류를 통과했는지. 불합격이 서류에서인지 면접 뒤인지 가른다. */
+  documentPassed: boolean
+  interviewAt: string | null
+  interviewLocation: string | null
+  interviewNotice: string | null
 }
 
 export interface MyCoreApplicationDetail {
