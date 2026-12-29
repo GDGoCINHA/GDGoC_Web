@@ -1,11 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
-import { SchedulePanel } from '@/components/admin/landing/SchedulePanel'
 import {
   AboutPanel,
   ActivitiesPanel,
@@ -26,15 +26,7 @@ import {
 import type { LandingContentDocument } from '@/types/landing'
 import { cn } from '@/utils/cn'
 
-type TabId =
-  | 'hero'
-  | 'about'
-  | 'strip'
-  | 'activities'
-  | 'hackathons'
-  | 'schedule'
-  | 'faq'
-  | 'contact'
+type TabId = 'hero' | 'about' | 'strip' | 'activities' | 'hackathons' | 'faq' | 'contact'
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'hero', label: '히어로' },
@@ -42,9 +34,8 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'strip', label: '사진 띠' },
   { id: 'activities', label: '활동' },
   { id: 'hackathons', label: '대회 · 해커톤' },
-  { id: 'schedule', label: '모집 일정' },
   { id: 'faq', label: 'FAQ' },
-  { id: 'contact', label: '문의 · 학기' }
+  { id: 'contact', label: '문의' }
 ]
 
 /**
@@ -53,8 +44,8 @@ const TABS: { id: TabId; label: string }[] = [
  * 문서 전체를 화면이 들고 있다가 저장할 때 통째로 보낸다. 부분 저장을 하지 않는 이유는
  * 이 페이지가 항상 한 덩어리로 편집·발행되기 때문이다.
  *
- * 저장은 초안까지고, 방문자에게 나가려면 발행을 눌러야 한다. 모집 일정 탭만 예외로 즉시
- * 반영된다 — 그쪽은 화면 문구가 아니라 지원 창구를 여닫는 값이다.
+ * 저장은 초안까지고, 방문자에게 나가려면 발행을 눌러야 한다. 모집 일정과 지원서 질문은
+ * 저장하는 즉시 반영되는 값이라 `/dashboard/recruit/` 에서 따로 고친다.
  */
 export default function LandingAdmin() {
   const { apiClient } = useAuthenticatedApi()
@@ -63,7 +54,8 @@ export default function LandingAdmin() {
   const [document, setDocument] = useState<LandingContentDocument>(LANDING_CONTENT_FALLBACK)
   const [loading, setLoading] = useState(true)
   const [dirty, setDirty] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<'save' | 'publish' | null>(null)
+  const busy = pending !== null
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
@@ -87,7 +79,7 @@ export default function LandingAdmin() {
     fetchLandingDraft(apiClient)
       .then((draft) => {
         // 서버에 아무것도 없으면 번들 기본값에서 시작한다. 빈 화면을 주면 처음 쓰는
-        // 사람이 여덟 탭을 전부 채워야 한다.
+        // 사람이 일곱 탭을 전부 채워야 한다.
         //
         // 있더라도 통째로 갈아끼우지 않는다 — 소개·문의·학기 라벨이 늘기 전에 저장된
         // 초안에는 그 칸이 없어서, 그대로 넣으면 편집 화면이 빈 값으로 깨진다.
@@ -114,7 +106,7 @@ export default function LandingAdmin() {
   }, [])
 
   const handleSave = async () => {
-    setBusy(true)
+    setPending('save')
     setError(null)
     setMessage(null)
     try {
@@ -124,7 +116,7 @@ export default function LandingAdmin() {
     } catch (err) {
       setError(readClubError(err, '저장에 실패했습니다. 입력값을 확인해 주세요.'))
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -134,7 +126,7 @@ export default function LandingAdmin() {
     }
     if (!window.confirm('지금 초안을 방문자에게 내보냅니다. 계속할까요?')) return
 
-    setBusy(true)
+    setPending('publish')
     setError(null)
     setMessage(null)
     try {
@@ -143,7 +135,7 @@ export default function LandingAdmin() {
     } catch (err) {
       setError(readClubError(err, '발행에 실패했습니다.'))
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -153,9 +145,8 @@ export default function LandingAdmin() {
     strip: `사진 ${document.photoStrip.length}`,
     activities: `${document.activities.length}개`,
     hackathons: `${document.hackathons.length}개`,
-    schedule: '2종',
     faq: `${document.faqs.length}개`,
-    contact: document.semesterLabel
+    contact: '2칸'
   }
 
   if (forbidden) return <ForbiddenScreen />
@@ -176,26 +167,45 @@ export default function LandingAdmin() {
             온보딩 콘텐츠 관리
           </h1>
           <p className="mt-3 text-sm text-dusk-ink-700">
-            저장은 초안까지입니다. 방문자에게 나가려면 발행을 눌러 주세요.
+            저장은 초안까지입니다. 방문자에게 나가려면 발행을 눌러 주세요. 모집 일정과 지원서는{' '}
+            <Link href="/dashboard/recruit/" className="text-ember underline underline-offset-2">
+              모집 관리
+            </Link>
+            에서 수정합니다.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={handleSave} disabled={busy} className={DUSK_GHOST_BUTTON}>
-            {busy ? '처리 중...' : dirty ? '초안 저장 *' : '초안 저장'}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={busy}
+            aria-busy={pending === 'save'}
+            className={DUSK_GHOST_BUTTON}
+          >
+            {pending === 'save' ? '저장 중...' : dirty ? '초안 저장 *' : '초안 저장'}
           </button>
           <button
             type="button"
+            aria-busy={pending === 'publish'}
             onClick={handlePublish}
             disabled={busy}
             className={DUSK_PRIMARY_BUTTON}
           >
-            발행
+            {pending === 'publish' ? '발행 중...' : '발행'}
           </button>
         </div>
       </div>
 
-      {message && <p className="mt-5 text-sm text-signal-ok">{message}</p>}
-      {error && <p className="mt-5 text-sm text-signal-err">{error}</p>}
+      {message && (
+        <p role="status" className="mt-5 text-sm text-signal-ok">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-5 text-sm text-signal-err">
+          {error}
+        </p>
+      )}
 
       <div className="mt-9 flex flex-wrap gap-8 pc:flex-nowrap">
         {/* 좁은 화면에서는 가로로 흐르는 탭 줄이 된다. 사이드바를 세로로 두면 본문이 밀린다. */}
@@ -223,7 +233,7 @@ export default function LandingAdmin() {
             ))}
           </nav>
 
-          {/* 탭이 여덟 개라 좁은 화면에서는 끝이 잘린다. 잘린 글자만 보이면 더 있는 줄
+          {/* 탭이 일곱 개라 좁은 화면에서는 끝이 잘린다. 잘린 글자만 보이면 더 있는 줄
               모르고 지나치므로, 오른쪽에 그라데이션을 덮어 옆으로 더 있다고 알린다.
               끝까지 밀면 사라진다 — 남아 있으면 없는 탭이 있다고 거짓말하는 셈이다. */}
           {tabsOverflow && (
@@ -250,7 +260,6 @@ export default function LandingAdmin() {
           {tab === 'hackathons' && (
             <HackathonsPanel document={document} onChange={change} apiClient={apiClient} />
           )}
-          {tab === 'schedule' && <SchedulePanel apiClient={apiClient} />}
           {tab === 'faq' && (
             <FaqPanel document={document} onChange={change} apiClient={apiClient} />
           )}

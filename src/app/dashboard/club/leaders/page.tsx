@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
@@ -23,7 +24,7 @@ export default function ClubLeadersPage() {
   const { apiClient } = useAuthenticatedApi()
   const [pending, setPending] = useState<ClubSummary[]>([])
   const [forbidden, setForbidden] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const { pending: pendingAction, busy, run } = useAction()
   const [message, setMessage] = useState<string | null>(null)
 
   const load = useCallback(() => {
@@ -37,18 +38,29 @@ export default function ClubLeadersPage() {
 
   useEffect(load, [load])
 
-  const run = async (action: () => Promise<void>, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return
-    setBusy(true)
-    setMessage(null)
-    try {
-      await action()
-      load()
-    } catch (err) {
-      setMessage(readClubError(err))
-    } finally {
-      setBusy(false)
-    }
+  const approve = (club: ClubSummary) => {
+    if (!window.confirm(`「${club.name}」 소모임을 게시판에 공개할까요?`)) return
+    void run(
+      `approve-${club.id}`,
+      async () => {
+        await approveClub(apiClient, club.id)
+        load()
+      },
+      { success: `「${club.name}」 소모임을 승인했어요.` }
+    )
+  }
+
+  const reject = (club: ClubSummary) => {
+    const reason = window.prompt('반려 사유 (리더에게 보여요)')
+    if (reason === null) return
+    void run(
+      `reject-${club.id}`,
+      async () => {
+        await rejectClub(apiClient, club.id, reason.trim() || null)
+        load()
+      },
+      { success: `「${club.name}」 소모임을 반려했어요.` }
+    )
   }
 
   if (forbidden) return <ForbiddenScreen />
@@ -87,11 +99,8 @@ export default function ClubLeadersPage() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    const reason = window.prompt('반려 사유 (리더에게 보여요)')
-                    if (reason === null) return
-                    void run(() => rejectClub(apiClient, club.id, reason.trim() || null))
-                  }}
+                  aria-busy={pendingAction === `reject-${club.id}`}
+                  onClick={() => reject(club)}
                   className={ADMIN_GHOST_BUTTON}
                 >
                   반려
@@ -99,12 +108,8 @@ export default function ClubLeadersPage() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() =>
-                    run(
-                      () => approveClub(apiClient, club.id),
-                      `「${club.name}」을 게시판에 공개할까요?`
-                    )
-                  }
+                  aria-busy={pendingAction === `approve-${club.id}`}
+                  onClick={() => approve(club)}
                   className={ADMIN_ACCENT_BUTTON_SM}
                 >
                   승인

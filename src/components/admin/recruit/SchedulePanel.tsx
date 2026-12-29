@@ -3,6 +3,7 @@
 import type { AxiosInstance } from 'axios'
 import { useEffect, useState } from 'react'
 
+import CoreRoundEditor from '@/components/admin/recruit/CoreRoundEditor'
 import { readClubError } from '@/services/club/clubClient'
 import {
   DuskField,
@@ -12,6 +13,8 @@ import {
   DUSK_TEXTAREA
 } from '@/components/ui/dusk/DuskForm'
 import type { RecruitScheduleNotice } from '@/constant/recruitSchedule'
+import { resetRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
+import { resetRecruitMemberPeriod } from '@/hooks/useRecruitMemberPeriod'
 import {
   clearRecruitPeriod,
   fetchRecruitPeriod,
@@ -33,6 +36,12 @@ const toLocalInput = (iso: string | null | undefined): string => {
 
 const toIso = (local: string): string => new Date(local).toISOString()
 
+/** 저장한 뒤 다른 화면으로 옮겨도 새 기간이 보이게 나눠 쓰던 응답을 버린다. */
+const RESET_PERIOD: Record<RecruitType, () => void> = {
+  CORE: resetRecruitCorePeriod,
+  MEMBER: resetRecruitMemberPeriod
+}
+
 const TYPE_LABEL: Record<RecruitType, string> = {
   CORE: '운영진(Core) 모집',
   MEMBER: '부원 모집'
@@ -42,7 +51,7 @@ const TYPE_LABEL: Record<RecruitType, string> = {
  * 안내 일정 입력칸. 전부 문자열로 들고 있다가 저장할 때만 ISO 로 바꾼다.
  *
  * 비어 있는 칸은 비운 채로 저장한다 — 지웠다는 뜻이라, 예전 값을 남겨두면 화면에서 지운
- * 날짜가 계속 보인다. 비면 방문자 화면은 배포에 들어 있는 기본값을 그린다.
+ * 날짜가 계속 보인다. 비면 방문자 화면은 「추후 안내」로 보인다.
  */
 type NoticeForm = {
   documentResultAt: string
@@ -150,7 +159,8 @@ function PeriodEditor({
   const [closeAt, setCloseAt] = useState('')
   const [notice, setNotice] = useState<NoticeForm>(EMPTY_NOTICE)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [pending, setPending] = useState<'save' | 'clear' | null>(null)
+  const saving = pending !== null
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -211,7 +221,7 @@ function PeriodEditor({
       return
     }
 
-    setSaving(true)
+    setPending('save')
     setError(null)
     setMessage(null)
     try {
@@ -220,12 +230,13 @@ function PeriodEditor({
         closeAt: toIso(closeAt),
         ...toNoticePayload(notice)
       })
+      RESET_PERIOD[recruitType]()
       apply(saved)
       setMessage('저장했습니다. 지원 판정과 안내 문구에 바로 반영됩니다.')
     } catch (err) {
       setError(readClubError(err, '저장에 실패했습니다.'))
     } finally {
-      setSaving(false)
+      setPending(null)
     }
   }
 
@@ -234,23 +245,24 @@ function PeriodEditor({
     // 사라진 걸 나중에야 알게 되므로 여기서 미리 말한다.
     if (
       !window.confirm(
-        '저장한 기간을 지우고 서버 설정값으로 되돌립니다.\n\n아래 안내 일정도 함께 지워지고, 방문자 화면은 배포에 들어 있는 기본값으로 돌아갑니다. 계속할까요?'
+        '저장한 기간을 지우고 서버 설정값으로 되돌립니다.\n\n아래 안내 일정도 함께 지워지고, 방문자 화면에는 「추후 안내」로 보입니다. 계속할까요?'
       )
     ) {
       return
     }
 
-    setSaving(true)
+    setPending('clear')
     setError(null)
     setMessage(null)
     try {
       const restored = await clearRecruitPeriod(apiClient, recruitType)
+      RESET_PERIOD[recruitType]()
       apply(restored)
       setMessage('서버 설정값으로 되돌렸습니다.')
     } catch (err) {
       setError(readClubError(err, '되돌리지 못했습니다.'))
     } finally {
-      setSaving(false)
+      setPending(null)
     }
   }
 
@@ -284,8 +296,10 @@ function PeriodEditor({
               발표 날짜를 지웠다가 창구를 닫아버리는 사고가 난다. */}
           <div className="mt-2 flex flex-col gap-[18px] border-t border-t-[rgba(240,234,228,0.12)] pt-5">
             <p className="text-[13px] leading-[1.7] text-dusk-ink-700">
-              아래는 안내 문구입니다. 지원 버튼을 여닫지 않습니다. 비워 두면 배포에 들어 있는
-              기본값이 그대로 보입니다.
+              아래는 안내 문구입니다. 지원 버튼을 여닫지 않습니다.{' '}
+              {recruitType === 'CORE'
+                ? '날짜를 비워 두면 「추후 안내」로 보이고, 문구를 비워 두면 보이지 않습니다.'
+                : '비워 두면 보이지 않습니다.'}
             </p>
 
             {recruitType === 'CORE' ? (
@@ -343,21 +357,31 @@ function PeriodEditor({
             )}
           </div>
 
-          {message && <p className="text-[13px] text-signal-ok">{message}</p>}
-          {error && <p className="text-[13px] text-signal-err">{error}</p>}
+          {message && (
+            <p role="status" className="text-[13px] text-signal-ok">
+              {message}
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="text-[13px] text-signal-err">
+              {error}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
+              aria-busy={pending === 'save'}
               onClick={handleSave}
               disabled={saving}
               className={DUSK_PRIMARY_BUTTON}
             >
-              {saving ? '저장 중...' : '기간 저장'}
+              {pending === 'save' ? '저장 중...' : '기간 저장'}
             </button>
             {period?.overridden && (
               <button
                 type="button"
+                aria-busy={pending === 'clear'}
                 onClick={handleClear}
                 disabled={saving}
                 className={`${DUSK_CANCEL_BUTTON} py-3 text-sm`}
@@ -375,23 +399,19 @@ function PeriodEditor({
 /**
  * 모집 일정.
  *
- * 다른 탭과 달리 초안·발행을 거치지 않는다. 저장하는 즉시 지원 판정이 이 값을 본다 —
- * 발행을 기다리는 동안 화면 문구와 실제 동작이 갈라지면 그게 더 위험하다.
+ * 저장하는 즉시 지원 판정이 이 값을 본다.
  */
 export function SchedulePanel({ apiClient }: { apiClient: AxiosInstance }) {
   return (
     <div className="flex flex-col gap-7">
       <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.02em]">모집 일정</h1>
+        <h2 className="text-2xl font-semibold tracking-[-0.02em]">모집 일정</h2>
         <p className="mt-2.5 text-[15px] leading-[1.7] text-dusk-ink-600">
           여기서 바꾼 기간으로 지원 버튼이 열리고 닫힙니다. 화면 문구만 바뀌는 것이 아닙니다.
         </p>
       </div>
 
-      <p className="rounded-[14px] border border-[rgba(224,162,78,0.35)] bg-[rgba(224,162,78,0.08)] px-5 py-4 text-sm leading-[1.7] text-[#E9C48A]">
-        이 탭은 저장하는 즉시 반영됩니다. 아래쪽 &lsquo;발행&rsquo; 과 무관합니다.
-      </p>
-
+      <CoreRoundEditor apiClient={apiClient} />
       <PeriodEditor recruitType="CORE" apiClient={apiClient} />
       <PeriodEditor recruitType="MEMBER" apiClient={apiClient} />
     </div>

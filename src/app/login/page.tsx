@@ -6,6 +6,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 
+import { toast } from '@/lib/toast'
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import Loader from '@/components/ui/common/Loader'
 import { GdgLogo } from '@/components/ui/design-system'
@@ -121,17 +122,14 @@ export default function LoginPage() {
 
         if (isNewUserResponse(data)) {
           persistPendingSignup({
+            idToken,
             oauthSubject: data.oauthSubject,
             email: data.email,
             name: data.name,
             picture: data.picture,
             next: targetNext
           })
-          try {
-            alert('신규 이용자입니다! 회원가입 페이지로 이동합니다.')
-          } catch {
-            // ignore
-          }
+          toast.info('신규 이용자입니다. 회원가입을 진행해 주세요.')
           const signupRoute = targetNext
             ? `/signup?next=${encodeURIComponent(targetNext)}`
             : '/signup'
@@ -265,6 +263,7 @@ export default function LoginPage() {
   const googleButton = (
     <button
       type="button"
+      aria-busy={loading}
       onClick={handleGoogleLogin}
       disabled={!canUseGoogleLogin || loading}
       className="flex w-full items-center justify-center gap-3 rounded-[10px] bg-dusk-ink-100 px-5 py-4 text-[15px] font-semibold text-dusk-card transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:bg-white hover:shadow-[0_10px_30px_rgba(0,0,0,0.32)] active:scale-[0.99] disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-dusk-ink-100 disabled:hover:shadow-none"
@@ -382,6 +381,7 @@ export default function LoginPage() {
                   />
                   <button
                     type="button"
+                    aria-busy={loading}
                     onClick={() => void handleAdminLogin()}
                     disabled={loading}
                     className={cn(DUSK_SUBMIT_BUTTON, 'w-full flex-none')}

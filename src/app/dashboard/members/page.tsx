@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
@@ -32,18 +33,25 @@ import {
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { canManageMembers } from '@/utils/auth/role'
+import { CORE_APPLICATION_MIN_ROLE, canManageMembers } from '@/utils/auth/role'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
+import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/semester'
+import { readClubError } from '@/services/club/clubClient'
+import { fetchCurrentSemester } from '@/services/semester/semesterClient'
+import type { CurrentSemester, SemesterCode } from '@/types/semester'
 
 type RecruitMemberSummary = {
   id: number
   name: string
-  phoneNumber: string
+  /** 지난 학기 지원자는 LEAD 이상과 HR 팀에게만 온다. */
+  phoneNumber?: string | null
   major: string
   studentId: string
   admissionSemester: string | null
   isPayed: boolean
   createdAt?: string
+  /** 지원 학기보다 앞서 활동한 학기. 최신 학기가 먼저 오고, 신규 지원자는 비어 있다. */
+  previousSemesters?: CurrentSemester[]
 }
 
 type RecruitMemberDetail = {
@@ -96,27 +104,6 @@ const PAY_SEGMENTS = [
   { label: '입금 완료', value: true }
 ] as const
 
-// 서버 AdmissionSemester enum 과 값을 맞춘다. 목록에 없는 값을 보내면 400 이 난다.
-const SEMESTER_OPTIONS = [
-  'Y29_2',
-  'Y29_1',
-  'Y28_2',
-  'Y28_1',
-  'Y27_2',
-  'Y27_1',
-  'Y26_2',
-  'Y26_1',
-  'Y25_2',
-  'Y25_1',
-  'Y24_2',
-  'Y24_1',
-  'Y23_2',
-  'Y23_1',
-  'Y22_2',
-  'Y22_1',
-  'Y21_2'
-] as const
-
 const ALL_SEMESTERS = 'ALL'
 
 const HEADER_LINKS = [
@@ -125,20 +112,16 @@ const HEADER_LINKS = [
 ]
 
 const SIBLING_SCREENS = [
+  { label: '모집 관리', href: '/dashboard/recruit/?tab=member', minRole: 'LEAD' as const },
   { label: 'Users', href: '/dashboard/users' },
-  { label: 'Core 지원서', href: '/dashboard/core/application' },
+  { label: '학기 관리', href: '/dashboard/semesters' },
+  {
+    label: 'Core 지원서',
+    href: '/dashboard/core/application',
+    minRole: CORE_APPLICATION_MIN_ROLE
+  },
   { label: 'Core 출석', href: '/dashboard/core/attendance' }
 ]
-
-/** 서버 SemesterCalculator 와 같은 규칙 — 1월은 직전 해 2학기, 2~7월 1학기, 8~12월 2학기. */
-function currentAdmissionSemester(): string {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = now.getMonth() + 1
-  const yy = month === 1 ? (year - 1) % 100 : year % 100
-  const term = month === 1 ? 2 : month <= 7 ? 1 : 2
-  return `Y${String(yy).padStart(2, '0')}_${term}`
-}
 
 /**
  * 제출 시각. 목록의 기본 정렬이 createdAt DESC 이므로 이 칸이 정렬 기준을 눈으로 확인시켜 준다.
@@ -157,13 +140,6 @@ function formatSubmittedAt(value?: string | null): string {
   })
 }
 
-/** 'Y26_2' → '2026-2학기' */
-function formatSemesterLabel(value?: string | null): string {
-  if (!value) return '-'
-  const matched = /^Y(\d{2})_(\d)$/.exec(value)
-  return matched ? `20${matched[1]}-${matched[2]}학기` : value
-}
-
 export default function DashboardMembersPage() {
   const { apiClient } = useAuthenticatedApi()
   const { user } = useAuth()
@@ -172,12 +148,15 @@ export default function DashboardMembersPage() {
   const [members, setMembers] = useState<RecruitMemberSummary[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [semesterError, setSemesterError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
 
   const [searchInput, setSearchInput] = useState('')
   const [question, setQuestion] = useState('')
   // 모집 기간에는 이번 학기 지원자만 보는 게 기본이다. 과거 기수는 드롭다운으로 전환한다.
-  const [semester, setSemester] = useState<string>(currentAdmissionSemester())
+  // 현재 학기는 운영진이 전환한 값이라 서버에 묻는다. 받기 전에는 null 이고 목록을 부르지 않는다.
+  const [currentSemester, setCurrentSemester] = useState<SemesterCode | null>(null)
+  const [semester, setSemester] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [size] = useState(20)
   const [totalPages, setTotalPages] = useState(1)
@@ -187,7 +166,21 @@ export default function DashboardMembersPage() {
   const [detailOpen, setDetailOpen] = useState(false)
   const [payUpdatingMemberId, setPayUpdatingMemberId] = useState<number | null>(null)
 
+  useEffect(() => {
+    fetchCurrentSemester(apiClient)
+      .then(({ code }) => {
+        setCurrentSemester(code)
+        setSemester((prev) => prev ?? code)
+      })
+      .catch((err) => {
+        // 학기를 몰라도 지원자는 볼 수 있어야 한다.
+        setSemesterError(readClubError(err, '현재 학기를 불러오지 못해 전체를 보여드립니다.'))
+        setSemester((prev) => prev ?? ALL_SEMESTERS)
+      })
+  }, [apiClient])
+
   const fetchMembers = useCallback(async () => {
+    if (semester === null) return
     setLoading(true)
     setError(null)
     try {
@@ -261,8 +254,9 @@ export default function DashboardMembersPage() {
       if (selectedMember && selectedMember.studentId) {
         setSelectedMember((prev) => (prev ? { ...prev, isPayed: nextState } : prev))
       }
+      toast.success(`${memberName} 님을 ${nextState ? '입금 완료로' : '미입금으로'} 바꿨습니다.`)
     } catch (e: any) {
-      setError(e?.response?.data?.message || '입금 상태 변경에 실패했습니다.')
+      toast.error(readClubError(e, '입금 상태 변경에 실패했습니다.'))
     } finally {
       setPayUpdatingMemberId((prev) => (prev === memberId ? null : prev))
     }
@@ -275,18 +269,11 @@ export default function DashboardMembersPage() {
       setSelectedMember(response.data?.data ?? null)
       setDetailOpen(true)
     } catch (e: any) {
-      setError(e?.response?.data?.message || '상세 정보를 불러오지 못했습니다.')
+      toast.error(readClubError(e, '상세 정보를 불러오지 못했습니다.'))
     } finally {
       setLoading(false)
     }
   }
-
-  // 아직 오지 않은 학기는 고를 이유가 없다. 현재 학기부터 과거만 남긴다.
-  const semesterOptions = useMemo(() => {
-    const current = currentAdmissionSemester()
-    const index = SEMESTER_OPTIONS.indexOf(current as (typeof SEMESTER_OPTIONS)[number])
-    return index >= 0 ? SEMESTER_OPTIONS.slice(index) : SEMESTER_OPTIONS
-  }, [])
 
   if (forbidden) return <ForbiddenScreen />
 
@@ -329,7 +316,8 @@ export default function DashboardMembersPage() {
           <label className={ADMIN_PILL}>
             <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">지원 학기</span>
             <select
-              value={semester}
+              value={semester ?? ''}
+              disabled={semester === null}
               onChange={(e) => {
                 setPage(1)
                 setSemester(e.target.value)
@@ -339,7 +327,7 @@ export default function DashboardMembersPage() {
               <option value={ALL_SEMESTERS} className={ADMIN_OPTION}>
                 전체
               </option>
-              {semesterOptions.map((option) => (
+              {(currentSemester ? semestersUpTo(currentSemester) : []).map((option) => (
                 <option key={option} value={option} className={ADMIN_OPTION}>
                   {formatSemesterLabel(option)}
                 </option>
@@ -348,9 +336,16 @@ export default function DashboardMembersPage() {
           </label>
         </div>
 
-        {error ? (
+        {isPastSemester(semester, currentSemester) ? (
+          <p className="mt-3 text-[13px] text-admin-ink-soft">
+            보관된 학기입니다. 입금 상태를 바꿀 수 없습니다.
+            {canPay ? '' : ' 전화번호와 지원서는 LEAD 이상과 HR팀만 볼 수 있습니다.'}
+          </p>
+        ) : null}
+
+        {error || semesterError ? (
           <p role="alert" className={ADMIN_ERROR_BANNER}>
-            {error}
+            {error ?? semesterError}
           </p>
         ) : null}
       </section>
@@ -380,10 +375,20 @@ export default function DashboardMembersPage() {
               ) : (
                 members.map((member) => {
                   const isUpdating = payUpdatingMemberId === member.id
+                  const previousSemesters = member.previousSemesters ?? []
+                  const isPast = isPastSemester(member.admissionSemester, currentSemester)
 
                   return (
                     <tr key={member.id} className={ADMIN_TR}>
-                      <td className={`${ADMIN_TD} whitespace-nowrap text-[15px]`}>{member.name}</td>
+                      <td className={`${ADMIN_TD} whitespace-nowrap text-[15px]`}>
+                        {member.name}
+                        {previousSemesters.length > 0 ? (
+                          <span className="mt-1 block text-[12px] text-admin-accent">
+                            기존 부원 ·{' '}
+                            {previousSemesters.map(({ label }) => label.slice(2)).join(', ')}
+                          </span>
+                        ) : null}
+                      </td>
                       <td className="px-3.5 py-2.5">
                         <span className="block break-keep text-[14px] text-admin-ink-muted">
                           {formatMajorLabel(member.major)}
@@ -399,7 +404,7 @@ export default function DashboardMembersPage() {
                         {formatSubmittedAt(member.createdAt)}
                       </td>
                       <td className={`${ADMIN_TD_MUTED} whitespace-nowrap tabular-nums`}>
-                        {formatPhoneNumberDisplay(member.phoneNumber)}
+                        {member.phoneNumber ? formatPhoneNumberDisplay(member.phoneNumber) : '-'}
                       </td>
                       <td className="px-3.5 py-2.5">
                         {/* 입금 체크는 계정 역할까지 바꾼다. 지금 상태가 어느 쪽인지 한눈에 보여야 한다. */}
@@ -410,8 +415,9 @@ export default function DashboardMembersPage() {
                               <button
                                 key={segment.label}
                                 type="button"
-                                disabled={isUpdating || !canPay}
+                                disabled={payUpdatingMemberId !== null || !canPay || isPast}
                                 aria-pressed={isPressed}
+                                aria-busy={isUpdating && !isPressed}
                                 onClick={() => {
                                   if (!isUpdating && member.isPayed !== segment.value) {
                                     void handleTogglePay(member.id, member.name, segment.value)
@@ -432,6 +438,7 @@ export default function DashboardMembersPage() {
                       <td className="whitespace-nowrap px-3.5 py-2.5 text-right">
                         <button
                           type="button"
+                          disabled={isPast && !canPay}
                           onClick={() => void openDetail(member.id)}
                           className={ADMIN_GHOST_BUTTON}
                         >

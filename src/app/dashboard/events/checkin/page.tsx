@@ -25,8 +25,8 @@ import {
  * 쓰거나 단톡방에 뿌려도 소용이 없다.
  */
 
-/** 한 번에 세는 신청자 수. 동아리 행사 규모에서 한 페이지면 충분하다. */
-const COUNT_PAGE_SIZE = 500
+/** 한 번에 받는 신청자 수. 서버 상한이 200 이고 넘기면 400 이다. */
+const COUNT_PAGE_SIZE = 200
 
 export default function EventCheckinDisplayPage() {
   const searchParams = useSearchParams()
@@ -59,15 +59,22 @@ export default function EventCheckinDisplayPage() {
 
   const refreshCounts = useCallback(async () => {
     try {
-      const paged = await fetchApplicants(apiClient, eventBoardId, {
-        page: 0,
-        size: COUNT_PAGE_SIZE,
-        status: 'APPLIED'
-      })
-      setCounts({
-        checkedIn: paged.items.filter((applicant) => applicant.checkedInAt != null).length,
-        applied: paged.meta.totalElements
-      })
+      let checkedIn = 0
+      let applied = 0
+      let page = 0
+      let hasNext = true
+      while (hasNext) {
+        const paged = await fetchApplicants(apiClient, eventBoardId, {
+          page,
+          size: COUNT_PAGE_SIZE,
+          status: 'APPLIED'
+        })
+        checkedIn += paged.items.filter((applicant) => applicant.checkedInAt != null).length
+        applied = paged.meta.totalElements
+        page += 1
+        hasNext = page * COUNT_PAGE_SIZE < applied
+      }
+      setCounts({ checkedIn, applied })
     } catch {
       // 카운트는 곁다리다. 실패해도 QR 을 계속 띄운다.
     }

@@ -44,7 +44,13 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
       {
         href: '/dashboard/landing',
         title: '온보딩 관리',
-        description: '온보딩 화면의 문구, 사진, 모집 일정을 수정하고 발행합니다.',
+        description: '온보딩 화면의 문구와 사진을 수정하고 발행합니다.',
+        minRoleRank: 3
+      },
+      {
+        href: '/dashboard/recruit',
+        title: '모집 관리',
+        description: '모집 일정과 차수, 지원서 질문, 회비·면접 안내를 수정합니다.',
         minRoleRank: 3
       }
     ]
@@ -69,13 +75,25 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
         href: '/dashboard/core/application',
         title: 'Core 지원서',
         description: '코어 지원서를 열람하고 합격/불합격을 처리합니다.',
-        minRoleRank: 2
+        minRoleRank: 3
       },
       {
         href: '/dashboard/core/attendance',
         title: 'Core 출석',
         description: '코어 출석 현황을 조회하고 lead 이상은 출석을 기록합니다.',
         minRoleRank: 2
+      },
+      {
+        href: '/dashboard/semesters',
+        title: '지난 학기 명단',
+        description: '보관된 지난 학기의 부원과 운영진 명단을 조회합니다.',
+        minRoleRank: 2
+      },
+      {
+        href: '/dashboard/semesters/transition',
+        title: '학기 전환',
+        description: '멤버 처리, 운영진 이동, 데이터 정리를 한 번에 하고 새 학기를 엽니다.',
+        minRoleRank: 4
       },
       {
         href: '/dashboard/homecoming',
@@ -155,7 +173,7 @@ const ROLE_RANK: Record<string, number> = {
 const ROLE_LABEL: Record<number, string> = {
   2: 'CORE 이상',
   3: 'LEAD 이상',
-  4: 'ORGANIZER · HR'
+  4: 'ORGANIZER 이상'
 }
 
 /** 권한 기준 셀렉트에 세울 후보. 내 등급 이하만 남긴다. */
@@ -364,7 +382,9 @@ export default function DashboardIndexPage() {
                       </span>
                       <span className="flex items-center gap-2.5 whitespace-nowrap">
                         <span className="rounded-full bg-admin-tag px-2.5 py-1 text-[11px] tracking-[0.04em] text-admin-tag-ink mobile:hidden">
-                          {ROLE_LABEL[item.minRoleRank] ?? ''}
+                          {item.teams
+                            ? `ORGANIZER · ${item.teams.join(' · ')}`
+                            : (ROLE_LABEL[item.minRoleRank] ?? '')}
                         </span>
                         <span aria-hidden="true" className="text-[15px] text-admin-accent">
                           →

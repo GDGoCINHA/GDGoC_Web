@@ -1,9 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubFixRequestSection } from '@/components/club/ClubFixRequestSection'
@@ -34,6 +35,7 @@ const SMALL = 'px-4 py-2 text-[13px]'
 
 /** 리더 관리 화면. 신청 처리·멤버(A), 출석 수정 요청(B). 리더가 아니면 서버가 403. */
 export default function ClubManagePage() {
+  const router = useRouter()
   const searchParams = useSearchParams()
   const clubId = Number(searchParams.get('id') ?? 0)
   const { apiClient } = useAuthenticatedApi()
@@ -42,7 +44,7 @@ export default function ClubManagePage() {
   const [members, setMembers] = useState<ClubMember[]>([])
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const { pending, busy, run } = useAction()
 
   const load = useCallback(() => {
     if (!clubId) return
@@ -77,17 +79,37 @@ export default function ClubManagePage() {
       .catch(() => setNextScheduleId(null))
   }, [apiClient, clubId])
 
-  const run = async (action: () => Promise<void>, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return
-    setBusy(true)
-    try {
-      await action()
-      load()
-    } catch (err) {
-      window.alert(readClubError(err))
-    } finally {
-      setBusy(false)
+  const act = (
+    key: string,
+    action: () => Promise<void>,
+    { confirm, success }: { confirm?: string; success: string }
+  ) => {
+    if (confirm && !window.confirm(confirm)) return
+    void run(
+      key,
+      async () => {
+        await action()
+        load()
+      },
+      { success }
+    )
+  }
+
+  const handOver = (member: ClubMember) => {
+    if (
+      !window.confirm(`${member.name} 님에게 리더를 넘길까요? 넘기면 관리 화면을 쓸 수 없어요.`)
+    ) {
+      return
     }
+    void run(
+      `leader-${member.memberId}`,
+      async () => {
+        await handOverLeader(apiClient, clubId, member.userId)
+        // 넘긴 뒤에는 리더가 아니라 이 화면이 403 이다.
+        router.replace(`/club/detail/?id=${clubId}`)
+      },
+      { success: `${member.name} 님에게 리더를 넘겼어요.` }
+    )
   }
 
   // 이미 열린 뒤(리더를 넘긴 직후 등)에는 화면을 통째로 바꾸지 않는다.
@@ -171,11 +193,15 @@ export default function ClubManagePage() {
             <button
               type="button"
               disabled={busy}
+              aria-busy={pending === 'recruit'}
               onClick={() =>
-                run(() =>
-                  updateClub(apiClient, clubId, {
-                    recruitStatus: recruiting ? 'CLOSED' : 'RECRUITING'
-                  })
+                act(
+                  'recruit',
+                  () =>
+                    updateClub(apiClient, clubId, {
+                      recruitStatus: recruiting ? 'CLOSED' : 'RECRUITING'
+                    }),
+                  { success: recruiting ? '모집을 마감했어요.' : '모집을 다시 열었어요.' }
                 )
               }
               className={cn(DUSK_GHOST_BUTTON, SMALL)}
@@ -208,10 +234,15 @@ export default function ClubManagePage() {
                 <button
                   type="button"
                   disabled={busy}
+                  aria-busy={pending === `reject-${applicant.memberId}`}
                   onClick={() =>
-                    run(
+                    act(
+                      `reject-${applicant.memberId}`,
                       () => handleClubMember(apiClient, clubId, applicant.memberId, 'reject'),
-                      `${applicant.name} 님의 신청을 거절할까요?`
+                      {
+                        confirm: `${applicant.name} 님의 신청을 거절할까요?`,
+                        success: `${applicant.name} 님의 신청을 거절했어요.`
+                      }
                     )
                   }
                   className={cn(DUSK_GHOST_BUTTON, SMALL)}
@@ -221,8 +252,13 @@ export default function ClubManagePage() {
                 <button
                   type="button"
                   disabled={busy}
+                  aria-busy={pending === `approve-${applicant.memberId}`}
                   onClick={() =>
-                    run(() => handleClubMember(apiClient, clubId, applicant.memberId, 'approve'))
+                    act(
+                      `approve-${applicant.memberId}`,
+                      () => handleClubMember(apiClient, clubId, applicant.memberId, 'approve'),
+                      { success: `${applicant.name} 님을 멤버로 승인했어요.` }
+                    )
                   }
                   className={cn(DUSK_PRIMARY_BUTTON, SMALL)}
                 >
@@ -267,13 +303,8 @@ export default function ClubManagePage() {
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() =>
-                        run(async () => {
-                          await handOverLeader(apiClient, clubId, member.userId)
-                          // 넘긴 뒤에는 리더가 아니라 이 화면이 403 이다.
-                          window.location.assign(`/club/detail/?id=${clubId}`)
-                        }, `${member.name} 님에게 리더를 넘길까요? 넘기면 관리 화면을 쓸 수 없어요.`)
-                      }
+                      aria-busy={pending === `leader-${member.memberId}`}
+                      onClick={() => handOver(member)}
                       className={cn(DUSK_GHOST_BUTTON, 'min-h-9 px-3 py-1 text-xs')}
                     >
                       리더 넘기기
@@ -281,10 +312,15 @@ export default function ClubManagePage() {
                     <button
                       type="button"
                       disabled={busy}
+                      aria-busy={pending === `kick-${member.memberId}`}
                       onClick={() =>
-                        run(
+                        act(
+                          `kick-${member.memberId}`,
                           () => handleClubMember(apiClient, clubId, member.memberId, 'kick'),
-                          `${member.name} 님을 내보낼까요?`
+                          {
+                            confirm: `${member.name} 님을 내보낼까요?`,
+                            success: `${member.name} 님을 내보냈어요.`
+                          }
                         )
                       }
                       className={cn(DUSK_DANGER_BUTTON, 'min-h-9 px-3 py-1 text-xs')}

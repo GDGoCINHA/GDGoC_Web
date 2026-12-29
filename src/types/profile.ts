@@ -1,8 +1,23 @@
+import type { RecruitFormAnswer } from '@/types/recruitForm'
+import type { CurrentSemester } from '@/types/semester'
+
 export type UserRoleValue = 'GUEST' | 'MEMBER' | 'CORE' | 'LEAD' | 'ORGANIZER' | 'ADMIN'
 
 export type TeamValue = 'HQ' | 'HR' | 'PR_DESIGN' | 'TECH' | 'BD' | null
 
 export type MembershipStatusValue = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+/** 활동한 학기와 그때의 역할·팀. */
+export interface ActivitySemester extends CurrentSemester {
+  role: UserRoleValue
+  team?: TeamValue
+}
+
+/** 완주한 소모임. 지난 학기 소모임은 운영진만 열람하므로 이름과 기수만 온다. */
+export interface CompletedClub {
+  name: string
+  termName: string
+}
 
 export interface UserProfile {
   id: number
@@ -15,6 +30,11 @@ export interface UserProfile {
   team: TeamValue
   membershipStatus: MembershipStatusValue
   image: string | null
+  /** 최신 학기가 먼저 온다. */
+  activitySemesters?: ActivitySemester[]
+  completedClubs?: CompletedClub[]
+  /** 지난 학기 부원이 이번 학기에 아직 지원하지 않았을 때만 온다. */
+  reapplySemester?: CurrentSemester | null
 }
 
 export interface UpdateProfilePayload {
@@ -23,18 +43,30 @@ export interface UpdateProfilePayload {
   phoneNumber: string
 }
 
-export type ApplicationStatusValue = 'SUBMITTED' | 'IN_REVIEW' | 'ACCEPTED' | 'REJECTED'
+export type ApplicationStatusValue =
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'INTERVIEW'
+  | 'ACCEPTED'
+  | 'REJECTED'
 
 export interface MyCoreApplication {
   applicationId: number
   session: string
+  round: number
   team: string
   resultStatus: ApplicationStatusValue
+  /** 서류를 통과했는지. 불합격이 서류에서인지 면접 뒤인지 가른다. */
+  documentPassed: boolean
+  interviewAt: string | null
+  interviewLocation: string | null
+  interviewNotice: string | null
 }
 
 export interface MyCoreApplicationDetail {
   applicationId: number
   session: string
+  round: number
   snapshot: {
     name: string
     studentId: string
@@ -43,10 +75,7 @@ export interface MyCoreApplicationDetail {
     email: string
   }
   team: string
-  motivation: string
-  wish: string
-  strengths: string
-  pledge: string
+  formAnswers: RecruitFormAnswer[]
   fileUrls: string[]
   resultStatus: ApplicationStatusValue
   createdAt: string
@@ -79,5 +108,7 @@ export interface MyMemberApplication {
   isPayed: boolean
   createdAt: string
   updatedAt: string
+  /** 증빙 파일만 여기서 읽는다. 질문의 답은 `formAnswers` 에 있다. */
   answers: { answers: MemberApplicationAnswer[] } | null
+  formAnswers: RecruitFormAnswer[]
 }

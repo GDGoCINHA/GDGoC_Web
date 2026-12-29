@@ -1,20 +1,27 @@
 'use client'
 
-import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import { GdgLogo } from '@/components/ui/design-system'
 import { RecruitTypeRow } from '@/components/recruit/RecruitTypeRow'
+import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
 import { useRecruitMemberPeriod } from '@/hooks/useRecruitMemberPeriod'
+import { useRecruitSemester } from '@/hooks/useRecruitSemester'
 import {
-  CORE_SCHEDULE,
   formatKoreanDateShort,
-  formatKoreanPeriodShort
+  formatKoreanPeriodShort,
+  UNDECIDED_TEXT
 } from '@/constant/recruitSchedule'
 
 export default function RecruitSelect() {
-  const { semesterLabel } = useLandingContent()
+  const { core: coreSemester, member: memberSemester } = useRecruitSemester()
   const { period, failed } = useRecruitCorePeriod()
   const { period: memberPeriod, failed: memberFailed } = useRecruitMemberPeriod()
+
+  // 운영진은 학기를 전환하기 전에 다음 학기 모집을 먼저 연다. 제목에는 앞선 학기를 쓰고,
+  // 부원 모집 학기가 그와 다르면 부원 줄에 따로 적는다.
+  const semesterLabel = coreSemester > memberSemester ? coreSemester : memberSemester
+  const memberSemesterNote =
+    memberSemester && memberSemester !== semesterLabel ? `${memberSemester}학기` : null
 
   // 조회에 실패하면 열어둔다. 제출은 서버가 최종 판정하므로 안전하다.
   const coreUnknown = failed || !period
@@ -28,16 +35,17 @@ export default function RecruitSelect() {
         : '모집 마감'
   const corePeriodText = period
     ? formatKoreanPeriodShort(period.openAt, period.closeAt)
-    : formatKoreanPeriodShort(CORE_SCHEDULE.fallbackOpenAt, CORE_SCHEDULE.fallbackCloseAt)
+    : UNDECIDED_TEXT
 
-  // 부원은 코어와 달리 상시 모집이다. 서버 close-at 이 학기 말까지 열려 있어 그 값을
-  // 띠에 그대로 그리면 '8. 17. ~ 1. 31.' 로 나온다. 날짜를 아예 달지 않고 상태 판정에만 쓴다.
+  // 상시 모집이면 상태 문구가 이미 그렇게 말하므로 띠에 기간을 따로 달지 않는다.
+  const memberRecruit = useMemberRecruit()
+  const memberOpenLabel = memberRecruit.always ? '상시 모집 중' : '모집중'
   const memberUnknown = memberFailed || !memberPeriod
   const memberOpen = memberUnknown || memberPeriod.status === 'OPEN'
   const memberStatusLabel = memberUnknown
-    ? '상시 모집 중'
+    ? memberOpenLabel
     : memberPeriod.status === 'OPEN'
-      ? '상시 모집 중'
+      ? memberOpenLabel
       : memberPeriod.status === 'BEFORE_OPEN'
         ? `${formatKoreanDateShort(memberPeriod.openAt)} 오픈`
         : '모집 마감'
@@ -67,7 +75,10 @@ export default function RecruitSelect() {
         <RecruitTypeRow
           index="02"
           title="Member"
-          subtitle="부원 · 면접 없이 지원서로 합류"
+          subtitle={['부원', memberSemesterNote, memberRecruit.joinNote]
+            .filter(Boolean)
+            .join(' · ')}
+          period={memberRecruit.always ? undefined : memberRecruit.period}
           href="/recruit/member"
           statusLabel={memberStatusLabel}
           isOpen={memberOpen}
@@ -76,7 +87,7 @@ export default function RecruitSelect() {
       </div>
 
       <p className="mt-7 text-[13px] leading-[1.8] text-dusk-ink-800">
-        ※ 부원은 학기 중 상시 모집입니다. 실제 지원 가능 여부는 서버에서 판정합니다.
+        ※ {memberRecruit.scheduleNote} 실제 지원 가능 여부는 서버에서 판정합니다.
       </p>
     </main>
   )

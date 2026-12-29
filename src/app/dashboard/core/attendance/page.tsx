@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { saveBlob } from '@/utils/saveBlob'
+import { toast } from '@/lib/toast'
 import { readClubError } from '@/services/club/clubClient'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
@@ -29,11 +31,18 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
+import { CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
+import { fetchCurrentSemester } from '@/services/semester/semesterClient'
+import type { SemesterCode } from '@/types/semester'
+import { formatSemesterLabel, semestersUpTo } from '@/utils/semester'
 
 type AttendanceStatus = 'PRESENT' | 'LATE' | 'PRE_ARRANGED' | 'ABSENT'
 
 type DateListResponse = {
   dates?: string[]
+  semester?: SemesterCode
+  /** 지난 학기면 false. 날짜와 출석을 고칠 수 없다. */
+  editable?: boolean
 }
 
 type TeamMember = {
@@ -135,7 +144,12 @@ const HEADER_LINKS = [
 const SIBLING_SCREENS = [
   { label: 'Users', href: '/dashboard/users' },
   { label: 'Members', href: '/dashboard/members' },
-  { label: 'Core 지원서', href: '/dashboard/core/application' }
+  { label: '학기 관리', href: '/dashboard/semesters' },
+  {
+    label: 'Core 지원서',
+    href: '/dashboard/core/application',
+    minRole: CORE_APPLICATION_MIN_ROLE
+  }
 ]
 
 const formatDate = (value?: string | null) => {
@@ -176,7 +190,12 @@ export default function DashboardCoreAttendancePage() {
   const myRole = user?.userRole ?? 'GUEST'
   const myTeam = user?.team ?? null
   const myRoleRank = ROLE_RANK[myRole] ?? 0
-  const canManageAttendance = myRoleRank >= ROLE_RANK.LEAD
+
+  const [currentSemester, setCurrentSemester] = useState<SemesterCode | null>(null)
+  /** null 이면 서버가 정한 현재 학기 */
+  const [semester, setSemester] = useState<SemesterCode | null>(null)
+  const [editable, setEditable] = useState(true)
+  const canManageAttendance = myRoleRank >= ROLE_RANK.LEAD && editable
   const canSelectTeam = myRoleRank >= ROLE_RANK.ORGANIZER || (myRole === 'LEAD' && myTeam === 'HR')
 
   const [dates, setDates] = useState<string[]>([])
@@ -206,14 +225,18 @@ export default function DashboardCoreAttendancePage() {
 
     try {
       const [datesResponse, teamsResponse] = await Promise.all([
-        apiClient.get('/core-attendance/meetings'),
+        apiClient.get('/core-attendance/meetings', {
+          params: semester ? { semester } : undefined
+        }),
         apiClient.get('/core-attendance/meetings/teams')
       ])
 
-      const nextDates = unwrapApiResponse<DateListResponse>(datesResponse.data)?.dates ?? []
+      const dateList = unwrapApiResponse<DateListResponse>(datesResponse.data)
+      const nextDates = dateList?.dates ?? []
       const nextTeams = unwrapApiResponse<TeamResponse[]>(teamsResponse.data) ?? []
 
       setDates(nextDates)
+      setEditable(dateList?.editable ?? true)
       setTeams(nextTeams)
       setSelectedDate((prev) => {
         if (prev && nextDates.includes(prev)) return prev
@@ -234,7 +257,14 @@ export default function DashboardCoreAttendancePage() {
     } finally {
       setLoading(false)
     }
-  }, [apiClient, canSelectTeam, myTeam])
+  }, [apiClient, canSelectTeam, myTeam, semester])
+
+  useEffect(() => {
+    // 학기 목록은 보조 정보다. 못 받으면 현재 학기만 보여 준다.
+    fetchCurrentSemester(apiClient)
+      .then(({ code }) => setCurrentSemester(code))
+      .catch(() => setCurrentSemester(null))
+  }, [apiClient])
 
   const fetchAttendanceData = useCallback(
     async (date: string) => {
@@ -345,9 +375,9 @@ export default function DashboardCoreAttendancePage() {
       }
 
       await fetchAttendanceData(selectedDate)
-      alert('출석 현황을 저장했습니다.')
+      toast.success('출석 현황을 저장했습니다.')
     } catch (e: any) {
-      alert(e?.response?.data?.message || '출석 저장에 실패했습니다.')
+      toast.error(readClubError(e, '출석 저장에 실패했습니다.'))
     } finally {
       setSaving(false)
     }
@@ -361,8 +391,9 @@ export default function DashboardCoreAttendancePage() {
       await apiClient.post('/core-attendance/meetings', { date: newDate })
       await fetchBaseData()
       setSelectedDate(newDate)
+      toast.success(`${newDate} 일정을 추가했습니다.`)
     } catch (e: any) {
-      alert(e?.response?.data?.message || '출석 일정을 추가하지 못했습니다.')
+      toast.error(readClubError(e, '출석 일정을 추가하지 못했습니다.'))
     } finally {
       setCreating(false)
     }
@@ -370,14 +401,20 @@ export default function DashboardCoreAttendancePage() {
 
   const handleDeleteDate = async () => {
     if (!selectedDate || !canManageAttendance) return
-    if (!window.confirm(`${selectedDate} 출석 일정을 삭제할까요?`)) return
+    if (
+      !window.confirm(
+        `${selectedDate} 출석 일정을 삭제할까요?\n이 날짜에 기록한 출석도 함께 지워지고 되돌릴 수 없습니다.`
+      )
+    )
+      return
 
     setDeleting(true)
     try {
       await apiClient.delete(`/core-attendance/meetings/${selectedDate}`)
       await fetchBaseData()
+      toast.success(`${selectedDate} 일정을 삭제했습니다.`)
     } catch (e: any) {
-      alert(e?.response?.data?.message || '출석 일정을 삭제하지 못했습니다.')
+      toast.error(readClubError(e, '출석 일정을 삭제하지 못했습니다.'))
     } finally {
       setDeleting(false)
     }
@@ -393,16 +430,10 @@ export default function DashboardCoreAttendancePage() {
         }
 
         const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const anchor = document.createElement('a')
-        anchor.href = url
-        anchor.download = filename
-        document.body.appendChild(anchor)
-        anchor.click()
-        anchor.remove()
-        window.URL.revokeObjectURL(url)
+        saveBlob(blob, filename)
+        toast.success('CSV 를 내려받았습니다.')
       } catch (err) {
-        alert(readClubError(err, 'CSV 다운로드에 실패했습니다.'))
+        toast.error(readClubError(err, 'CSV 다운로드에 실패했습니다.'))
       } finally {
         setDownloading(null)
       }
@@ -421,6 +452,11 @@ export default function DashboardCoreAttendancePage() {
     { label: '결석', value: summary?.absent ?? 0, tone: STATUS_META.ABSENT.badgeClassName }
   ]
 
+  const matrixQuery = new URLSearchParams({
+    ...(effectiveTeamParam ? { team: effectiveTeamParam } : {}),
+    ...(semester ? { semester } : {})
+  }).toString()
+
   if (forbidden) return <ForbiddenScreen />
 
   return (
@@ -435,9 +471,11 @@ export default function DashboardCoreAttendancePage() {
         <div data-admin-reveal className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className={ADMIN_TITLE}>코어 출석</h1>
           <span className="break-keep text-[13px] text-admin-ink-dim">
-            {canManageAttendance
-              ? 'Lead 이상은 출석 상태를 기록할 수 있습니다.'
-              : 'Core 권한은 조회만 가능합니다.'}
+            {!editable
+              ? '보관된 학기입니다. 그때 명단으로 보여주며 고칠 수 없습니다.'
+              : canManageAttendance
+                ? 'Lead 이상은 출석 상태를 기록할 수 있습니다.'
+                : 'Core 권한은 조회만 가능합니다.'}
           </span>
         </div>
 
@@ -445,6 +483,25 @@ export default function DashboardCoreAttendancePage() {
 
         {/* 날짜 · 범위 · 내려받기 — 표를 보기 전에 정하는 것들이라 한 줄에 모은다 */}
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
+          {currentSemester ? (
+            <label className={ADMIN_PILL}>
+              <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">학기</span>
+              <select
+                value={semester ?? currentSemester}
+                onChange={(e) => {
+                  const next = e.target.value as SemesterCode
+                  setSemester(next === currentSemester ? null : next)
+                }}
+                className={ADMIN_PILL_SELECT}
+              >
+                {semestersUpTo(currentSemester).map((code) => (
+                  <option key={code} value={code} className={ADMIN_OPTION}>
+                    {formatSemesterLabel(code)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label className={ADMIN_PILL}>
             <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">팀</span>
             {canSelectTeam ? (
@@ -472,6 +529,7 @@ export default function DashboardCoreAttendancePage() {
           <button
             type="button"
             disabled={!selectedDate || downloading !== null}
+            aria-busy={downloading === 'daily'}
             onClick={() =>
               selectedDate
                 ? downloadCsv(
@@ -490,12 +548,11 @@ export default function DashboardCoreAttendancePage() {
           <button
             type="button"
             disabled={downloading !== null}
+            aria-busy={downloading === 'matrix'}
             onClick={() =>
               downloadCsv(
-                `/core-attendance/meetings/summary.csv${
-                  effectiveTeamParam ? `?team=${effectiveTeamParam}` : ''
-                }`,
-                'attendance-summary.csv',
+                `/core-attendance/meetings/summary.csv${matrixQuery ? `?${matrixQuery}` : ''}`,
+                `attendance-summary${semester ? `-${semester}` : ''}.csv`,
                 'matrix'
               )
             }
@@ -537,6 +594,7 @@ export default function DashboardCoreAttendancePage() {
               />
               <button
                 type="button"
+                aria-busy={creating}
                 onClick={handleCreateDate}
                 disabled={creating || !newDate}
                 className={ADMIN_GHOST_BUTTON}
@@ -545,6 +603,7 @@ export default function DashboardCoreAttendancePage() {
               </button>
               <button
                 type="button"
+                aria-busy={deleting}
                 onClick={handleDeleteDate}
                 disabled={deleting || !selectedDate}
                 className="whitespace-nowrap rounded-full border border-signal-err px-[18px] py-2 text-[13px] text-signal-err transition-colors duration-200 hover:bg-signal-err/10 disabled:cursor-not-allowed disabled:opacity-40"
@@ -618,6 +677,7 @@ export default function DashboardCoreAttendancePage() {
             {canManageAttendance ? (
               <button
                 type="button"
+                aria-busy={saving}
                 onClick={handleSaveAttendance}
                 disabled={!selectedDate || !attendanceDirty || saving}
                 className={ADMIN_ACCENT_BUTTON}

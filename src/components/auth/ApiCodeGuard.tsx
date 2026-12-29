@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { AuthorizedFetchProvider } from '@/context/AuthorizedFetchProvider'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
+import { isRefreshRejected } from '@/lib/auth/refreshFailure'
 import Loader from '@/components/ui/common/Loader'
 import { DUSK_GHOST_BUTTON, DUSK_PRIMARY_BUTTON } from '@/components/ui/dusk/DuskForm'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
@@ -19,14 +20,15 @@ type GuardState = 'checking' | 'allowed' | 'forbidden' | 'error' | 'login'
 /**
  * 권한 확인 실패를 화면으로 나눈다.
  *
- * 로그인으로 보내는 것은 401·토큰 없음·토큰 갱신 실패뿐이다. 로그인 화면은 로그인된 사용자를
+ * 로그인으로 보내는 것은 401·토큰 없음·토큰 갱신 거절뿐이다. 로그인 화면은 로그인된 사용자를
  * 곧바로 되돌려 보내므로, 그 밖의 실패까지 보내면 가드와 로그인 사이를 끝없이 오간다.
  */
 const resolveFailure = (error: unknown, url: string): GuardState => {
   if (isPermissionDenied(error)) return 'forbidden'
 
-  // 갱신 요청의 실패도 이리로 온다. 확인 요청 자신의 실패만 오류 화면으로 가른다.
+  // 갱신 요청의 실패도 이리로 온다. 거절이 아니면 로그인이 남아 있으므로 오류 화면으로 가른다.
   const isOwnRequest = axios.isAxiosError(error) && error.config?.url === url
+  if (!isOwnRequest && !isRefreshRejected(error)) return 'error'
   return isOwnRequest && error.response?.status !== 401 ? 'error' : 'login'
 }
 

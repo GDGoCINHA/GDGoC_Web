@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
@@ -34,8 +35,8 @@ export default function FreeBoardTrashPage() {
   // 복원하면 그 행이 목록에서 빠져야 하므로 다시 읽는다.
   const [reloadKey, setReloadKey] = useState(0)
 
-  // 서버와 같은 경계다. MEMBER 이상이면 열리고, ORGANIZER 미만에게는 서버가 자기 글만 준다.
-  const canOpen = hasAtLeast(user?.userRole, 'MEMBER')
+  // 서버와 같은 경계다. 로그인하면 열리고, ORGANIZER 미만에게는 서버가 자기 글만 준다.
+  const canOpen = Boolean(user)
 
   useEffect(() => {
     if (!canOpen) return
@@ -69,9 +70,10 @@ export default function FreeBoardTrashPage() {
       setRestoringId(id)
       try {
         await restoreFreePost(apiClient, id)
+        toast.success('글을 복원했습니다.')
         setReloadKey((key) => key + 1)
       } catch (err) {
-        alert(readClubError(err, '복원에 실패했습니다.'))
+        toast.error(readClubError(err, '복원에 실패했습니다.'))
       } finally {
         setRestoringId(null)
       }
@@ -96,7 +98,8 @@ export default function FreeBoardTrashPage() {
         <button
           type="button"
           onClick={() => handleRestore(item.id)}
-          disabled={restoringId === item.id}
+          disabled={restoringId !== null}
+          aria-busy={restoringId === item.id}
           className="whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-4 py-1.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-50"
         >
           {restoringId === item.id ? '복원 중' : '복원'}
@@ -108,9 +111,6 @@ export default function FreeBoardTrashPage() {
   if (forbidden) return <ForbiddenScreen />
 
   if (!canOpen) {
-    // 비로그인은 권한 부족이 아니다. 정적 HTML 도 user 없이 그려지므로 403 화면이 깜빡이지 않게 가른다.
-    if (user) return <ForbiddenScreen />
-
     return (
       <main className="min-h-screen px-6 py-16 text-center">
         <p className="text-base text-dusk-ink-600">로그인이 필요합니다.</p>

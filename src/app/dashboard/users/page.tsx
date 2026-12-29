@@ -1,15 +1,18 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
 
+import { readClubError } from '@/services/club/clubClient'
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
+import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import Loader from '@/components/ui/common/Loader'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
 
 type UserSummary = {
   id: number
@@ -70,7 +73,12 @@ const HEADER_LINKS = [
 /** 같은 카테고리(멤버 · 지원)의 형제 화면만 노출한다. 허브의 그룹 구성과 같다. */
 const SIBLING_SCREENS = [
   { label: 'Members', href: '/dashboard/members' },
-  { label: 'Core 지원서', href: '/dashboard/core/application' }
+  { label: '학기 관리', href: '/dashboard/semesters' },
+  {
+    label: 'Core 지원서',
+    href: '/dashboard/core/application',
+    minRole: CORE_APPLICATION_MIN_ROLE
+  }
 ]
 
 const isTeamAssignableRole = (role: string) => role === 'CORE' || role === 'LEAD'
@@ -98,6 +106,7 @@ export default function DashboardUsersPage() {
   const [totalElements, setTotalElements] = useState(0)
   const [drafts, setDrafts] = useState<Record<number, UserDraft>>({})
   const [savingUserId, setSavingUserId] = useState<number | null>(null)
+  const [savingAll, setSavingAll] = useState(false)
 
   const fetchUsers = useCallback(async () => {
     setLoading(true)
@@ -247,9 +256,9 @@ export default function DashboardUsersPage() {
     })
   }
 
-  const handleSave = async (target: UserSummary) => {
-    if (!canEditTarget(target)) return
-    if (!hasChanges(target)) return
+  /** 저장했는지 돌려준다. 실패는 여기서 알리고, 성공 안내는 부른 쪽이 한다. */
+  const save = async (target: UserSummary): Promise<boolean> => {
+    if (!canEditTarget(target) || !hasChanges(target)) return false
 
     const draft = getDraft(target)
     const payload = {
@@ -265,22 +274,32 @@ export default function DashboardUsersPage() {
           item.id === target.id ? { ...item, userRole: payload.role, team: payload.team } : item
         )
       )
+      return true
     } catch (e: any) {
-      setError(e?.response?.data?.message || '유저 권한/팀 수정에 실패했습니다.')
+      toast.error(`${target.name} 님: ${readClubError(e, '권한·팀을 바꾸지 못했습니다.')}`)
       setDrafts((prev) => ({
         ...prev,
         [target.id]: { userRole: target.userRole, team: target.team }
       }))
+      return false
     } finally {
       setSavingUserId((prev) => (prev === target.id ? null : prev))
     }
   }
 
+  const handleSave = async (target: UserSummary) => {
+    if (await save(target)) toast.success(`${target.name} 님의 권한·팀을 저장했습니다.`)
+  }
+
   /** 순차 저장. 한 건이 실패해도 나머지는 계속 간다 — 실패분만 드래프트가 되돌아온다. */
   const handleSaveAll = async () => {
+    setSavingAll(true)
+    let saved = 0
     for (const target of dirtyUsers) {
-      await handleSave(target)
+      if (await save(target)) saved += 1
     }
+    setSavingAll(false)
+    if (saved > 0) toast.success(`${saved}명의 권한·팀을 저장했습니다.`)
   }
 
   const runSearch = () => {
@@ -308,21 +327,7 @@ export default function DashboardUsersPage() {
           </span>
         </div>
 
-        <div data-admin-reveal className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 whitespace-nowrap text-[13px] text-admin-ink-dim">멤버 · 지원</span>
-          <span className="whitespace-nowrap rounded-full border border-admin-line-current px-3.5 py-1.5 text-[13px] text-admin-ink">
-            Users
-          </span>
-          {SIBLING_SCREENS.map((screen) => (
-            <Link
-              key={screen.href}
-              href={screen.href}
-              className="whitespace-nowrap rounded-full border border-admin-line px-3.5 py-1.5 text-[13px] text-admin-ink-muted transition-colors duration-[250ms] hover:border-admin-accent hover:text-admin-ink"
-            >
-              {screen.label}
-            </Link>
-          ))}
-        </div>
+        <AdminCategoryNav category="멤버 · 지원" current="Users" siblings={SIBLING_SCREENS} />
 
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
           <label className="flex min-w-0 flex-1 basis-[300px] items-center gap-2.5 rounded-full border border-admin-line bg-admin-card px-4 py-2.5 shadow-admin transition duration-[250ms] focus-within:border-admin-accent focus-within:shadow-admin-ring">
@@ -392,7 +397,8 @@ export default function DashboardUsersPage() {
             <button
               type="button"
               onClick={() => void handleSaveAll()}
-              disabled={savingUserId !== null}
+              disabled={savingAll || savingUserId !== null}
+              aria-busy={savingAll}
               className="whitespace-nowrap rounded-full bg-admin-accent px-5 py-2.5 text-[14px] font-medium text-admin-accent-ink transition-colors duration-200 hover:bg-admin-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               변경 {dirtyUsers.length}건 저장
@@ -525,7 +531,8 @@ export default function DashboardUsersPage() {
                         {dirty ? (
                           <button
                             type="button"
-                            disabled={isSaving}
+                            disabled={savingAll || savingUserId !== null}
+                            aria-busy={isSaving}
                             onClick={() => void handleSave(user)}
                             className="whitespace-nowrap rounded-full bg-admin-accent px-[18px] py-2 text-[13px] font-medium text-admin-accent-ink transition-colors duration-200 hover:bg-admin-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                           >

@@ -31,6 +31,10 @@ export type LandingHero = {
   titleTail: string
   description: string
   ctaNote: string
+  /** 첫 화면의 모집 문구. 학기까지 직접 적는다. 예: 2027-1 부원 모집 중. 비우면 숨긴다. */
+  recruitStatus: string
+  /** 모집 문구 옆의 보조 문구. 예: 학기 중 상시 모집. 비우면 숨긴다. */
+  recruitNote: string
 }
 
 /**
@@ -95,7 +99,10 @@ export type LandingContentDocument = {
   hackathons: LandingHackathon[]
   faqs: LandingFaq[]
   contact: LandingContact
-  /** 히어로 배지에 붙는 학기 표기. 예: `2026-2`. */
+  /**
+   * 예전에 지원 화면 제목에 붙이던 학기 표기. 이제 `useRecruitSemester` 가 실제 모집 학기를 쓴다.
+   * 서버가 필수로 받고, 첫 화면 모집 문구가 없는 예전 문서를 읽을 때 필요해 남겨 둔다.
+   */
   semesterLabel: string
 }
 

@@ -3,7 +3,7 @@
 import type { AxiosInstance } from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 
-import { readClubError } from '@/services/club/clubClient'
+import { useAction } from '@/hooks/useAction'
 import { useAuth } from '@/hooks/useAuth'
 import {
   createFreeComment,
@@ -11,6 +11,7 @@ import {
   fetchFreeComments,
   updateFreeComment
 } from '@/services/board/freeClient'
+import { WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import type { FreeBoardComment } from '@/types/free'
 import { hasAtLeast } from '@/utils/auth/role'
 import { formatDate } from '@/utils/formatDate'
@@ -51,7 +52,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
   const [error, setError] = useState<string | null>(null)
 
   const [input, setInput] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const { pending, busy, run } = useAction()
   // 답글을 달 대상. null 이면 최상위 댓글을 쓰는 중이다.
   const [replyTo, setReplyTo] = useState<number | null>(null)
   const [replyInput, setReplyInput] = useState('')
@@ -84,55 +85,46 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), [])
 
-  const submit = useCallback(
-    async (content: string, parentId?: number) => {
-      if (!content.trim()) return
-      setSubmitting(true)
-      try {
+  const submit = (key: string, content: string, parentId?: number) => {
+    if (!content.trim()) return
+    void run(
+      key,
+      async () => {
         await createFreeComment(apiClient, postId, { content: content.trim(), parentId })
         setInput('')
         setReplyInput('')
         setReplyTo(null)
         reload()
-      } catch (err) {
-        alert(readClubError(err, '댓글 작성에 실패했습니다.'))
-      } finally {
-        setSubmitting(false)
-      }
-    },
-    [apiClient, postId, reload]
-  )
+      },
+      { success: '댓글을 등록했습니다.', failure: '댓글 작성에 실패했습니다.' }
+    )
+  }
 
-  const submitEdit = useCallback(
-    async (commentId: number) => {
-      if (!editInput.trim()) return
-      setSubmitting(true)
-      try {
+  const submitEdit = (commentId: number) => {
+    if (!editInput.trim()) return
+    void run(
+      `edit-${commentId}`,
+      async () => {
         await updateFreeComment(apiClient, commentId, editInput.trim())
         setEditingId(null)
         setEditInput('')
         reload()
-      } catch (err) {
-        alert(readClubError(err, '댓글 수정에 실패했습니다.'))
-      } finally {
-        setSubmitting(false)
-      }
-    },
-    [apiClient, editInput, reload]
-  )
+      },
+      { success: '댓글을 수정했습니다.', failure: '댓글 수정에 실패했습니다.' }
+    )
+  }
 
-  const remove = useCallback(
-    async (commentId: number) => {
-      if (!window.confirm('댓글을 삭제하시겠습니까?')) return
-      try {
+  const remove = (commentId: number) => {
+    if (!window.confirm('댓글을 삭제하시겠습니까?')) return
+    void run(
+      `remove-${commentId}`,
+      async () => {
         await deleteFreeComment(apiClient, commentId)
         reload()
-      } catch (err) {
-        alert(readClubError(err, '댓글 삭제에 실패했습니다.'))
-      }
-    },
-    [apiClient, reload]
-  )
+      },
+      { success: '댓글을 삭제했습니다.', failure: '댓글 삭제에 실패했습니다.' }
+    )
+  }
 
   /** 서버 규칙(FreeBoardCommentService.requireAuthorOrOrganizer)과 같은 조건이다. */
   const canManage = (comment: FreeBoardComment): boolean => {
@@ -151,6 +143,7 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
             <div className="flex flex-wrap items-center gap-3 text-[13px] text-dusk-ink-800">
               <span className="text-dusk-ink-100">{comment.authorName}</span>
               <span>{formatDate(comment.createdAt)}</span>
+              {comment.semester.past && <WrittenSemesterTag semester={comment.semester} />}
             </div>
 
             {editingId === comment.id ? (
@@ -165,7 +158,8 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
                   <button
                     type="button"
                     onClick={() => submitEdit(comment.id)}
-                    disabled={submitting}
+                    disabled={busy || !editInput.trim()}
+                    aria-busy={pending === `edit-${comment.id}`}
                     className={SUBMIT_CLASS}
                   >
                     저장
@@ -212,6 +206,8 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
                 <button
                   type="button"
                   onClick={() => remove(comment.id)}
+                  disabled={busy}
+                  aria-busy={pending === `remove-${comment.id}`}
                   className="transition-colors hover:text-signal-err"
                 >
                   삭제
@@ -233,8 +229,9 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => submit(replyInput, comment.id)}
-                disabled={submitting}
+                onClick={() => submit(`reply-${comment.id}`, replyInput, comment.id)}
+                disabled={busy || !replyInput.trim()}
+                aria-busy={pending === `reply-${comment.id}`}
                 className={SUBMIT_CLASS}
               >
                 답글 등록
@@ -285,8 +282,9 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
           />
           <button
             type="button"
-            onClick={() => submit(input)}
-            disabled={submitting}
+            onClick={() => submit('new', input)}
+            disabled={busy || !input.trim()}
+            aria-busy={pending === 'new'}
             className={SUBMIT_CLASS}
           >
             댓글 등록

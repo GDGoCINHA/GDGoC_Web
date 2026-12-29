@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { ADMIN_ACCENT_BUTTON, ADMIN_GHOST_BUTTON } from '@/components/admin/dashboard/adminStyles'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { readClubError } from '@/services/club/clubClient'
@@ -22,6 +23,7 @@ const FIELD =
  * 기수 설정 (C 담당) — `/dashboard/club/leaders` 오른쪽 칸. 이름과 참석 비율만 있다. 활동 기간은 소모임마다 둔다.
  *
  * 맨 위(가장 최근) 기수를 고칠 수 있게 열어 두고, 「새 기수 만들기」를 누르면 빈 칸으로 바뀐다.
+ * 닫힌(지난 학기) 기수는 목록에만 남고 고칠 수 없다. 기수는 학기를 전환할 때 닫힌다.
  * 비율을 바꾸면 그 기수 모든 팀의 필요 참석 인원이 다시 계산된다.
  */
 export function ClubTermCard() {
@@ -46,7 +48,7 @@ export function ClubTermCard() {
       fetchClubTerms(apiClient)
         .then((list) => {
           setTerms(list)
-          edit(list.find((t) => t.id === focusId) ?? list[0] ?? null)
+          edit(list.find((t) => t.id === focusId) ?? list.find((t) => !t.closedAt) ?? null)
         })
         .catch((err) => setMessage(readClubError(err, '기수를 불러오지 못했어요.'))),
     [apiClient]
@@ -69,7 +71,7 @@ export function ClubTermCard() {
           ? await createClubTerm(apiClient, payload)
           : await updateClubTerm(apiClient, editingId, payload)
       await load(saved.id)
-      setMessage('저장했어요.')
+      toast.success('기수를 저장했어요.')
     } catch (err) {
       setMessage(readClubError(err))
     } finally {
@@ -93,7 +95,7 @@ export function ClubTermCard() {
             type="text"
             value={name}
             maxLength={100}
-            placeholder="예: 2026-2학기"
+            placeholder="예: 2027-1학기"
             onChange={(e) => setName(e.target.value)}
             className={FIELD}
           />
@@ -114,10 +116,11 @@ export function ClubTermCard() {
               : '1 ~ 100 사이 정수로 적어 주세요'}
           </span>
         </label>
-        {message && <p className="text-[13px] text-admin-ink-muted">{message}</p>}
+        {message && <p className="text-[13px] text-signal-err">{message}</p>}
         <button
           type="button"
           disabled={busy || !valid}
+          aria-busy={busy}
           onClick={save}
           className={cn(ADMIN_ACCENT_BUTTON, 'self-end')}
         >
@@ -128,13 +131,17 @@ export function ClubTermCard() {
         <button
           key={term.id}
           type="button"
+          disabled={!!term.closedAt}
           onClick={() => edit(term)}
           className={cn(
-            'flex justify-between px-1 pt-3 text-left text-[14px] transition-colors hover:text-admin-ink',
+            'flex justify-between px-1 pt-3 text-left text-[14px] transition-colors enabled:hover:text-admin-ink disabled:cursor-default',
             term.id === editingId ? 'text-admin-ink' : 'text-admin-ink-muted'
           )}
         >
-          <span>{term.name}</span>
+          <span>
+            {term.name}
+            {term.closedAt ? ' · 보관됨' : ''}
+          </span>
           <span>참석 비율 {Math.round(term.attendanceRatio * 100)}%</span>
         </button>
       ))}

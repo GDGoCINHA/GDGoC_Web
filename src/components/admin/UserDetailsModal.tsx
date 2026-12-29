@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { Button } from '@nextui-org/react';
 import clsx from 'clsx';
+import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView';
 import { formatMajorLabel } from '@/constant/majorOptions';
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber';
 import { openExternalUrl, toSafeExternalUrl } from '@/utils/safeUrl';
@@ -35,7 +36,7 @@ const PRIMARY_FIELD_ORDER = [
   'isPayed',
 ];
 
-const RESERVED_KEYS = new Set(['answers', 'id', 'admissionSemester', 'createdAt', 'updatedAt']);
+const RESERVED_KEYS = new Set(['answers', 'formAnswers', 'id', 'admissionSemester', 'createdAt', 'updatedAt']);
 
 const ENROLLED_CLASSIFICATION_LABELS = {
   FULL_REGISTRATION: '재학',
@@ -113,6 +114,10 @@ export default function UserDetailsModal({ user, isOpen, onClose, preventClose }
   const remainingKeys = allKeys.filter((key) => !PRIMARY_FIELD_ORDER.includes(key));
   const displayKeys = [...orderedKeys, ...remainingKeys];
 
+  const proofFileUrl = toSafeExternalUrl(
+    (user?.answers?.answers ?? []).find((answer) => answer?.inputType === 'PROOF_FILE')?.responseValue
+  );
+
   return (
     <div
       className='fixed inset-0 flex items-center justify-center p-4 z-50 bg-black/50'
@@ -149,56 +154,26 @@ export default function UserDetailsModal({ user, isOpen, onClose, preventClose }
         </table>
 
         <div className='text-white space-y-7'>
-          {(Array.isArray(user?.answers?.answers) ? user.answers.answers : []).map((answer, idx) => {
-            const questionMap = {
-              APPLY_MOTIVATION: '지원 동기',
-              LIFE_STORY: '진로 경험 & 이야기',
-              INTERESTS: '관심 분야',
-              GDG_PERIOD: 'GDG 기수',
-              ROUTE_TO_KNOW: '경로',
-              WANT_TO_GET: '얻어가고 싶은 거',
-              EXPECTED_ACTIVITY: '기대하는 활동',
-              FEEDBACK: '피드백',
-              PROOF_FILE: '재학 상태 증빙 파일',
-            };
+          {(user?.formAnswers ?? []).map((answer) => (
+            <div key={answer.questionId}>
+              <hr className='border-[#5b5b6699]' />
+              <div className={clsx(infoTextStyle)}>{answer.label}</div>
+              <div className='text-sm whitespace-pre-line'><RecruitAnswerView answer={answer} /></div>
+            </div>
+          ))}
 
-            const question = questionMap[answer?.inputType] ?? answer?.inputType ?? '질문';
-            const value = answer?.responseValue;
-            const response = Array.isArray(value) ? value.join(', ') : value;
-            const linkUrl = toSafeExternalUrl(response);
-
-            return (
-              <div key={answer?.id ?? idx}>
-                <hr className='border-[#5b5b6699]' />
-                <div className={clsx(infoTextStyle)}>{question}</div>
-                {linkUrl ? (
-                  <Button
-                    className='!bg-[#4285F4] !text-white'
-                    onPress={() => openExternalUrl(linkUrl)}
-                  >
-                    파일 열기
-                  </Button>
-                ) : (
-                  <div className='text-sm'>{response || '없음'}</div>
-                )}
-              </div>
-            );
-          })}
-
-          {[
-            ['지원 동기', user?.motivation],
-            ['원하는 업무/프로젝트/비전', user?.wish],
-            ['장점/역량', user?.strengths],
-            ['각오', user?.pledge],
-          ]
-            .filter(([, val]) => val !== undefined && val !== null && String(val).trim() !== '')
-            .map(([label, val], idx) => (
-              <div key={`core-${idx}`}>
-                <hr className='border-[#5b5b6699]' />
-                <div className={clsx(infoTextStyle)}>{label}</div>
-                <div className='text-sm whitespace-pre-line'>{val}</div>
-              </div>
-            ))}
+          {proofFileUrl && (
+            <div>
+              <hr className='border-[#5b5b6699]' />
+              <div className={clsx(infoTextStyle)}>재학 상태 증빙 파일</div>
+              <Button
+                className='!bg-[#4285F4] !text-white'
+                onPress={() => openExternalUrl(proofFileUrl)}
+              >
+                파일 열기
+              </Button>
+            </div>
+          )}
 
           {Array.isArray(user?.fileUrls) && user.fileUrls.length > 0 && (
             <div>

@@ -5,12 +5,14 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { readClubError } from '@/services/club/clubClient'
 import { AttachmentList } from '@/components/board/AttachmentList'
 import { BoardContent } from '@/components/board/BoardContent'
 import { NoticeCategoryTag } from '@/components/board/NoticeCategoryTag'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
+import { PastSemesterNotice, WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -38,11 +40,12 @@ export default function NoticeBoardDetailPage() {
    * 서버 규칙(NoticeBoardService.requireAuthorOrOrganizer)과 같은 조건이다.
    * 전에는 CORE 이상 전원에게 버튼을 띄우고 거부는 403 에 맡겼다 — 상세 응답에
    * authorId 가 없어 본인 여부를 판정할 수 없었기 때문이다. 이제 서버가 준다.
+   * 작성자라도 지금 운영진(CORE 이상)이 아니면 고칠 수 없다.
    */
   const canManage =
     detail !== null &&
     (hasAtLeast(user?.userRole, 'ORGANIZER') ||
-      (user?.id !== undefined && user.id === detail.authorId))
+      (hasAtLeast(user?.userRole, 'CORE') && user?.id !== undefined && user.id === detail.authorId))
   // 공지는 회원 전용이다. 목록과 같은 게이트를 상세에도 건다 — 링크로 직접 들어올 수 있다.
   const isLoggedIn = Boolean(user)
 
@@ -96,9 +99,10 @@ export default function NoticeBoardDetailPage() {
     setDeleting(true)
     try {
       await deleteNotice(apiClient, id)
+      toast.success('글을 삭제했습니다.')
       router.push('/board/notices/')
     } catch (err) {
-      alert(readClubError(err, '삭제에 실패했습니다.'))
+      toast.error(readClubError(err, '삭제에 실패했습니다.'))
     } finally {
       setDeleting(false)
     }
@@ -164,7 +168,8 @@ export default function NoticeBoardDetailPage() {
           <h1 className="break-keep text-[clamp(25px,3vw,38px)] font-semibold leading-[1.3] tracking-[-0.03em]">
             {detail.title}
           </h1>
-          <div className="flex flex-wrap gap-[18px] text-[13px] text-dusk-ink-800">
+          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-[13px] text-dusk-ink-800">
+            <WrittenSemesterTag semester={detail.semester} />
             <span>{detail.authorName}</span>
             <span>{formatDate(detail.createdAt)}</span>
             {/* 조회수는 서버가 상세 조회마다 +1 한다. 이 값은 이번 조회가 반영된 뒤의 수치다. */}
@@ -172,14 +177,12 @@ export default function NoticeBoardDetailPage() {
           </div>
         </div>
 
+        <PastSemesterNotice semester={detail.semester} />
+
         <BoardContent content={detail.content} />
 
         <AttachmentList attachments={detail.attachments} />
 
-        {/* 서버의 실제 규칙은 '작성자 본인 또는 ORGANIZER 이상'으로 더 좁다
-            (NoticeBoardService.requireAuthorOrOrganizer). 상세 응답이 authorId를 주지
-            않아 프론트가 '본인인가'를 판정할 수 없으므로 넓게 보여주고 거부는 서버 403에
-            맡긴다. 이 분기는 방어가 아니라 편의다. */}
         {canManage && (
           <div className="flex gap-3 border-t border-t-[rgba(240,234,228,0.10)] pt-7">
             <Link href={`/board/notices/edit?id=${detail.id}`} className={DUSK_GHOST_BUTTON}>
@@ -189,9 +192,10 @@ export default function NoticeBoardDetailPage() {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
+              aria-busy={deleting}
               className="whitespace-nowrap rounded-full border border-[rgba(196,88,74,0.6)] px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-[rgba(196,88,74,0.12)] disabled:opacity-50"
             >
-              삭제
+              {deleting ? '삭제 중...' : '삭제'}
             </button>
           </div>
         )}

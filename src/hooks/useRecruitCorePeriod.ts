@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import type { RecruitScheduleNotice } from '@/constant/recruitSchedule'
 
@@ -8,6 +8,8 @@ export type RecruitCorePeriodStatus = 'BEFORE_OPEN' | 'OPEN' | 'CLOSED'
 
 export type RecruitCorePeriod = {
   session: string
+  /** 같은 회차 안의 차수. 예전 서버에는 없으므로 없을 수 있다. */
+  round?: number
   openAt: string
   closeAt: string
   status: RecruitCorePeriodStatus
@@ -21,6 +23,11 @@ export type RecruitCorePeriod = {
  * 모집 기간은 보는 동안 바뀌는 값이 아니고, 실제 차단은 서버가 제출 시점에 한다.
  */
 let inflight: Promise<unknown> | null = null
+
+/** 관리자가 회차나 기간을 바꾼 뒤 부른다. 나눠 쓰던 응답을 버려 다음 화면이 새 값을 받는다. */
+export const resetRecruitCorePeriod = () => {
+  inflight = null
+}
 
 const load = (): Promise<unknown> => {
   inflight ??= (async () => {
@@ -49,6 +56,7 @@ export function useRecruitCorePeriod() {
   const [period, setPeriod] = useState<RecruitCorePeriod | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -60,6 +68,7 @@ export function useRecruitCorePeriod() {
         if (!payload?.status) throw new Error('status 없음')
 
         setPeriod(payload)
+        setFailed(false)
       } catch (error) {
         if (!active) return
         console.error('[코어 리크루팅] 모집 기간을 불러오지 못했습니다.', error)
@@ -74,7 +83,13 @@ export function useRecruitCorePeriod() {
     return () => {
       active = false
     }
+  }, [version])
+
+  /** 새 값을 받을 때까지 지금 값을 그대로 둔다. */
+  const reload = useCallback(() => {
+    resetRecruitCorePeriod()
+    setVersion((current) => current + 1)
   }, [])
 
-  return { period, loading, failed }
+  return { period, loading, failed, reload }
 }

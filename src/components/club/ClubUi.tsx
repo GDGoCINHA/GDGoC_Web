@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
+import { toast } from '@/lib/toast'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { KAKAO_JS_KEY, shareToKakao } from '@/lib/kakao/kakaoShare'
 import { readClubError } from '@/services/club/clubClient'
@@ -169,7 +171,7 @@ export function ReactionBar({
   const [open, setOpen] = useState(false)
   const [comments, setComments] = useState<ClubComment[] | null>(null)
   const [draft, setDraft] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { pending, busy, run } = useAction()
 
   const loadComments = useCallback(() => {
     if (targetType === undefined || targetId === undefined) return
@@ -178,49 +180,45 @@ export function ReactionBar({
         setComments(list)
         setCommentTotal(list.length)
       })
-      .catch((err) => window.alert(readClubError(err, '댓글을 불러오지 못했어요.')))
+      .catch((err) => toast.error(readClubError(err, '댓글을 불러오지 못했어요.')))
   }, [apiClient, targetType, targetId])
 
   useEffect(() => {
     if (open && comments === null) loadComments()
   }, [open, comments, loadComments])
 
-  const toggleLike = async () => {
-    if (targetType === undefined || targetId === undefined || busy) return
-    setBusy(true)
-    try {
+  const toggleLike = () => {
+    if (targetType === undefined || targetId === undefined) return
+    void run('like', async () => {
       const result = await setClubLike(apiClient, targetType, targetId, !liked)
       setLiked(result.liked)
       setLikes(result.likeCount)
-    } catch (err) {
-      window.alert(readClubError(err))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
-  const submit = async () => {
+  const submit = () => {
     if (targetType === undefined || targetId === undefined || draft.trim() === '') return
-    setBusy(true)
-    try {
-      await createClubComment(apiClient, targetType, targetId, draft.trim())
-      setDraft('')
-      loadComments()
-    } catch (err) {
-      window.alert(readClubError(err))
-    } finally {
-      setBusy(false)
-    }
+    void run(
+      'comment',
+      async () => {
+        await createClubComment(apiClient, targetType, targetId, draft.trim())
+        setDraft('')
+        loadComments()
+      },
+      { success: '댓글을 남겼어요.' }
+    )
   }
 
-  const remove = async (commentId: number) => {
+  const remove = (commentId: number) => {
     if (!window.confirm('댓글을 지울까요?')) return
-    try {
-      await deleteClubComment(apiClient, commentId)
-      loadComments()
-    } catch (err) {
-      window.alert(readClubError(err))
-    }
+    void run(
+      `remove-${commentId}`,
+      async () => {
+        await deleteClubComment(apiClient, commentId)
+        loadComments()
+      },
+      { success: '댓글을 지웠어요.' }
+    )
   }
 
   return (
@@ -230,6 +228,7 @@ export function ReactionBar({
           type="button"
           onClick={toggleLike}
           disabled={busy}
+          aria-busy={pending === 'like'}
           aria-pressed={liked}
           className={cn('min-h-9', liked ? 'text-ember' : 'text-dusk-ink-700')}
         >
@@ -260,6 +259,8 @@ export function ReactionBar({
               {comment.deletable && (
                 <button
                   type="button"
+                  disabled={busy}
+                  aria-busy={pending === `remove-${comment.id}`}
                   onClick={() => remove(comment.id)}
                   className="shrink-0 text-xs text-dusk-ink-800 hover:text-dusk-ink-100"
                 >
@@ -276,7 +277,7 @@ export function ReactionBar({
               placeholder="댓글 달기"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submit()
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit()
               }}
               className="min-h-10 min-w-0 flex-1 rounded-full border border-dusk-line bg-transparent px-4 text-sm outline-none focus:border-ember"
             />
@@ -284,6 +285,7 @@ export function ReactionBar({
               type="button"
               onClick={submit}
               disabled={busy || draft.trim() === ''}
+              aria-busy={pending === 'comment'}
               className="min-h-10 shrink-0 px-2 text-sm text-ember disabled:text-dusk-ink-800"
             >
               등록
@@ -326,7 +328,7 @@ export function KakaoShareButton({
         path: path ?? `${window.location.pathname}${window.location.search}`
       })
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : '카카오톡으로 공유하지 못했어요.')
+      toast.error(err instanceof Error ? err.message : '카카오톡으로 공유하지 못했어요.')
     }
   }
   const hint = disabled ? '카카오톡 공유가 아직 설정되지 않았어요' : undefined

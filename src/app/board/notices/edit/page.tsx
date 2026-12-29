@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { AttachmentUploader, type AttachmentDraft } from '@/components/board/AttachmentUploader'
 import { BoardFormHeader } from '@/components/board/BoardPageHeader'
@@ -58,6 +59,7 @@ export default function NoticeBoardEditPage() {
   const { uploading: contentImageUploading, handlePaste: handleContentPaste } =
     useContentImagePaste({ apiClient, s3key: NOTICE_S3_KEY, setContent, setErrorMessage })
 
+  // 자유게시판과 달리 작성자라도 지금 운영진이 아니면 고칠 수 없다.
   const canManage = hasAtLeast(user?.userRole, 'CORE')
   // 남의 글이면 서버가 403 을 줄 것을 미리 알아내 폼 대신 안내를 띄운다.
   const [forbidden, setForbidden] = useState(false)
@@ -139,6 +141,7 @@ export default function NoticeBoardEditPage() {
               : { url: item.url }
           )
       })
+      toast.success('글을 저장했습니다.')
       router.push(`/board/notices/detail?id=${id}`)
     } catch (err) {
       if (axios.isAxiosError(err) && typeof err.response?.data?.message === 'string') {
@@ -254,6 +257,7 @@ export default function NoticeBoardEditPage() {
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
+              aria-busy={submitting}
               className={DUSK_SUBMIT_BUTTON}
             >
               {submitting ? '저장 중...' : '저장'}

@@ -31,6 +31,7 @@ export default function ProfileCard({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const banner = getRoleBanner(profile.userRole)
+  const activitySemesters = profile.activitySemesters ?? []
 
   return (
     <section className="overflow-hidden rounded-[18px] border border-[rgba(240,234,228,0.09)] bg-[rgba(240,234,228,0.05)]">
@@ -60,6 +61,7 @@ export default function ProfileCard({
 
         <button
           type="button"
+          aria-busy={uploading}
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
           className="shrink-0 whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.18)] px-4 py-[9px] text-[13px] text-dusk-ink-600 transition-colors hover:border-[rgba(240,234,228,0.45)] hover:text-dusk-ink-100 disabled:opacity-50"
@@ -79,6 +81,20 @@ export default function ProfileCard({
           }}
         />
       </div>
+
+      {activitySemesters.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-dusk-line px-6 py-4">
+          <h2 className="mr-1 text-[13px] text-dusk-ink-700">활동 학기</h2>
+          <ul className="flex flex-wrap gap-2">
+            {activitySemesters.map(({ code, label, role, team }) => (
+              <li key={code} className={cn(TAG_BASE, getRoleTagClass(role))}>
+                {label} {role}
+                {team ? ` · ${getTeamLabel(team)}` : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {imageError && <p className="px-6 pb-4 text-[13px] text-signal-err">{imageError}</p>}
 

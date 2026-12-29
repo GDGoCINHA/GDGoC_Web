@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import localFont from 'next/font/local'
 import { NextUIProvider } from '@nextui-org/react'
 import DevHeader from '@/components/ui/common/DevHeader'
+import { ToastViewport } from '@/components/ui/feedback/ToastViewport'
 
 // components
 import Loading from '@/app/loading'
@@ -203,6 +204,7 @@ export default function RootLayout({ children }) {
           <AuthProvider>
             <Suspense fallback={<Loading />}>{children}</Suspense>
           </AuthProvider>
+          <ToastViewport />
         </NextUIProvider>
       </body>
     </html>

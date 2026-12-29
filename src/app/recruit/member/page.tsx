@@ -5,7 +5,14 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import axios, { type AxiosInstance } from 'axios'
 
-import { useLandingContent } from '@/components/landing/LandingContentProvider'
+import { useRecruitSemester } from '@/hooks/useRecruitSemester'
+import { RecruitFormGate } from '@/components/recruit/form/RecruitFormGate'
+import { RecruitQuestionField } from '@/components/recruit/form/RecruitQuestionField'
+import {
+  FORM_CHANGED_MESSAGE,
+  FORM_CHANGED_STATUS,
+  useRecruitAnswers
+} from '@/components/recruit/form/useRecruitAnswers'
 import RecruitMemberGate from '@/components/recruit/RecruitMemberGate'
 import {
   RECRUIT_STEP_COUNT,
@@ -23,19 +30,19 @@ import {
   DUSK_INPUT,
   DUSK_INPUT_READONLY,
   DUSK_OPTION,
-  DUSK_SELECT,
-  DUSK_TEXTAREA
+  DUSK_SELECT
 } from '@/components/ui/dusk/DuskForm'
-import { interestOptions } from '@/constant/interestOptions'
 import { formatMajorLabel } from '@/constant/majorOptions'
-import { wishOptions } from '@/constant/wishOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { fetchMyMemberApplication, fetchMyProfile } from '@/services/profile/profileClient'
 import type { MyMemberApplication, UserProfile } from '@/types/profile'
+import type { RecruitDocument, RecruitForm } from '@/types/recruitForm'
 import { cn } from '@/utils/cn'
 import { formatDateInput } from '@/utils/date'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
+import { formatSemesterLabel } from '@/utils/semester'
 
 /** 이 페이지로 돌아오는 로그인 링크. `trailingSlash: true` 라 끝의 `/` 가 필요하다. */
 const LOGIN_HREF = `/login?next=${encodeURIComponent('/recruit/member/')}`
@@ -57,9 +64,6 @@ type RecruitFormState = {
   gender: string
   birth: string
   enrolledClassification: string
-  gdgInterest: string[]
-  gdgWish: string[]
-  gdgFeedback: string
   privacyAgreed: boolean
   proofFile: File | null
 }
@@ -69,8 +73,7 @@ type RecruitFormErrorKey =
   | 'birth'
   | 'enrolledClassification'
   | 'proofFile'
-  | 'gdgInterest'
-  | 'gdgWish'
+  | 'answers'
   | 'privacyAgreed'
 
 type RecruitFormErrors = Partial<Record<RecruitFormErrorKey, string>>
@@ -84,9 +87,6 @@ const initialFormState: RecruitFormState = {
   gender: '',
   birth: '',
   enrolledClassification: '',
-  gdgInterest: [],
-  gdgWish: [],
-  gdgFeedback: '',
   privacyAgreed: false,
   proofFile: null
 }
@@ -106,7 +106,7 @@ const genderOptions = [
  */
 const RECRUIT_STEP_ERROR_KEYS: RecruitFormErrorKey[][] = [
   ['gender', 'birth', 'enrolledClassification', 'proofFile'],
-  ['gdgInterest', 'gdgWish'],
+  ['answers'],
   [],
   ['privacyAgreed']
 ]
@@ -116,8 +116,7 @@ const recruitFormErrorOrder: RecruitFormErrorKey[] = [
   'birth',
   'enrolledClassification',
   'proofFile',
-  'gdgInterest',
-  'gdgWish',
+  'answers',
   'privacyAgreed'
 ]
 
@@ -135,7 +134,10 @@ const isValidBirthDate = (value: string) => {
   )
 }
 
-const validateRecruitForm = (formData: RecruitFormState): RecruitFormErrors => {
+const validateRecruitForm = (
+  formData: RecruitFormState,
+  answersComplete: boolean
+): RecruitFormErrors => {
   const errors: RecruitFormErrors = {}
 
   if (!formData.gender.trim()) {
@@ -156,12 +158,8 @@ const validateRecruitForm = (formData: RecruitFormState): RecruitFormErrors => {
     errors.proofFile = '군휴학은 증빙 서류를 첨부해 주세요.'
   }
 
-  if (formData.gdgInterest.length === 0) {
-    errors.gdgInterest = '관심 분야를 1개 이상 선택해 주세요.'
-  }
-
-  if (formData.gdgWish.length === 0) {
-    errors.gdgWish = '하고 싶은 활동을 1개 이상 선택해 주세요.'
+  if (!answersComplete) {
+    errors.answers = '필수 질문에 답해 주세요.'
   }
 
   if (!formData.privacyAgreed) {
@@ -178,13 +176,6 @@ const PREVIEW_IDENTITY: Identity = {
   email: 'hong@inha.edu',
   phoneNumber: '01000000000',
   major: 'CSE'
-}
-
-/** 'Y26_2' → '2026-2학기' */
-const formatSemesterLabel = (value?: string | null) => {
-  if (!value) return '-'
-  const matched = /^Y(\d{2})_(\d)$/.exec(value)
-  return matched ? `20${matched[1]}-${matched[2]}학기` : value
 }
 
 const formatDateTime = (value?: string | null) => {
@@ -245,12 +236,35 @@ function IdentitySection({ identity }: { identity: Identity }) {
   )
 }
 
+function MemberScheduleNotice() {
+  const memberRecruit = useMemberRecruit()
+
+  return (
+    <section className="flex flex-col gap-4 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[22px]">
+      <h2 className="text-[15px] font-medium text-dusk-ink-200">모집 일정</h2>
+      <div className="flex flex-wrap justify-between gap-4 border-t border-[rgba(240,234,228,0.10)] py-3.5">
+        <span className="text-sm text-dusk-ink-700">부원 모집</span>
+        <span className="text-[15px]">{memberRecruit.period}</span>
+      </div>
+      {memberRecruit.scheduleNote ? (
+        <p className="break-keep text-[13px] leading-[1.8] text-dusk-ink-800">
+          {memberRecruit.scheduleNote}
+        </p>
+      ) : null}
+    </section>
+  )
+}
+
 function RecruitMemberForm({
+  form,
+  onFormChanged,
   identity,
   apiClient,
   preview,
   onAlreadyApplied
 }: {
+  form: RecruitDocument<RecruitForm>
+  onFormChanged: () => void
   identity: Identity
   /** 미리보기에서는 제출하지 않으므로 없다. */
   apiClient: AxiosInstance | null
@@ -258,8 +272,10 @@ function RecruitMemberForm({
   onAlreadyApplied: () => void
 }) {
   const router = useRouter()
-  const { semesterLabel } = useLandingContent()
+  const { member: semesterLabel } = useRecruitSemester()
   const [formData, setFormData] = useState<RecruitFormState>(initialFormState)
+  const recruitAnswers = useRecruitAnswers(form, preview ? null : apiClient)
+  const answersComplete = Object.keys(recruitAnswers.errors).length === 0
   const [loading, setLoading] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [globalError, setGlobalError] = useState<string | null>(null)
@@ -280,21 +296,10 @@ function RecruitMemberForm({
     setFormData((prev) => ({ ...prev, [field]: nextValue }))
   }
 
-  /** 최대 3개까지 고른다. 넘치면 담지 않고 알린다 — 조용히 무시하면 왜 안 되는지 알 수 없다. */
-  const toggleChoice = (field: 'gdgInterest' | 'gdgWish', label: string, value: string) => {
-    const current = formData[field]
-    if (current.includes(value)) {
-      setFormData((prev) => ({ ...prev, [field]: prev[field].filter((item) => item !== value) }))
-      return
-    }
-    if (current.length >= 3) {
-      alert(`${label}는 최대 3개까지 선택할 수 있습니다.`)
-      return
-    }
-    setFormData((prev) => ({ ...prev, [field]: [...prev[field], value] }))
-  }
-
-  const formErrors = useMemo(() => validateRecruitForm(formData), [formData])
+  const formErrors = useMemo(
+    () => validateRecruitForm(formData, answersComplete),
+    [formData, answersComplete]
+  )
   const isFormValid = Object.keys(formErrors).length === 0
 
   const [step, setStep] = useState(0)
@@ -408,26 +413,20 @@ function RecruitMemberForm({
     try {
       setLoading(true)
       // 이름·학번·전화번호·이메일·주전공은 보내지 않는다. 서버가 계정 값으로 채운다.
-      const payload: Record<string, unknown> = {
-        2: { enrolledClassification: formData.enrolledClassification },
-        4: { gender: formData.gender, birth: formData.birth },
-        // 회비 입금 여부는 여기서 보내지 않는다. 전에는 개인정보 동의 체크가 그 필드에
-        // 실려 나갔다 — 동의가 곧 입금으로 읽히는 모양이었다. 서버가
-        // RecruitMemberRequest.toEntity() 에서 false 로 못 박고 있어 실제로 입금 처리된
-        // 지원자는 없었지만, 입금 표시는 내역을 보고 운영진이 따로 누른다.
-        6: {
-          gdgInterest: formData.gdgInterest,
-          gdgWish: formData.gdgWish,
-          gdgFeedback: formData.gdgFeedback
-        }
-      }
-      if (formData.enrolledClassification === '군휴학' && formData.proofFile) {
-        const proofFileKey = await uploadProofFile(apiClient, formData.proofFile)
-        const step6 = payload[6] as Record<string, unknown>
-        payload[6] = {
-          ...step6,
-          proofFileUrl: proofFileKey
-        }
+      // 회비 입금 여부도 보내지 않는다. 입금 표시는 내역을 보고 운영진이 따로 누른다.
+      const { formRevision, answers } = recruitAnswers.payload
+      const proofFileUrl =
+        formData.enrolledClassification === '군휴학' && formData.proofFile
+          ? await uploadProofFile(apiClient, formData.proofFile)
+          : undefined
+      const payload = {
+        member: {
+          enrolledClassification: formData.enrolledClassification,
+          gender: formData.gender,
+          birth: formData.birth
+        },
+        formRevision,
+        answers: proofFileUrl ? { ...answers, proofFileUrl } : answers
       }
       await apiClient.post('/recruit/member/apply', payload)
       router.push('/recruit/member/completed?from=recruit')
@@ -435,6 +434,14 @@ function RecruitMemberForm({
       // 화면에서 미리 걸렀어도 다른 탭에서 먼저 냈을 수 있다. 오류 대신 지원 완료 화면으로 넘긴다.
       if (axios.isAxiosError(error) && error.response?.status === 409) {
         onAlreadyApplied()
+        return
+      }
+      if (axios.isAxiosError(error) && error.response?.status === FORM_CHANGED_STATUS) {
+        setGlobalError(FORM_CHANGED_MESSAGE)
+        onFormChanged()
+        recruitAnswers.reloadInterviewDates()
+        setStep(1)
+        scrollToTop()
         return
       }
       const message = axios.isAxiosError(error)
@@ -468,6 +475,13 @@ function RecruitMemberForm({
         <form onSubmit={handleSubmit} className="mt-[38px] flex flex-col gap-[22px]">
           {step === 0 ? (
             <>
+              {form.content.introNotes.length > 0 ? (
+                <ul className="flex list-disc flex-col gap-1 rounded-[14px] border border-[rgba(240,234,228,0.12)] py-4 pl-9 pr-5 text-sm leading-[1.7] text-dusk-ink-300">
+                  {form.content.introNotes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              ) : null}
               <IdentitySection identity={identity} />
 
               <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
@@ -571,88 +585,21 @@ function RecruitMemberForm({
             </>
           ) : null}
 
-          {step === 1 ? (
-            <>
-              <div className="flex flex-col gap-3">
-                <span className="text-[13px] text-dusk-ink-700">
-                  관심 분야<span className="text-signal-err"> *</span>{' '}
-                  <span className="text-dusk-ink-800">최대 3개</span>
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {interestOptions.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => toggleChoice('gdgInterest', '관심 분야', option)}
-                      className={
-                        formData.gdgInterest.includes(option) ? DUSK_CHIP_ACTIVE : DUSK_CHIP
-                      }
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-                {submittedErrors.gdgInterest ? (
-                  <span className="text-[13px] text-signal-err">{submittedErrors.gdgInterest}</span>
-                ) : null}
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <span className="text-[13px] text-dusk-ink-700">
-                  하고 싶은 활동<span className="text-signal-err"> *</span>{' '}
-                  <span className="text-dusk-ink-800">최대 3개</span>
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {wishOptions.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => toggleChoice('gdgWish', '하고 싶은 활동', option)}
-                      className={formData.gdgWish.includes(option) ? DUSK_CHIP_ACTIVE : DUSK_CHIP}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-                {submittedErrors.gdgWish ? (
-                  <span className="text-[13px] text-signal-err">{submittedErrors.gdgWish}</span>
-                ) : null}
-              </div>
-
-              <DuskField
-                label="동아리 운영에 바라는 점"
-                hint={`${formData.gdgFeedback.length} / 100`}
-              >
-                <textarea
-                  rows={5}
-                  value={formData.gdgFeedback}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, gdgFeedback: e.target.value.slice(0, 100) }))
-                  }
-                  maxLength={100}
-                  placeholder="내용을 입력해 주세요."
-                  className={DUSK_TEXTAREA}
+          {step === 1
+            ? form.content.questions.map((question) => (
+                <RecruitQuestionField
+                  key={question.id}
+                  {...recruitAnswers.fieldProps(question)}
+                  error={showStepErrors ? recruitAnswers.errors[question.id] : undefined}
                 />
-              </DuskField>
-            </>
-          ) : null}
+              ))
+            : null}
 
-          {step === 2 ? (
-            <section className="flex flex-col gap-4 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[22px]">
-              <h2 className="text-[15px] font-medium text-dusk-ink-200">모집 일정</h2>
-              <div className="flex flex-wrap justify-between gap-4 border-t border-[rgba(240,234,228,0.10)] py-3.5">
-                <span className="text-sm text-dusk-ink-700">부원 모집</span>
-                <span className="text-[15px]">상시 모집</span>
-              </div>
-              <p className="break-keep text-[13px] leading-[1.8] text-dusk-ink-800">
-                부원은 별도 면접 없이 지원서로 합류합니다. 학기 중 언제든 지원할 수 있어요.
-              </p>
-            </section>
-          ) : null}
+          {step === 2 ? <MemberScheduleNotice /> : null}
 
           {step === 3 ? (
             <>
-              <PrivacyPolicyNotice target="member" showTitle={false} compact />
+              <PrivacyPolicyNotice rows={form.content.privacy} showTitle={false} compact />
 
               <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
                 <input
@@ -690,7 +637,7 @@ function RecruitMemberForm({
 
           <RecruitStepNav
             step={step}
-            loading={loading}
+            loading={loading || recruitAnswers.uploading}
             onPrev={goPrev}
             onNext={goNext}
             submitLabel="제출하기"
@@ -816,12 +763,18 @@ function RecruitMemberEntry() {
   }
 
   return (
-    <RecruitMemberForm
-      identity={state.identity}
-      apiClient={apiClient}
-      preview={false}
-      onAlreadyApplied={reload}
-    />
+    <RecruitFormGate recruitType="MEMBER">
+      {(form, reloadForm) => (
+        <RecruitMemberForm
+          form={form}
+          onFormChanged={reloadForm}
+          identity={state.identity}
+          apiClient={apiClient}
+          preview={false}
+          onAlreadyApplied={reload}
+        />
+      )}
+    </RecruitFormGate>
   )
 }
 
@@ -848,12 +801,18 @@ export default function Recruit() {
 
   if (searchParams?.get('preview') === '1') {
     return (
-      <RecruitMemberForm
-        identity={PREVIEW_IDENTITY}
-        apiClient={null}
-        preview
-        onAlreadyApplied={() => {}}
-      />
+      <RecruitFormGate recruitType="MEMBER">
+        {(form, reload) => (
+          <RecruitMemberForm
+            form={form}
+            onFormChanged={reload}
+            identity={PREVIEW_IDENTITY}
+            apiClient={null}
+            preview
+            onAlreadyApplied={() => {}}
+          />
+        )}
+      </RecruitFormGate>
     )
   }
 

@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { formatScheduleTime, kstDateOf } from '@/components/club/clubDate'
@@ -236,6 +237,7 @@ export default function ClubActivityEditPage() {
       } else {
         savedId = await createActivity(apiClient, clubId, payload)
       }
+      toast.success('활동 기록을 제출했어요. 운영진이 확인해요.')
       router.push(`/club/activity/?clubId=${clubId}&id=${savedId}`)
     } catch (err) {
       setMessage(readClubError(err, '제출하지 못했어요. 잠시 후 다시 시도해 주세요.'))
@@ -403,6 +405,7 @@ export default function ClubActivityEditPage() {
                   {photoUrls.length < MAX_PHOTOS && (
                     <label
                       aria-label="사진 추가"
+                      aria-busy={uploading}
                       className={cn(
                         'flex aspect-square cursor-pointer items-center justify-center rounded-xl border border-dashed border-dusk-line-dashed text-2xl text-dusk-ink-700',
                         uploading && 'cursor-wait opacity-60'
@@ -453,6 +456,7 @@ export default function ClubActivityEditPage() {
                 <button
                   type="submit"
                   disabled={submitting || uploading || !roster}
+                  aria-busy={submitting}
                   className={DUSK_SUBMIT_BUTTON}
                 >
                   {submitLabel}
