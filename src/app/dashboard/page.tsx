@@ -101,6 +101,12 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
         description: '2026 홈커밍데이 신청을 집계·수정·취소하고 명찰 CSV 를 내려받습니다.',
         minRoleRank: 4,
         teams: ['HR']
+      },
+      {
+        href: '/dashboard/audit',
+        title: '감사 로그',
+        description: '운영진이 언제 무엇을 바꾸고 열람했는지 확인합니다.',
+        minRoleRank: 3
       }
     ]
   },

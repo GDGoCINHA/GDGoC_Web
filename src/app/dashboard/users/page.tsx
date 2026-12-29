@@ -12,7 +12,7 @@ import Loader from '@/components/ui/common/Loader'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
+import { canManageMembers, CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
 
 type UserSummary = {
   id: number
@@ -107,6 +107,7 @@ export default function DashboardUsersPage() {
   const [drafts, setDrafts] = useState<Record<number, UserDraft>>({})
   const [savingUserId, setSavingUserId] = useState<number | null>(null)
   const [savingAll, setSavingAll] = useState(false)
+  const [withdrawingUserId, setWithdrawingUserId] = useState<number | null>(null)
 
   const fetchUsers = useCallback(async () => {
     setLoading(true)
@@ -192,6 +193,16 @@ export default function DashboardUsersPage() {
     }
 
     return false
+  }
+
+  /**
+   * 서버 규칙(UserAdminService.withdrawUserWithRules)과 같은 조건이다. HR팀 운영진과 LEAD 이상이 자기보다 낮은 역할만
+   * 탈퇴시킨다. 역할·팀을 고칠 수 있는 범위(canEditTarget)와 다르다.
+   */
+  const canWithdrawTarget = (target: UserSummary) => {
+    if (!canManageMembers(myRole, myTeam)) return false
+    if (myId !== null && target.id === myId) return false
+    return (ROLE_RANK[myRole ?? ''] ?? -1) > (ROLE_RANK[target.userRole] ?? -1)
   }
 
   const allowedRoleOptions = (target: UserSummary) => {
@@ -300,6 +311,28 @@ export default function DashboardUsersPage() {
     }
     setSavingAll(false)
     if (saved > 0) toast.success(`${saved}명의 권한·팀을 저장했습니다.`)
+  }
+
+  const handleWithdraw = async (target: UserSummary) => {
+    const message = [
+      `${target.name} 님(${target.email})을 탈퇴 처리할까요?`,
+      '이름·학번·연락처 같은 계정 정보가 지워지고 바로 로그아웃됩니다. 작성한 글과 출석 기록은 "탈퇴한 사용자"로 남습니다.',
+      '되돌릴 수 없습니다.'
+    ].join('\n\n')
+    if (!window.confirm(message)) return
+
+    setWithdrawingUserId(target.id)
+    try {
+      await apiClient.delete(`/admin/users/${target.id}`)
+      toast.success(`${target.name} 님을 탈퇴 처리했습니다.`)
+      // 마지막 페이지에 한 명만 있었으면 그 페이지는 사라진다.
+      if (users.length === 1 && page > 1) setPage(page - 1)
+      else await fetchUsers()
+    } catch (e) {
+      toast.error(`${target.name} 님: ${readClubError(e, '탈퇴 처리하지 못했습니다.')}`)
+    } finally {
+      setWithdrawingUserId(null)
+    }
   }
 
   const runSearch = () => {
@@ -543,6 +576,19 @@ export default function DashboardUsersPage() {
                             {editable ? '변경 없음' : '수정 불가'}
                           </span>
                         )}
+                        {canWithdrawTarget(user) ? (
+                          <button
+                            type="button"
+                            disabled={
+                              savingAll || savingUserId !== null || withdrawingUserId !== null
+                            }
+                            aria-busy={withdrawingUserId === user.id}
+                            onClick={() => void handleWithdraw(user)}
+                            className="ml-2.5 whitespace-nowrap rounded-full border border-admin-line px-[14px] py-2 text-[13px] text-signal-err transition-colors duration-200 hover:border-signal-err disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            탈퇴 처리
+                          </button>
+                        ) : null}
                       </td>
                     </tr>
                   )
