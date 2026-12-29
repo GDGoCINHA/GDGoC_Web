@@ -49,7 +49,7 @@ export function CoreFormEditor({ apiClient }: { apiClient: AxiosInstance }) {
           ) : (
             <TeamFormEditor
               team={item}
-              canEdit={canEditTeamQuestions(user?.userRole, user?.team, item)}
+              canEdit={canEditTeamQuestions(user, item)}
               apiClient={apiClient}
             />
           )}

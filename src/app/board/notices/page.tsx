@@ -47,9 +47,9 @@ export default function NoticeBoardListPage() {
   // 모달이 고정을 저장하면 이 값을 올려 목록을 다시 읽는다.
   const [reloadKey, setReloadKey] = useState(0)
 
-  const canWrite = hasAtLeast(user?.userRole, 'CORE')
+  const canWrite = hasAtLeast(user, 'CORE')
   // 글쓰기(CORE)와 고정 관리(ORGANIZER)는 권한 경계가 다르다.
-  const canPin = hasAtLeast(user?.userRole, 'ORGANIZER')
+  const canPin = hasAtLeast(user, 'ORGANIZER')
   // 공지는 회원 전용이다. 행사 게시판과 달리 비로그인은 목록조차 볼 수 없다.
   const isLoggedIn = Boolean(user)
 

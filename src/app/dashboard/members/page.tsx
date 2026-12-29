@@ -34,7 +34,7 @@ import { formatMajorLabel } from '@/constant/majorOptions'
 import { AUTO_ASSIGNED_LABEL, getTeamLabel, type TeamValue } from '@/constant/team'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { CORE_APPLICATION_MIN_ROLE, canManageMembers } from '@/utils/auth/role'
+import { CORE_APPLICATION_MIN_ROLE, canManageMembers, formatRole } from '@/utils/auth/role'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
 import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/semester'
 import { readClubError } from '@/services/club/clubClient'
@@ -65,6 +65,7 @@ type StaffMember = {
   studentId: string
   semester: SemesterCode
   role: UserRoleValue
+  admin?: boolean
   team?: TeamValue | null
   /** 이번 학기 운영진 지원에 합격한 것이 아니라 지정되었거나 이어서 하는 사람. */
   autoAssigned: boolean
@@ -199,7 +200,7 @@ function PaymentToggle({
 export default function DashboardMembersPage() {
   const { apiClient } = useAuthenticatedApi()
   const { user } = useAuth()
-  const canPay = canManageMembers(user?.userRole, user?.team)
+  const canPay = canManageMembers(user)
 
   const [members, setMembers] = useState<RecruitMemberSummary[]>([])
   const [loading, setLoading] = useState(false)
@@ -473,7 +474,7 @@ export default function DashboardMembersPage() {
                   <td className={`${ADMIN_TD} whitespace-nowrap text-[15px]`}>
                     {person.name}
                     <span className="mt-1 block text-[12px] text-admin-accent">
-                      운영진 · {person.role}
+                      운영진 · {formatRole(person.role, person.admin)}
                       {person.team ? ` · ${getTeamLabel(person.team)}` : ''}
                     </span>
                   </td>

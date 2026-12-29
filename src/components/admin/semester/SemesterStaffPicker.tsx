@@ -13,7 +13,7 @@ import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { readClubError } from '@/services/club/clubClient'
 import type { UserRoleValue } from '@/types/profile'
 import type { NextStaffRole, StaffTeam } from '@/types/semester'
-import { hasAtLeast } from '@/utils/auth/role'
+import { formatRole, isPositionAtLeast } from '@/utils/auth/role'
 
 export type NextStaff = {
   userId: number
@@ -28,6 +28,7 @@ type UserSummary = {
   name: string
   studentId: string
   userRole: UserRoleValue
+  admin?: boolean
   team?: StaffTeam | null
 }
 
@@ -56,8 +57,8 @@ export default function SemesterStaffPicker({
         params: { q: q.trim(), page: 0, size: 10, sort: 'name', dir: 'ASC' }
       })
       const users: UserSummary[] = data?.data?.content ?? []
-      // ORGANIZER 이상은 전환해도 역할이 유지되어 지정할 수 없다.
-      setResults(users.filter((user) => !hasAtLeast(user.userRole, 'ORGANIZER')))
+      // ORGANIZER 는 전환해도 직책이 유지되어 지정할 수 없다.
+      setResults(users.filter((user) => !isPositionAtLeast(user.userRole, 'ORGANIZER')))
     } catch (err) {
       setError(readClubError(err, '유저를 찾지 못했습니다.'))
     } finally {
@@ -176,7 +177,7 @@ export default function SemesterStaffPicker({
           <span className="min-w-[220px]">
             {user.name}{' '}
             <span className="text-[12px] tabular-nums text-admin-ink-dim">
-              {user.studentId} · {user.userRole}
+              {user.studentId} · {formatRole(user.userRole, user.admin)}
               {user.team ? ` · ${getTeamLabel(user.team)}` : ''}
             </span>
           </span>

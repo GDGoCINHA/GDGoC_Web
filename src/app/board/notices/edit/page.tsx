@@ -60,7 +60,7 @@ export default function NoticeBoardEditPage() {
     useContentImagePaste({ apiClient, s3key: NOTICE_S3_KEY, setContent, setErrorMessage })
 
   // 자유게시판과 달리 작성자라도 지금 운영진이 아니면 고칠 수 없다.
-  const canManage = hasAtLeast(user?.userRole, 'CORE')
+  const canManage = hasAtLeast(user, 'CORE')
   // 남의 글이면 서버가 403 을 줄 것을 미리 알아내 폼 대신 안내를 띄운다.
   const [forbidden, setForbidden] = useState(false)
 
@@ -81,8 +81,7 @@ export default function NoticeBoardEditPage() {
         // 서버 규칙(NoticeBoardService.requireAuthorOrOrganizer)과 같은 조건이다.
         // CORE 라고 남의 공지를 고칠 수 있는 것이 아니다.
         const allowed =
-          hasAtLeast(user?.userRole, 'ORGANIZER') ||
-          (user?.id !== undefined && user.id === detail.authorId)
+          hasAtLeast(user, 'ORGANIZER') || (user?.id !== undefined && user.id === detail.authorId)
         if (!allowed) {
           setForbidden(true)
           return
@@ -113,7 +112,7 @@ export default function NoticeBoardEditPage() {
     return () => {
       alive = false
     }
-  }, [apiClient, canManage, id, user?.id, user?.userRole])
+  }, [apiClient, canManage, id, user?.id, user?.userRole, user?.admin])
 
   const handleSubmit = useCallback(async () => {
     if (!Number.isFinite(id)) return

@@ -39,7 +39,7 @@ const CHIP_SIZE = 'min-h-10 px-4 py-2 text-[13px]'
 
 export default function ClubListPage() {
   const { user } = useAuth()
-  const isStaff = hasAtLeast(user?.userRole, 'CORE')
+  const isStaff = hasAtLeast(user, 'CORE')
   const [tab, setTab] = useState<Tab>('browse')
   const [category, setCategory] = useState<ClubCategory | 'ALL'>('ALL')
   const [recruitingOnly, setRecruitingOnly] = useState(false)

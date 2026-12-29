@@ -35,7 +35,7 @@ export default function EventBoardTrashPage() {
   const [reloadKey, setReloadKey] = useState(0)
 
   // 서버와 같은 경계다. ORGANIZER 미만에게는 서버가 자기 팀 행사만 준다.
-  const canOpen = hasAtLeast(user?.userRole, 'CORE')
+  const canOpen = hasAtLeast(user, 'CORE')
 
   useEffect(() => {
     if (!canOpen) return
@@ -142,7 +142,7 @@ export default function EventBoardTrashPage() {
         </BoardPageHeader>
 
         {/* 공지·자유가 '본인 글만'인 것과 달리 행사는 팀 기준이다 (requireTeamAccess). */}
-        {!hasAtLeast(user?.userRole, 'ORGANIZER') && (
+        {!hasAtLeast(user, 'ORGANIZER') && (
           <p className="text-[13px] text-dusk-ink-700">소속 팀이 주최한 행사만 보입니다.</p>
         )}
 

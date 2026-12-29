@@ -73,8 +73,7 @@ export default function FreeBoardEditPage() {
         // 서버 규칙(FreeBoardService.requireAuthorOrOrganizer)과 같은 조건이다.
         // 상세 응답이 authorId를 주므로 저장을 눌러 403을 받기 전에 판정할 수 있다.
         const canManage =
-          hasAtLeast(user?.userRole, 'ORGANIZER') ||
-          (user?.id !== undefined && user.id === detail.authorId)
+          hasAtLeast(user, 'ORGANIZER') || (user?.id !== undefined && user.id === detail.authorId)
         if (!canManage) {
           setForbidden(true)
           return
@@ -103,7 +102,7 @@ export default function FreeBoardEditPage() {
     return () => {
       alive = false
     }
-  }, [apiClient, id, isLoggedIn, user?.id, user?.userRole])
+  }, [apiClient, id, isLoggedIn, user?.id, user?.userRole, user?.admin])
 
   const handleSubmit = useCallback(async () => {
     if (!Number.isFinite(id)) return

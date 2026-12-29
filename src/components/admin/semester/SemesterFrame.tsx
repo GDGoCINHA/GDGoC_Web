@@ -67,7 +67,7 @@ export default function SemesterFrame({
         </div>
         <AdminCategoryNav category="멤버 · 지원" current="학기 관리" siblings={SIBLING_SCREENS} />
         <nav aria-label="학기 관리" className="mt-5 flex gap-6 border-b border-admin-line-soft">
-          {TABS.filter((tab) => hasAtLeast(user?.userRole, tab.minRole)).map((tab) => (
+          {TABS.filter((tab) => hasAtLeast(user, tab.minRole)).map((tab) => (
             <Link
               key={tab.key}
               href={tab.href}

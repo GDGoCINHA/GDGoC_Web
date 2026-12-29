@@ -107,7 +107,7 @@ export default function ProfilePage() {
   // AuthUser의 필드가 전부 optional이라 `{...user, name, image}`로 덮으면
   // 저장된 user가 비어 있을 때 userRole·id·team이 사라진다. ApiCodeGuard는
   // API 호출로 권한을 확인하므로, 토큰은 유효한데 localStorage user만 빈
-  // 상태가 실제로 가능하다. UserProfile이 AuthUser의 7개 필드를 모두 담고
+  // 상태가 실제로 가능하다. UserProfile이 AuthUser의 필드를 모두 담고
   // 있으니 응답으로 전체를 다시 채운다.
   const syncAuthUser = useCallback(
     (source: UserProfile) => {
@@ -117,6 +117,7 @@ export default function ProfilePage() {
         name: source.name,
         email: source.email,
         userRole: source.userRole,
+        admin: source.admin,
         team: source.team,
         membershipStatus: source.membershipStatus,
         image: source.image

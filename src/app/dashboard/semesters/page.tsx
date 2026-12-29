@@ -79,7 +79,7 @@ export default function SemestersPage() {
         <SemesterRosterSection
           key={roster.code}
           semester={roster}
-          showContacts={canManageMembers(user?.userRole, user?.team)}
+          showContacts={canManageMembers(user)}
         />
       ) : null}
     </SemesterFrame>

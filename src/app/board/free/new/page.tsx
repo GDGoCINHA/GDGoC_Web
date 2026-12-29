@@ -77,7 +77,7 @@ export default function FreeBoardNewPage() {
   }, [apiClient, attachments, content, router, title])
 
   // 공지·행사가 CORE 이상인 것과 다르다. 자유게시판은 회원이면 누구나 쓴다.
-  if (!hasAtLeast(user?.userRole, 'MEMBER')) {
+  if (!hasAtLeast(user, 'MEMBER')) {
     // 비로그인은 권한 부족이 아니다. 정적 HTML 도 user 없이 그려지므로 403 화면이 깜빡이지 않게 가른다.
     if (user) return <ForbiddenScreen description="글쓰기 권한이 없습니다." />
 

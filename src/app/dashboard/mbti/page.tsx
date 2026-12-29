@@ -305,7 +305,7 @@ export default function DashboardMbtiPage() {
           >
             Members
           </Link>
-          {hasAtLeast(user?.userRole, CORE_APPLICATION_MIN_ROLE) ? (
+          {hasAtLeast(user, CORE_APPLICATION_MIN_ROLE) ? (
             <Link
               href="/dashboard/core/application"
               className="inline-flex h-9 items-center rounded-lg border border-white/20 px-3 typo-pc-c2 text-white hover:border-white"

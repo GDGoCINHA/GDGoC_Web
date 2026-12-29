@@ -129,7 +129,7 @@ export default function FreeBoardTrashPage() {
         </BoardPageHeader>
 
         {/* 운영진이 아니면 자기 글만 보인다. 안 보인다고 없는 것이 아니라는 걸 알려준다. */}
-        {!hasAtLeast(user?.userRole, 'ORGANIZER') && (
+        {!hasAtLeast(user, 'ORGANIZER') && (
           <p className="text-[13px] text-dusk-ink-700">본인이 삭제한 글만 보입니다.</p>
         )}
 

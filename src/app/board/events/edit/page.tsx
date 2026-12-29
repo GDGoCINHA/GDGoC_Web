@@ -113,7 +113,7 @@ export default function EventBoardEditPage() {
         // 서버 규칙(EventBoardService.requireTeamAccess)과 같은 조건이다.
         // CORE 라고 다른 팀 행사를 고칠 수 있는 것이 아니다.
         const allowed =
-          hasAtLeast(user?.userRole, 'ORGANIZER') ||
+          hasAtLeast(user, 'ORGANIZER') ||
           (user?.team != null && user.team === detail.organizingTeam)
         if (!allowed) {
           setForbidden(true)
@@ -147,7 +147,7 @@ export default function EventBoardEditPage() {
     return () => {
       alive = false
     }
-  }, [id, user?.team, user?.userRole])
+  }, [id, user?.team, user?.userRole, user?.admin])
 
   const handleThumbnailSelect = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
@@ -230,7 +230,7 @@ export default function EventBoardEditPage() {
     title
   ])
 
-  if (!hasAtLeast(user?.userRole, 'CORE')) {
+  if (!hasAtLeast(user, 'CORE')) {
     return <ForbiddenScreen description="수정 권한이 없습니다." />
   }
 

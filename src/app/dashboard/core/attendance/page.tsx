@@ -31,7 +31,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
-import { CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
+import { authorityOf, CORE_APPLICATION_MIN_ROLE } from '@/utils/auth/role'
 import { fetchCurrentSemester } from '@/services/semester/semesterClient'
 import type { SemesterCode } from '@/types/semester'
 import { formatSemesterLabel, semestersUpTo } from '@/utils/semester'
@@ -187,7 +187,7 @@ export default function DashboardCoreAttendancePage() {
   const { apiClient, authorizedFetch } = useAuthenticatedApi()
   const { user } = useAuth()
 
-  const myRole = user?.userRole ?? 'GUEST'
+  const myRole = authorityOf(user)
   const myTeam = user?.team ?? null
   const myRoleRank = ROLE_RANK[myRole] ?? 0
 

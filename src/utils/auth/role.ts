@@ -7,10 +7,32 @@ const rankOf = (role: string | undefined | null): number => {
   return index === -1 ? 0 : index
 }
 
-export const hasAtLeast = (
-  currentRole: string | undefined | null,
+/** 권한을 가진 사람. `userRole` 은 직책이고 `admin` 은 직책과 별개인 최고 권한이다. */
+export type RoleHolder = {
+  userRole?: string | null
+  admin?: boolean
+}
+
+/** 직책만 비교한다. ADMIN 권한은 보지 않으므로 화면을 여닫는 판정에는 `hasAtLeast` 를 쓴다. */
+export const isPositionAtLeast = (
+  position: string | undefined | null,
   minimumRole: UserRoleValue
-): boolean => rankOf(currentRole) >= rankOf(minimumRole)
+): boolean => rankOf(position) >= rankOf(minimumRole)
+
+/** 권한 등급. ADMIN 이면 직책과 무관하게 최고 권한이다 — 서버 User.getAuthority 와 같다. */
+export const authorityOf = (holder: RoleHolder | undefined | null): UserRoleValue =>
+  holder?.admin ? 'ADMIN' : ROLE_ORDER[rankOf(holder?.userRole)]
+
+export const hasAtLeast = (
+  holder: RoleHolder | undefined | null,
+  minimumRole: UserRoleValue
+): boolean => rankOf(authorityOf(holder)) >= rankOf(minimumRole)
+
+/** 직책과 ADMIN 을 함께 적는다. 예: `LEAD + ADMIN`. 관리자 로그인 계정은 직책이 없어 `ADMIN` 만 적는다. */
+export const formatRole = (position: string | undefined | null, admin?: boolean): string =>
+  [position === 'ADMIN' && admin ? null : position, admin ? 'ADMIN' : null]
+    .filter(Boolean)
+    .join(' + ')
 
 /**
  * 운영진 대시보드(`/dashboard`)에 들어갈 수 있는 최소 역할.
@@ -18,8 +40,8 @@ export const hasAtLeast = (
  */
 export const DASHBOARD_MIN_ROLE: UserRoleValue = 'CORE'
 
-export const canOpenDashboard = (currentRole: string | undefined | null): boolean =>
-  hasAtLeast(currentRole, DASHBOARD_MIN_ROLE)
+export const canOpenDashboard = (holder: RoleHolder | undefined | null): boolean =>
+  hasAtLeast(holder, DASHBOARD_MIN_ROLE)
 
 /**
  * 운영진 지원서를 볼 수 있는 최소 역할 — 서버 RecruitCoreAdminController 와 같은 규칙이다.
@@ -32,14 +54,12 @@ export const CORE_APPLICATION_MIN_ROLE: UserRoleValue = 'LEAD'
  * CORE 는 조회만 되므로 쓰기 버튼은 이 판정으로 막는다.
  */
 export const canManageMembers = (
-  currentRole: string | undefined | null,
-  currentTeam: string | undefined | null
-): boolean => hasAtLeast(currentRole, 'LEAD') || (currentRole === 'CORE' && currentTeam === 'HR')
+  holder: (RoleHolder & { team?: string | null }) | undefined | null
+): boolean => hasAtLeast(holder, 'LEAD') || (hasAtLeast(holder, 'CORE') && holder?.team === 'HR')
 
 /** 운영진 지원서의 팀 질문을 고칠 수 있는지 — 서버 RecruitDocumentAdminController 와 같은 규칙이다. */
 export const canEditTeamQuestions = (
-  currentRole: string | undefined | null,
-  currentTeam: string | undefined | null,
+  holder: (RoleHolder & { team?: string | null }) | undefined | null,
   team: string
 ): boolean =>
-  hasAtLeast(currentRole, 'ORGANIZER') || (hasAtLeast(currentRole, 'LEAD') && currentTeam === team)
+  hasAtLeast(holder, 'ORGANIZER') || (hasAtLeast(holder, 'LEAD') && holder?.team === team)

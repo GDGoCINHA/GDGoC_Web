@@ -112,7 +112,7 @@ export default function EventBoardListPage() {
     }
   ]
 
-  const canWrite = hasAtLeast(user?.userRole, 'CORE')
+  const canWrite = hasAtLeast(user, 'CORE')
 
   return (
     <main className="min-h-screen">

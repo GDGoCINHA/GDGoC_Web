@@ -1,6 +1,10 @@
 import type { RecruitFormAnswer } from '@/types/recruitForm'
 import type { CurrentSemester } from '@/types/semester'
 
+/**
+ * GUEST~ORGANIZER 는 직책이다. ADMIN 은 직책이 아니라 별도 권한이라 `admin` 으로 온다 —
+ * 권한 등급을 비교할 때와, 분리하기 전에 남은 명단·감사로그에만 나온다.
+ */
 export type UserRoleValue = 'GUEST' | 'MEMBER' | 'CORE' | 'LEAD' | 'ORGANIZER' | 'ADMIN'
 
 export type TeamValue = 'HQ' | 'HR' | 'PR_DESIGN' | 'TECH' | 'BD' | null
@@ -26,7 +30,10 @@ export interface UserProfile {
   studentId: string
   major: string
   phoneNumber: string
+  /** 직책 */
   userRole: UserRoleValue
+  /** 직책과 별개인 최고 권한. 예전 서버에는 없다. */
+  admin?: boolean
   team: TeamValue
   membershipStatus: MembershipStatusValue
   image: string | null
