@@ -248,6 +248,7 @@ export default function ProfilePage() {
           <ApplicationStatus
             coreApplications={coreApplications}
             memberApplication={memberApplication}
+            autoAssignedStaff={profile.autoAssignedStaff}
             loading={applicationLoading}
             error={applicationError}
             onOpenCore={(application) => void openCoreDetail(application)}
