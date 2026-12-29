@@ -27,6 +27,10 @@ static export는 Route Handler(`src/app/api/**/route.ts`)를 지원하지 않는
 
 인증이 필요한 요청은 `src/lib/api/authorizedClient.ts`(axios) 또는 `authorizedFetch.ts`를 쓴다. `axios`를 새로 생성해 직접 호출하지 않는다 — **토큰 주입과 401 재발급 인터셉터를 우회하게 된다.**
 
+## 토큰 갱신이 실패해도 거절일 때만 로그아웃한다
+
+판정은 `src/lib/auth/refreshFailure.ts` 의 `isRefreshRejected` 로 한다. 연결 끊김·5xx·429 는 로그인 만료가 아니다 — 배포 때마다 서버가 잠깐 내려가므로, 이것까지 로그아웃으로 다루면 접속 중인 사람이 모두 로그인을 잃는다. 로그인을 남긴 채 로그인 화면으로 보내지도 않는다. 두 화면을 끝없이 오간다.
+
 ## 403 은 요청한 화면이 처리한다
 
 인증 클라이언트는 403 에 알림도 이동도 하지 않는다. 자기 요청의 403 에 표시만 남기고 에러를 그대로 던진다. 화면에서 어떻게 보여줄지는 `forbidden.md` 를 따른다.

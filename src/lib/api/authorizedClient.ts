@@ -6,6 +6,7 @@ import axios, {
   type InternalAxiosRequestConfig
 } from 'axios'
 
+import { isRefreshRejected } from '@/lib/auth/refreshFailure'
 import { ACCESS_TOKEN_KEY, readStoredString } from '@/lib/auth/storage'
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
@@ -79,8 +80,11 @@ export const createAuthorizedClient = ({
           await requestAccessTokenRefresh()
           return client(originalRequest)
         } catch (refreshError) {
-          clearAuth()
-          onUnauthorized?.(refreshError, { originalRequest })
+          // 연결 끊김·5xx 로 갱신하지 못한 것은 로그인 만료가 아니다. 에러만 넘긴다.
+          if (isRefreshRejected(refreshError)) {
+            clearAuth()
+            onUnauthorized?.(refreshError, { originalRequest })
+          }
           return Promise.reject(refreshError)
         }
       }
