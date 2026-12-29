@@ -5,22 +5,11 @@ import { useEffect } from 'react'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import type { MyCoreApplicationDetail, MyMemberApplication } from '@/types/profile'
+import type { RecruitFormAnswer } from '@/types/recruitForm'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
+import { formatFormAnswer } from '@/utils/recruitForm'
 import { toSafeExternalUrl } from '@/utils/safeUrl'
 import { formatSemesterLabel } from '@/utils/semester'
-
-/** 서버 InputType enum 이름 → 지원 폼에 쓰인 문항 이름. 값이 없으면 원문을 그대로 보여준다. */
-const ANSWER_LABELS: Record<string, string> = {
-  INTERESTS: '관심 분야',
-  EXPECTED_ACTIVITY: '하고 싶은 활동',
-  FEEDBACK: '동아리 운영에 바라는 점',
-  PROOF_FILE: '증빙 서류',
-  APPLY_MOTIVATION: '지원 동기',
-  LIFE_STORY: '살아온 이야기',
-  GDG_PERIOD: '활동 기간',
-  ROUTE_TO_KNOW: '알게 된 경로',
-  WANT_TO_GET: '기대하는 것'
-}
 
 const ENROLLMENT_LABELS: Record<string, string> = {
   FULL_REGISTRATION: '재학',
@@ -54,13 +43,6 @@ const formatDateTime = (value?: string | null) => {
 const FILE_LINK_CLASS = 'block break-all text-[15px] text-tag-info underline'
 const FILE_TEXT_CLASS = 'break-all text-[15px] text-dusk-ink-500'
 
-const formatAnswerValue = (value: unknown): string => {
-  if (value === null || value === undefined || value === '') return '-'
-  if (Array.isArray(value)) return value.length > 0 ? value.join(', ') : '-'
-  if (typeof value === 'object') return JSON.stringify(value)
-  return String(value)
-}
-
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-3">
@@ -86,6 +68,16 @@ function LongAnswer({ label, value }: { label: string; value: string }) {
         {value || '-'}
       </p>
     </Section>
+  )
+}
+
+function FormAnswers({ answers }: { answers: RecruitFormAnswer[] }) {
+  return (
+    <>
+      {answers.map((answer) => (
+        <LongAnswer key={answer.questionId} label={answer.label} value={formatFormAnswer(answer)} />
+      ))}
+    </>
   )
 }
 
@@ -130,7 +122,9 @@ export default function ApplicationDetailModal({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  const memberAnswers = member?.answers?.answers ?? []
+  const proofFileUrl = member?.answers?.answers.find(
+    (answer) => answer.inputType === 'PROOF_FILE'
+  )?.responseValue
 
   return (
     <div
@@ -173,10 +167,7 @@ export default function ApplicationDetailModal({
               </div>
             </Section>
 
-            <LongAnswer label="지원 동기" value={core.motivation} />
-            <LongAnswer label="하고 싶은 일" value={core.wish} />
-            <LongAnswer label="강점" value={core.strengths} />
-            <LongAnswer label="다짐" value={core.pledge} />
+            <FormAnswers answers={core.formAnswers} />
 
             <Section title="첨부 파일">
               {core.fileUrls.length > 0 ? (
@@ -220,22 +211,15 @@ export default function ApplicationDetailModal({
               </div>
             </Section>
 
-            {memberAnswers.map((answer) => {
-              const label = ANSWER_LABELS[answer.inputType] ?? answer.inputType
-              const value = answer.responseValue
+            <FormAnswers answers={member.formAnswers} />
 
-              if (answer.inputType === 'PROOF_FILE' && toSafeExternalUrl(value)) {
-                return (
-                  <Section key={answer.id} title={label}>
-                    <SafeExternalLink href={value} className={FILE_LINK_CLASS}>
-                      {String(value)}
-                    </SafeExternalLink>
-                  </Section>
-                )
-              }
-
-              return <LongAnswer key={answer.id} label={label} value={formatAnswerValue(value)} />
-            })}
+            {toSafeExternalUrl(proofFileUrl) ? (
+              <Section title="증빙 서류">
+                <SafeExternalLink href={proofFileUrl} className={FILE_LINK_CLASS}>
+                  {String(proofFileUrl)}
+                </SafeExternalLink>
+              </Section>
+            ) : null}
           </div>
         ) : null}
       </div>

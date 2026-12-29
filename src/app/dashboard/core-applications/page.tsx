@@ -33,7 +33,9 @@ import { formatMajorLabel } from '@/constant/majorOptions'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
+import type { RecruitFormAnswer } from '@/types/recruitForm'
 import { hasAtLeast } from '@/utils/auth/role'
+import { formatFormAnswer } from '@/utils/recruitForm'
 
 type RecruitCoreResultStatus = 'SUBMITTED' | 'IN_REVIEW' | 'ACCEPTED' | 'REJECTED'
 
@@ -69,10 +71,7 @@ type RecruitCoreApplicantDetail = {
     email: string
   }
   team: string
-  motivation: string
-  wish: string
-  strengths: string
-  pledge: string
+  formAnswers: RecruitFormAnswer[]
   fileUrls: string[]
   resultStatus: RecruitCoreResultStatus
   review: {
@@ -136,6 +135,7 @@ const HEADER_LINKS = [
 ]
 
 const SIBLING_SCREENS = [
+  { label: '모집 관리', href: '/dashboard/recruit/?tab=core' },
   { label: 'Users', href: '/dashboard/users' },
   { label: 'Members', href: '/dashboard/members' },
   { label: 'Core 출석', href: '/dashboard/core/attendance' }
@@ -576,19 +576,14 @@ export default function DashboardCoreApplicationsPage() {
                   </section>
                 ) : null}
 
-                {[
-                  ['지원 동기', detail.motivation],
-                  ['하고 싶은 일', detail.wish],
-                  ['강점', detail.strengths],
-                  ['다짐', detail.pledge]
-                ].map(([label, value]) => (
+                {detail.formAnswers.map((answer) => (
                   <section
-                    key={label}
+                    key={answer.questionId}
                     className="rounded-2xl border border-admin-line-soft bg-admin-base p-4"
                   >
-                    <p className={ADMIN_CAPTION}>{label}</p>
+                    <p className={ADMIN_CAPTION}>{answer.label}</p>
                     <p className="mt-2.5 whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
-                      {value}
+                      {formatFormAnswer(answer)}
                     </p>
                   </section>
                 ))}
