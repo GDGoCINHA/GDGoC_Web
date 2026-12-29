@@ -35,6 +35,8 @@ export interface UserProfile {
   completedClubs?: CompletedClub[]
   /** 지난 학기 부원이 이번 학기에 아직 지원하지 않았을 때만 온다. */
   reapplySemester?: CurrentSemester | null
+  /** 이번 학기 운영진 지원에 합격하지 않고 지정되었거나 이어서 하는 운영진. 예전 서버에는 없다. */
+  autoAssignedStaff?: boolean
 }
 
 export interface UpdateProfilePayload {

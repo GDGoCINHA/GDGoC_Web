@@ -68,7 +68,7 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
       {
         href: '/dashboard/members',
         title: 'Members',
-        description: '신입 멤버 지원서와 회비 납부 상태를 확인합니다.',
+        description: '멤버 명단·지원서와 회비 납부 상태를 확인합니다.',
         minRoleRank: 2
       },
       {

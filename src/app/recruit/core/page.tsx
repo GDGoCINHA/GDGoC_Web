@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { toast } from '@/lib/toast'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
+import AlreadyStaffNotice from '@/components/recruit/AlreadyStaffNotice'
 import { useRecruitSemester } from '@/hooks/useRecruitSemester'
 import { RecruitFormGate, RecruitTeamFormsGate } from '@/components/recruit/form/RecruitFormGate'
 import { RecruitQuestionField } from '@/components/recruit/form/RecruitQuestionField'
@@ -75,6 +76,8 @@ type PresignedUploadResponse = {
 }
 
 const STEPS = ['기본정보', '내용작성', '일정안내', '약관동의'] as const
+/** 이미 운영진인 사람의 지원을 거절하는 서버 코드. */
+const ALREADY_STAFF = 'ALREADY_STAFF'
 /** 팀을 고르기 전이거나 묻는 것이 없는 팀. */
 const NO_TEAM_FORM: RecruitDocument<RecruitTeamForm> = { revision: 0, content: { questions: [] } }
 
@@ -187,6 +190,7 @@ function RecruitCoreForm({
   const [maxReachedStep, setMaxReachedStep] = useState<RecruitStep>(0)
   const [errors, setErrors] = useState<Record<string, boolean>>({})
   const [prefillError, setPrefillError] = useState<string | null>(null)
+  const [alreadyStaff, setAlreadyStaff] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [scheduleChecked, setScheduleChecked] = useState(false)
   const [agreementChecked, setAgreementChecked] = useState(false)
@@ -253,6 +257,8 @@ function RecruitCoreForm({
             '이미 지원이 완료되었습니다. 제출된 지원서는 마이페이지에서 확인하실 수 있습니다.'
           )
           router.replace('/recruit/core/completed')
+        } else if (errorCode === ALREADY_STAFF) {
+          setAlreadyStaff(true)
         } else {
           console.error('[코어 리크루팅] 기본 정보 불러오기에 실패했습니다.', error)
           // 기간 밖이면 403 이고 이유가 문구에 있다. 그 밖의 실패는 직접 입력하면 된다.
@@ -426,7 +432,9 @@ function RecruitCoreForm({
       toast.success('지원서가 제출되었습니다!')
       router.replace('/recruit/core/completed')
     } catch (error: any) {
-      if (error?.response?.status === 409) {
+      if (error?.response?.data?.code === ALREADY_STAFF) {
+        setAlreadyStaff(true)
+      } else if (error?.response?.status === 409) {
         toast.info('이미 지원이 완료되었습니다.')
         router.replace('/recruit/core/completed')
       } else if (error?.response?.status === FORM_CHANGED_STATUS) {
@@ -441,6 +449,8 @@ function RecruitCoreForm({
       setIsSubmitting(false)
     }
   }
+
+  if (alreadyStaff) return <AlreadyStaffNotice />
 
   return (
     <main className="mx-auto w-full max-w-[760px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
