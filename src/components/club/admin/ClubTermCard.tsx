@@ -94,7 +94,7 @@ export function ClubTermCard() {
             type="text"
             value={name}
             maxLength={100}
-            placeholder="예: 2026-2학기"
+            placeholder="예: 2027-1학기"
             onChange={(e) => setName(e.target.value)}
             className={FIELD}
           />

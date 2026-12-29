@@ -277,9 +277,9 @@ export function ContactPanel({ document, onChange }: PanelProps) {
   return (
     <div className="flex flex-col gap-7">
       <PanelHeading
-        title="문의 · 학기"
-        body="바닥글과 FAQ에 표시할 연락처와 모집 화면에 표시할 학기를 설정합니다."
-        onReset={resetSection(document, onChange, 'contact', 'semesterLabel')}
+        title="문의"
+        body="바닥글과 FAQ에 표시할 연락처를 설정합니다."
+        onReset={resetSection(document, onChange, 'contact')}
       />
 
       <DuskField label="공식 메일">
@@ -307,17 +307,10 @@ export function ContactPanel({ document, onChange }: PanelProps) {
         바꿉니다.
       </p>
 
-      <DuskField
-        label="학기 표기"
-        hint="2027-1처럼 입력하세요. 발행하면 지원하기 제목, Core·Member 지원서에 반영됩니다. 첫 화면의 모집 문구는 「히어로」 탭에서 따로 고칩니다."
-      >
-        <input
-          type="text"
-          value={document.semesterLabel}
-          onChange={(event) => onChange({ ...document, semesterLabel: event.target.value })}
-          className={DUSK_INPUT}
-        />
-      </DuskField>
+      <p className="rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-4 text-[13px] leading-[1.7] text-dusk-ink-700">
+        지원 화면의 학기는 자동으로 표시됩니다. 운영진은 「모집 관리」의 모집 회차, 부원은 「학기
+        관리」의 현재 학기를 따릅니다. 첫 화면의 모집 문구는 「히어로」 탭에서 고칩니다.
+      </p>
     </div>
   )
 }

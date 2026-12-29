@@ -7,7 +7,7 @@ import Link from 'next/link'
 
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
-import { useLandingContent } from '@/components/landing/LandingContentProvider'
+import { useRecruitSemester } from '@/hooks/useRecruitSemester'
 import { RecruitFormGate, RecruitTeamFormsGate } from '@/components/recruit/form/RecruitFormGate'
 import { RecruitQuestionField } from '@/components/recruit/form/RecruitQuestionField'
 import {
@@ -178,7 +178,7 @@ function RecruitCoreForm({
   onFormChanged: () => void
 }) {
   const router = useRouter()
-  const { semesterLabel } = useLandingContent()
+  const { core: semesterLabel } = useRecruitSemester()
   const { apiClient } = useAuthenticatedApi()
   const { formatInput, toDigits } = usePhoneNumber()
 

@@ -12,15 +12,19 @@ export default function TransitionDone({ result }: { result: SemesterTransitionR
     >
       <h2 className="text-[17px] font-semibold">{result.to.label}학기로 전환했습니다</h2>
       <p className="break-keep text-[14px] leading-[1.6] text-admin-ink-soft">
-        {result.from.label}학기 명단 {result.rosterCount}명을 보관했습니다. 이제 「온보딩 관리」에서{' '}
-        {result.to.label} 부원 모집 기간과 학기 표기를 바꿔 주세요.
+        {result.from.label}학기 명단 {result.rosterCount}명을 보관했습니다. 지원 화면의 부원 모집
+        학기는 {result.to.label}로 자동으로 바뀝니다. 이제 「모집 관리」에서 부원 모집 기간을,
+        「온보딩 관리」에서 첫 화면의 모집 문구를 바꿔 주세요.
       </p>
       <div className="flex flex-wrap gap-2.5">
         <Link href="/dashboard/semesters/" className={ADMIN_GHOST_BUTTON}>
           보관된 명단 보기
         </Link>
-        <Link href="/dashboard/landing/" className={ADMIN_ACCENT_BUTTON}>
+        <Link href="/dashboard/landing/" className={ADMIN_GHOST_BUTTON}>
           온보딩 관리로 이동
+        </Link>
+        <Link href="/dashboard/recruit/" className={ADMIN_ACCENT_BUTTON}>
+          모집 관리로 이동
         </Link>
       </div>
     </div>
