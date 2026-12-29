@@ -228,6 +228,104 @@
 }
 
 /* ========================================================================
+   Button Feedback
+
+   버튼마다 클래스를 붙이지 않고 여기서 한 번에 준다.
+   눌림·포커스는 base 레이어라 화면별 유틸리티 클래스가 이긴다.
+   ======================================================================== */
+@layer base {
+  :is(button, [role='button'], summary, label:has(input[type='file'])) {
+    cursor: pointer;
+  }
+
+  :is(button, [role='button']) {
+    transition: scale 120ms ease-out;
+  }
+
+  :is(button, [role='button']):active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.97;
+    opacity: 0.75;
+  }
+
+  a[href]:active,
+  summary:active {
+    opacity: 0.7;
+  }
+
+  :is(button, [role='button'], a[href], summary):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  :is(button, [role='button']):is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(button, [role='button']):active:not(:disabled, [aria-disabled='true']) {
+      scale: none;
+    }
+  }
+}
+
+/*
+  처리 중 표시. 버튼에 `aria-busy` 만 주면 글자 옆에서 스피너가 돈다.
+  처리 중에는 보통 `disabled` 도 함께라, 흐려지는 유틸리티 클래스를 이기도록 레이어 밖에 둔다.
+*/
+:is(button, label)[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+:is(button, label)[aria-busy='true']::after {
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  margin-left: 0.5em;
+  vertical-align: -0.125em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 0.8s linear infinite;
+}
+
+.toast-enter {
+  animation: toast-enter 180ms ease-out;
+}
+
+@keyframes button-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes button-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 멈추면 처리 중인지 알 수 없으므로 돌리는 대신 천천히 깜빡인다. */
+  :is(button, label)[aria-busy='true']::after {
+    animation: button-pulse 2s ease-in-out infinite;
+  }
+
+  .toast-enter {
+    animation: none;
+  }
+}
+
+/* ========================================================================
    Viewport Utilities
 
    화면에 고정된 배경 레이어. 스크롤에 따라 조금 움직여도 모서리가 드러나지 않게
