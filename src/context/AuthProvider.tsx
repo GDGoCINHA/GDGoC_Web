@@ -23,6 +23,7 @@ import {
   writeStoredString,
   clearStoredAuth
 } from '@/lib/auth/storage'
+import { isRefreshRejected } from '@/lib/auth/refreshFailure'
 import { requestAccessTokenRefresh, type RefreshResponseBody } from '@/services/auth/authClient'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 
@@ -108,7 +109,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       } catch (err) {
         if (alive) {
           console.error('[AuthProvider] Bootstrap refresh failed', err)
-          clearAuth()
+          // 서버가 잠깐 끊긴 것이면 저장된 로그인을 그대로 둔다. 다음 이동이나 요청에서 다시 갱신한다.
+          if (isRefreshRejected(err)) clearAuth()
         }
       }
     }

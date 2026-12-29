@@ -32,6 +32,7 @@ export interface LoginNewUserResponse {
 export type LoginApiResponseBody = LoginExistingUserResponse | LoginNewUserResponse
 
 export interface SignupRequestPayload {
+  idToken: string
   oauthSubject: string
   email: string
   name: string

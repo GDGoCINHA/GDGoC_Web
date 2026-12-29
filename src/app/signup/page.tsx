@@ -84,6 +84,7 @@ export default function SignupPage() {
     if (!raw) {
       if (isPreview) {
         const previewPayload: PendingSignupPayload = {
+          idToken: 'preview',
           oauthSubject: 'preview',
           email: 'preview@gdgoc.dev',
           name: '홍길동',
@@ -101,11 +102,18 @@ export default function SignupPage() {
 
     try {
       const parsed = JSON.parse(raw) as PendingSignupPayload
+      // 배포 전에 저장된 값에는 토큰이 없다. 서버가 가입을 거절하므로 다시 로그인하게 한다.
+      if (!parsed.idToken) {
+        sessionStorage.removeItem(PENDING_SIGNUP_STORAGE_KEY)
+        router.replace('/login')
+        return
+      }
       setPendingInfo(parsed)
       setName(parsed.name ?? '')
     } catch {
       if (isPreview) {
         const previewPayload: PendingSignupPayload = {
+          idToken: 'preview',
           oauthSubject: 'preview',
           email: 'preview@gdgoc.dev',
           name: '홍길동',
@@ -248,6 +256,7 @@ export default function SignupPage() {
 
     try {
       const response = await signupWithProfile({
+        idToken: pendingInfo.idToken,
         oauthSubject: pendingInfo.oauthSubject,
         email: pendingInfo.email,
         name: name.trim(),

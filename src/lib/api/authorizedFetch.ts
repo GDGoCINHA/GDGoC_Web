@@ -1,5 +1,6 @@
 'use client'
 
+import { isRefreshRejected } from '@/lib/auth/refreshFailure'
 import { ACCESS_TOKEN_KEY, readStoredString } from '@/lib/auth/storage'
 import { isSameOrigin } from '@/utils/safeUrl'
 
@@ -100,12 +101,16 @@ export const createAuthorizedFetch = ({
     if (response.status === 401) {
       try {
         await requestAccessTokenRefresh()
-        response = await dispatch()
       } catch (refreshError) {
-        clearAuth()
-        onUnauthorized?.(refreshError, context)
+        // 연결 끊김·5xx 로 갱신하지 못한 것은 로그인 만료가 아니다. 에러만 넘긴다.
+        if (isRefreshRejected(refreshError)) {
+          clearAuth()
+          onUnauthorized?.(refreshError, context)
+        }
         throw refreshError
       }
+      // 재요청의 실패는 갱신 실패가 아니므로 위 catch 밖에 둔다.
+      response = await dispatch()
     }
 
     if (response.status === 403) {
