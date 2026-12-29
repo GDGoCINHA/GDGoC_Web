@@ -80,7 +80,7 @@ export function RecruitStepNav({ step, loading, onPrev, onNext, submitLabel }: N
       ) : null}
 
       {isLast ? (
-        <button type="submit" disabled={loading} className={DUSK_SUBMIT_BUTTON}>
+        <button type="submit" disabled={loading} aria-busy={loading} className={DUSK_SUBMIT_BUTTON}>
           {loading ? '제출 중...' : submitLabel}
         </button>
       ) : (

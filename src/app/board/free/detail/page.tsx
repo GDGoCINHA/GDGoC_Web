@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { readClubError } from '@/services/club/clubClient'
 import { AttachmentList } from '@/components/board/AttachmentList'
 import { BoardContent } from '@/components/board/BoardContent'
@@ -96,9 +97,10 @@ export default function FreeBoardDetailPage() {
     setDeleting(true)
     try {
       await deleteFreePost(apiClient, id)
+      toast.success('글을 삭제했습니다.')
       router.push('/board/free/')
     } catch (err) {
-      alert(readClubError(err, '삭제에 실패했습니다.'))
+      toast.error(readClubError(err, '삭제에 실패했습니다.'))
     } finally {
       setDeleting(false)
     }
@@ -184,9 +186,10 @@ export default function FreeBoardDetailPage() {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
+              aria-busy={deleting}
               className="whitespace-nowrap rounded-full border border-[rgba(196,88,74,0.6)] px-[22px] py-[11px] text-sm text-signal-err transition-colors hover:bg-[rgba(196,88,74,0.12)] disabled:opacity-50"
             >
-              삭제
+              {deleting ? '삭제 중...' : '삭제'}
             </button>
           </div>
         )}

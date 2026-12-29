@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
@@ -93,7 +95,7 @@ export default function EventFormBuilderPage() {
 
   const [form, setForm] = useState<EventForm | null>(null)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const { pending, busy: saving, run: runAction } = useAction()
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
 
@@ -130,34 +132,39 @@ export default function EventFormBuilderPage() {
     void load()
   }, [load])
 
-  const run = async (task: () => Promise<unknown>) => {
-    setSaving(true)
-    setError(null)
-    try {
-      await task()
-      await load()
-    } catch (e) {
-      setError(readErrorMessage(e))
-    } finally {
-      setSaving(false)
-    }
-  }
+  /** 요청을 보내고 폼을 다시 불러온다. 고치던 화면이 서버 값과 어긋나지 않는다. */
+  const run = (key: string, task: () => Promise<unknown>, success: string) =>
+    runAction(
+      key,
+      async () => {
+        await task()
+        await load()
+      },
+      { success }
+    )
 
   const handleCreate = () =>
-    run(() => createEventForm(apiClient, eventBoardId, { minRole: 'MEMBER', isOpen: true }))
+    run(
+      'create',
+      () => createEventForm(apiClient, eventBoardId, { minRole: 'MEMBER', isOpen: true }),
+      '신청 폼을 만들었습니다.'
+    )
 
   const handleSaveSettings = () =>
-    run(() =>
-      updateEventForm(apiClient, eventBoardId, {
-        closesAt: closesAt === '' ? null : new Date(closesAt).toISOString(),
-        capacity: capacity === '' ? null : Number(capacity),
-        clearCapacity: capacity === '',
-        // 「누구나」를 고르면 등급은 그대로 두고 로그인 없이 받기만 켠다. 되돌릴 때 원래 등급이 남는다.
-        ...(eligibility === ANONYMOUS
-          ? { allowAnonymous: true }
-          : { allowAnonymous: false, minRole: eligibility }),
-        isOpen
-      })
+    run(
+      'settings',
+      () =>
+        updateEventForm(apiClient, eventBoardId, {
+          closesAt: closesAt === '' ? null : new Date(closesAt).toISOString(),
+          capacity: capacity === '' ? null : Number(capacity),
+          clearCapacity: capacity === '',
+          // 「누구나」를 고르면 등급은 그대로 두고 로그인 없이 받기만 켠다. 되돌릴 때 원래 등급이 남는다.
+          ...(eligibility === ANONYMOUS
+            ? { allowAnonymous: true }
+            : { allowAnonymous: false, minRole: eligibility }),
+          isOpen
+        }),
+      '설정을 저장했습니다.'
     )
 
   /** 링크를 타고 온 사람에게 신청 폼만 보여주는 주소. 운영진이 단톡·SNS 에 뿌린다. */
@@ -172,24 +179,35 @@ export default function EventFormBuilderPage() {
       setLinkCopied(true)
       window.setTimeout(() => setLinkCopied(false), 2000)
     } catch {
-      setError('복사하지 못했습니다. 주소를 직접 선택해 복사해 주세요.')
+      toast.error('복사하지 못했습니다. 주소를 직접 선택해 복사해 주세요.')
     }
   }
 
   const handleAddQuestion = () =>
-    run(() =>
-      addQuestion(apiClient, eventBoardId, {
-        type: 'SHORT_TEXT',
-        label: '새 질문',
-        isRequired: false
-      })
+    run(
+      'add',
+      () =>
+        addQuestion(apiClient, eventBoardId, {
+          type: 'SHORT_TEXT',
+          label: '새 질문',
+          isRequired: false
+        }),
+      '질문을 추가했습니다.'
     )
 
   const handleSaveQuestion = (questionId: number, payload: QuestionSavePayload) =>
-    run(() => updateQuestion(apiClient, eventBoardId, questionId, payload))
+    run(
+      `save-${questionId}`,
+      () => updateQuestion(apiClient, eventBoardId, questionId, payload),
+      '질문을 저장했습니다.'
+    )
 
   const handleDeleteQuestion = (questionId: number) =>
-    run(() => deleteQuestion(apiClient, eventBoardId, questionId))
+    run(
+      `delete-${questionId}`,
+      () => deleteQuestion(apiClient, eventBoardId, questionId),
+      '질문을 삭제했습니다.'
+    )
 
   const handleMove = (index: number, direction: -1 | 1) => {
     if (!form) return
@@ -197,17 +215,22 @@ export default function EventFormBuilderPage() {
     const target = index + direction
     if (target < 0 || target >= ids.length) return
     ;[ids[index], ids[target]] = [ids[target], ids[index]]
-    return run(() => reorderQuestions(apiClient, eventBoardId, ids))
+    return run('move', () => reorderQuestions(apiClient, eventBoardId, ids), '순서를 바꿨습니다.')
   }
 
-  const handlePublish = () => run(() => publishEventForm(apiClient, eventBoardId))
+  const handlePublish = () =>
+    run('publish', () => publishEventForm(apiClient, eventBoardId), '신청 폼을 공개했습니다.')
 
   const handleDeleteForm = () => {
     // 폼과 질문이 통째로 사라진다. 되돌릴 수 없으므로 한 번 묻는다.
     if (!window.confirm('신청 폼을 삭제할까요? 질문까지 함께 지워지며 되돌릴 수 없습니다.')) {
       return
     }
-    run(() => deleteEventForm(apiClient, eventBoardId))
+    void run(
+      'delete-form',
+      () => deleteEventForm(apiClient, eventBoardId),
+      '신청 폼을 삭제했습니다.'
+    )
   }
 
   if (forbidden) return <ForbiddenScreen />
@@ -270,6 +293,7 @@ export default function EventFormBuilderPage() {
               type="button"
               className={ADMIN_ACCENT_BUTTON}
               disabled={saving}
+              aria-busy={pending === 'publish'}
               onClick={handlePublish}
             >
               신청 폼 공개하기
@@ -290,6 +314,7 @@ export default function EventFormBuilderPage() {
               type="button"
               className={ADMIN_ACCENT_BUTTON}
               disabled={saving}
+              aria-busy={pending === 'create'}
               onClick={handleCreate}
             >
               폼 만들기
@@ -376,6 +401,7 @@ export default function EventFormBuilderPage() {
                   type="button"
                   className={ADMIN_ACCENT_BUTTON}
                   disabled={saving}
+                  aria-busy={pending === 'settings'}
                   onClick={handleSaveSettings}
                 >
                   설정 저장
@@ -385,6 +411,7 @@ export default function EventFormBuilderPage() {
                   type="button"
                   className={ADMIN_GHOST_BUTTON}
                   disabled={saving || form.appliedCount > 0}
+                  aria-busy={pending === 'delete-form'}
                   onClick={handleDeleteForm}
                 >
                   신청 폼 삭제
@@ -424,6 +451,7 @@ export default function EventFormBuilderPage() {
                   type="button"
                   className={ADMIN_ACCENT_BUTTON}
                   disabled={saving}
+                  aria-busy={pending === 'add'}
                   onClick={handleAddQuestion}
                 >
                   질문 추가
@@ -448,6 +476,13 @@ export default function EventFormBuilderPage() {
                   candidates={conditionCandidates(form.questions, question)}
                   locked={form.appliedCount > 0}
                   saving={saving}
+                  pending={
+                    pending === `save-${question.id}`
+                      ? 'save'
+                      : pending === `delete-${question.id}`
+                        ? 'delete'
+                        : null
+                  }
                   onSave={(payload) => handleSaveQuestion(question.id, payload)}
                   onDelete={() => handleDeleteQuestion(question.id)}
                   onMove={(direction) => handleMove(index, direction)}

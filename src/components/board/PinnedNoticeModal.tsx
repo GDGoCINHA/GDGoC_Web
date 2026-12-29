@@ -4,6 +4,7 @@ import axios, { type AxiosInstance } from 'axios'
 import { Reorder } from 'framer-motion'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { DUSK_CANCEL_BUTTON, DUSK_INPUT, DUSK_SUBMIT_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import { NoticeCategoryTag } from '@/components/board/NoticeCategoryTag'
@@ -105,6 +106,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
         apiClient,
         selected.map((item) => item.id)
       )
+      toast.success('상단 고정을 저장했습니다.')
       onSaved()
       onClose()
     } catch (err) {
@@ -251,6 +253,7 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
             type="button"
             onClick={handleSave}
             disabled={saving}
+            aria-busy={saving}
             className={DUSK_SUBMIT_BUTTON}
           >
             {saving ? '저장 중...' : '저장'}

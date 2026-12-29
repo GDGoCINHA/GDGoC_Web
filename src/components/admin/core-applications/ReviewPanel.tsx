@@ -43,7 +43,7 @@ export function ReviewPanel({
   onChange: (review: CoreReview) => void
 }) {
   const { user } = useAuth()
-  const { client, review, error, busy, reload, run } = useCoreReview(
+  const { client, review, error, pending, reload, run } = useCoreReview(
     apiClient,
     applicationId,
     onChange
@@ -65,7 +65,7 @@ export function ReviewPanel({
   }
 
   const { canEdit } = review.permissions
-  const notes = { notes: review.notes, busy, run }
+  const notes = { notes: review.notes, pending, run }
 
   return (
     <div className="flex flex-col gap-4">
@@ -75,8 +75,11 @@ export function ReviewPanel({
         </h3>
         <button
           type="button"
-          onClick={() => void reload()}
-          disabled={busy}
+          onClick={() =>
+            void run('reload', (api) => api.fetchReview(), '최신 심사 상황으로 바꿨습니다.')
+          }
+          disabled={pending !== null}
+          aria-busy={pending === 'reload'}
           className={ADMIN_GHOST_BUTTON}
         >
           새로고침
@@ -100,7 +103,7 @@ export function ReviewPanel({
               review={review}
               availableTimes={formAnswers.filter(({ type }) => type === 'INTERVIEW_TIME')}
               client={client}
-              busy={busy}
+              pending={pending}
               run={run}
             />
           </ReviewCard>
@@ -114,7 +117,7 @@ export function ReviewPanel({
             title={`면접관 투표 · 동의 ${review.approvals}명`}
             hint={`면접관 최대 ${review.maxInterviewers}명 중 ${review.requiredApprovals}명 이상 동의하면 합격을 확정할 수 있습니다.`}
           >
-            <InterviewVotes review={review} myUserId={user?.id} busy={busy} run={run} />
+            <InterviewVotes review={review} myUserId={user?.id} pending={pending} run={run} />
           </ReviewCard>
         </>
       ) : null}
@@ -126,7 +129,7 @@ export function ReviewPanel({
       ) : null}
       {canEdit ? (
         <ReviewCard title={review.document ? '최종 결정' : '서류 결정'}>
-          <ReviewDecision review={review} busy={busy} run={run} />
+          <ReviewDecision review={review} pending={pending} run={run} />
         </ReviewCard>
       ) : null}
     </div>

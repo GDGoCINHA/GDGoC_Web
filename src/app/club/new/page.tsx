@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
+import { toast } from '@/lib/toast'
 import { clubBackTarget, isFromManage } from '@/components/club/clubNav'
 import { ClubBackLink } from '@/components/club/ClubUi'
 import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
@@ -152,6 +153,7 @@ function LeaderPicker({
         <button
           type="button"
           disabled={busy || !query.trim()}
+          aria-busy={busy}
           onClick={search}
           className={cn(DUSK_GHOST_BUTTON, 'shrink-0')}
         >
@@ -284,9 +286,13 @@ export default function ClubNewPage() {
     try {
       if (editId) {
         await replaceClub(apiClient, editId, payload)
+        toast.success('소모임 정보를 저장했어요.')
         router.push(back?.href ?? `/club/detail/?id=${editId}`)
       } else {
         const id = await createClub(apiClient, { ...payload, leaderId: leader?.id ?? null })
+        toast.success(
+          staffCreate ? '소모임을 개설했어요.' : '개설을 요청했어요. 운영진이 확인해요.'
+        )
         // 운영진은 인원을 이미 모아 둔 경우라 바로 멤버를 넣으러 간다.
         router.push(staffCreate ? `/club/manage/members/?id=${id}` : `/club/detail/?id=${id}`)
       }
@@ -429,6 +435,7 @@ export default function ClubNewPage() {
             <button
               type="button"
               disabled={uploading}
+              aria-busy={uploading}
               onClick={() => fileRef.current?.click()}
               style={form.imageUrl ? { backgroundImage: `url(${form.imageUrl})` } : undefined}
               className="h-40 rounded-[14px] border border-dashed border-dusk-line-dashed bg-cover bg-center text-sm text-dusk-ink-700 mobile:h-32"
@@ -443,7 +450,12 @@ export default function ClubNewPage() {
             <a href={back?.href ?? '/club/'} className={DUSK_CANCEL_BUTTON}>
               취소
             </a>
-            <button type="submit" disabled={submitting || uploading} className={DUSK_SUBMIT_BUTTON}>
+            <button
+              type="submit"
+              disabled={submitting || uploading}
+              aria-busy={submitting}
+              className={DUSK_SUBMIT_BUTTON}
+            >
               {editId ? '저장하기' : staffCreate ? '개설하기' : '개설 요청하기'}
             </button>
           </div>

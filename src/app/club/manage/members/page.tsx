@@ -54,7 +54,8 @@ export default function ClubMemberAddPage() {
   const [hits, setHits] = useState<ClubMemberCandidate[] | null>(null)
   // 검색어를 바꿔도 고른 사람은 남는다 — 여러 이름을 차례로 찾아 한 번에 넣는다.
   const [picked, setPicked] = useState<ClubMemberCandidate[]>([])
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<'search' | 'submit' | null>(null)
+  const busy = pending !== null
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -76,7 +77,7 @@ export default function ClubMemberAddPage() {
 
   const search = async (q: string) => {
     if (!q) return
-    setBusy(true)
+    setPending('search')
     setError(null)
     try {
       setHits(await searchClubMemberCandidates(apiClient, clubId, q))
@@ -84,7 +85,7 @@ export default function ClubMemberAddPage() {
     } catch (err) {
       setError(readClubError(err))
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -98,7 +99,7 @@ export default function ClubMemberAddPage() {
 
   const submit = async () => {
     if (picked.length === 0) return
-    setBusy(true)
+    setPending('submit')
     setError(null)
     setNotice(null)
     try {
@@ -115,7 +116,7 @@ export default function ClubMemberAddPage() {
     } catch (err) {
       setError(readClubError(err))
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -169,6 +170,7 @@ export default function ClubMemberAddPage() {
           <button
             type="submit"
             disabled={busy || !query.trim()}
+            aria-busy={pending === 'search'}
             className={cn(DUSK_GHOST_BUTTON, 'shrink-0')}
           >
             찾기
@@ -264,6 +266,7 @@ export default function ClubMemberAddPage() {
           <button
             type="button"
             disabled={busy || picked.length === 0}
+            aria-busy={pending === 'submit'}
             onClick={submit}
             className={DUSK_SUBMIT_BUTTON}
           >

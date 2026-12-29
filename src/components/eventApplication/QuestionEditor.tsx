@@ -31,6 +31,8 @@ interface QuestionEditorProps {
   /** 신청이 한 건이라도 있으면 유형·선택지·필수 강화가 잠긴다. */
   locked: boolean
   saving: boolean
+  /** 이 질문에서 처리 중인 동작. 다른 질문을 처리하는 중이면 null 이다. */
+  pending: 'save' | 'delete' | null
   onSave: (payload: QuestionSavePayload) => void
   onDelete: () => void
   onMove: (direction: -1 | 1) => void
@@ -43,6 +45,7 @@ export default function QuestionEditor({
   candidates,
   locked,
   saving,
+  pending,
   onSave,
   onDelete,
   onMove,
@@ -296,11 +299,18 @@ export default function QuestionEditor({
           type="button"
           className={ADMIN_ACCENT_BUTTON_SM}
           disabled={saving || label.trim() === '' || optionsIncomplete}
+          aria-busy={pending === 'save'}
           onClick={handleSave}
         >
-          {saving ? '저장 중…' : '저장'}
+          {pending === 'save' ? '저장 중…' : '저장'}
         </button>
-        <button type="button" className={ADMIN_GHOST_BUTTON} disabled={saving} onClick={onDelete}>
+        <button
+          type="button"
+          className={ADMIN_GHOST_BUTTON}
+          disabled={saving}
+          aria-busy={pending === 'delete'}
+          onClick={onDelete}
+        >
           삭제
         </button>
         {unsaved && !saving && (

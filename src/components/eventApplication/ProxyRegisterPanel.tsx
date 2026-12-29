@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import {
   ADMIN_ACCENT_BUTTON_SM,
   ADMIN_GHOST_BUTTON,
@@ -36,41 +37,30 @@ export default function ProxyRegisterPanel({
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<UserHit[] | null>(null)
   const [markAttended, setMarkAttended] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
+  const { pending, busy, run } = useAction()
 
-  const search = async () => {
+  const search = () => {
     if (query.trim() === '') return
-    setBusy(true)
-    setMessage(null)
-    try {
+    void run('search', async () => {
       const response = await apiClient.get('/admin/users', {
         params: { page: 0, size: 10, sort: 'name', dir: 'ASC', q: query.trim() }
       })
       const payload = response.data?.data
       setHits(Array.isArray(payload) ? payload : (payload?.content ?? []))
-    } catch (e) {
-      setMessage(readErrorMessage(e))
-    } finally {
-      setBusy(false)
-    }
+    })
   }
 
-  const register = async (user: UserHit) => {
-    setBusy(true)
-    setMessage(null)
-    try {
-      await registerProxyApplicant(apiClient, eventBoardId, user.id, markAttended)
-      setMessage(`${user.name} 님을 등록했습니다.`)
-      setHits(null)
-      setQuery('')
-      onRegistered()
-    } catch (e) {
-      setMessage(readErrorMessage(e))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const register = (user: UserHit) =>
+    run(
+      `register-${user.id}`,
+      async () => {
+        await registerProxyApplicant(apiClient, eventBoardId, user.id, markAttended)
+        setHits(null)
+        setQuery('')
+        onRegistered()
+      },
+      { success: `${user.name} 님을 등록했습니다.` }
+    )
 
   return (
     <div className="flex flex-col gap-3 rounded-[20px] border border-admin-line-soft bg-admin-card p-5">
@@ -97,7 +87,7 @@ export default function ProxyRegisterPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault()
-                void search()
+                search()
               }
             }}
           />
@@ -106,6 +96,7 @@ export default function ProxyRegisterPanel({
           type="button"
           className={ADMIN_GHOST_BUTTON}
           disabled={busy || query.trim() === ''}
+          aria-busy={pending === 'search'}
           onClick={search}
         >
           찾기
@@ -133,6 +124,7 @@ export default function ProxyRegisterPanel({
                 type="button"
                 className={ADMIN_ACCENT_BUTTON_SM}
                 disabled={busy}
+                aria-busy={pending === `register-${user.id}`}
                 onClick={() => register(user)}
               >
                 등록
@@ -141,13 +133,6 @@ export default function ProxyRegisterPanel({
           ))}
         </ul>
       )}
-
-      {message && <p className="text-[13px] text-admin-ink-muted">{message}</p>}
     </div>
   )
-}
-
-const readErrorMessage = (error: unknown): string => {
-  const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
-  return message ?? '처리하지 못했습니다. 잠시 후 다시 시도해주세요.'
 }

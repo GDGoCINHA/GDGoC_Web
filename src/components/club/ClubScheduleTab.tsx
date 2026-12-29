@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAction } from '@/hooks/useAction'
 import { formatActivityDate, formatScheduleTime } from '@/components/club/clubDate'
 import { KakaoShareButton } from '@/components/club/ClubUi'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
@@ -39,8 +40,7 @@ export function ClubScheduleTab({
   const [past, setPast] = useState<ClubSchedule[]>([])
   const [myAttendance, setMyAttendance] = useState<ClubMyAttendance[]>([])
   const [error, setError] = useState<string | null>(null)
-  /** 요청을 보내는 중인 일정·기록. 버튼을 두 번 눌러 요청이 겹치지 않게 한다. */
-  const [working, setWorking] = useState<string | null>(null)
+  const { pending, busy, run } = useAction()
 
   const load = useCallback(() => {
     Promise.all([
@@ -59,20 +59,15 @@ export function ClubScheduleTab({
 
   useEffect(load, [load])
 
-  const run = async (key: string, action: () => Promise<unknown>) => {
-    setWorking(key)
-    try {
-      await action()
-      load()
-    } catch (err) {
-      window.alert(readClubError(err))
-    } finally {
-      setWorking(null)
-    }
-  }
-
   const respond = (scheduleId: number, response: ClubRsvp) =>
-    run(`rsvp-${scheduleId}`, () => respondSchedule(apiClient, scheduleId, response))
+    run(
+      `rsvp-${scheduleId}-${response}`,
+      async () => {
+        await respondSchedule(apiClient, scheduleId, response)
+        load()
+      },
+      { success: response === 'ATTEND' ? '참석 예정으로 답했어요.' : '불참 예정으로 답했어요.' }
+    )
 
   const requestFix = (row: ClubMyAttendance) => {
     const want = row.attended ? '결석' : '출석'
@@ -80,8 +75,13 @@ export function ClubScheduleTab({
       `${formatActivityDate(row.activityDate)} 출석을 ${want}(으)로 바꿔 달라고 리더에게 요청해요.\n이유를 적어 주세요.`
     )
     if (!reason?.trim()) return
-    void run(`fix-${row.activityId}`, () =>
-      requestAttendanceFix(apiClient, row.activityId, reason.trim())
+    void run(
+      `fix-${row.activityId}`,
+      async () => {
+        await requestAttendanceFix(apiClient, row.activityId, reason.trim())
+        load()
+      },
+      { success: '리더에게 수정을 요청했어요.' }
     )
   }
 
@@ -120,7 +120,8 @@ export function ClubScheduleTab({
                   <button
                     key={response}
                     type="button"
-                    disabled={working === `rsvp-${next.id}`}
+                    disabled={busy}
+                    aria-busy={pending === `rsvp-${next.id}-${response}`}
                     onClick={() => void respond(next.id, response)}
                     className={cn(RSVP_BUTTON, next.myResponse === response ? RSVP_ON : RSVP_OFF)}
                   >
@@ -229,7 +230,8 @@ export function ClubScheduleTab({
                       ) : (
                         <button
                           type="button"
-                          disabled={working === `fix-${row.activityId}`}
+                          disabled={busy}
+                          aria-busy={pending === `fix-${row.activityId}`}
                           onClick={() => requestFix(row)}
                           className="min-h-9 text-[13px] text-ember disabled:opacity-60"
                         >

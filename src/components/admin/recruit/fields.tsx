@@ -133,6 +133,7 @@ export function SaveBar({
       ) : null}
       <button
         type="button"
+        aria-busy={saving}
         onClick={onSave}
         disabled={!dirty || saving}
         className={DUSK_PRIMARY_BUTTON}

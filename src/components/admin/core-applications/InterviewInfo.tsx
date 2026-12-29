@@ -32,20 +32,22 @@ export function InterviewInfo({
   review,
   availableTimes,
   client,
-  busy,
+  pending,
   run
 }: {
   review: CoreReview
   /** 지원자가 지원서에서 고른 면접 가능 일시. 묻지 않던 때의 지원서에는 없다. */
   availableTimes: RecruitFormAnswer[]
   client: CoreReviewClient
-  busy: boolean
+  /** 처리 중인 동작의 key. 없으면 null 이다. */
+  pending: string | null
   run: RunReviewAction
 }) {
   // 고친 칸만 들고 있는다. 그 사이 투표로 면접관이 바뀌어도 나머지는 서버 값을 따라간다.
   const [edits, setEdits] = useState<Partial<Draft>>({})
   const [candidates, setCandidates] = useState<CoreInterviewerCandidate[]>([])
   const [candidateError, setCandidateError] = useState<string | null>(null)
+  const busy = pending !== null
   const { canEdit } = review.permissions
 
   useEffect(() => {
@@ -112,13 +114,16 @@ export function InterviewInfo({
     })
 
   const save = async () => {
-    const done = await run((api) =>
-      api.updateInterview({
-        interviewAt: draft.at ? fromKstInputValue(draft.at) : null,
-        location: draft.location.trim() || null,
-        notice: draft.notice.trim() || null,
-        interviewerIds
-      })
+    const done = await run(
+      'interview',
+      (api) =>
+        api.updateInterview({
+          interviewAt: draft.at ? fromKstInputValue(draft.at) : null,
+          location: draft.location.trim() || null,
+          notice: draft.notice.trim() || null,
+          interviewerIds
+        }),
+      '면접 정보를 저장했습니다.'
     )
     if (done) setEdits({})
   }
@@ -197,6 +202,7 @@ export function InterviewInfo({
       <div className="flex justify-end">
         <button
           type="button"
+          aria-busy={pending === 'interview'}
           onClick={() => void save()}
           disabled={!dirty || busy}
           className={ADMIN_ACCENT_BUTTON_SM}

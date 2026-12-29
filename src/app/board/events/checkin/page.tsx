@@ -125,6 +125,7 @@ export default function EventCheckinResultPage() {
               <button
                 type="button"
                 onClick={handleAnonymousCheckIn}
+                aria-busy={sending}
                 disabled={sending || studentId.length !== 8 || name.trim() === ''}
                 className={DUSK_SUBMIT_BUTTON}
               >

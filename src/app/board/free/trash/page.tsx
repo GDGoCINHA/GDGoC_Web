@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
@@ -69,9 +70,10 @@ export default function FreeBoardTrashPage() {
       setRestoringId(id)
       try {
         await restoreFreePost(apiClient, id)
+        toast.success('글을 복원했습니다.')
         setReloadKey((key) => key + 1)
       } catch (err) {
-        alert(readClubError(err, '복원에 실패했습니다.'))
+        toast.error(readClubError(err, '복원에 실패했습니다.'))
       } finally {
         setRestoringId(null)
       }
@@ -96,7 +98,8 @@ export default function FreeBoardTrashPage() {
         <button
           type="button"
           onClick={() => handleRestore(item.id)}
-          disabled={restoringId === item.id}
+          disabled={restoringId !== null}
+          aria-busy={restoringId === item.id}
           className="whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-4 py-1.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-50"
         >
           {restoringId === item.id ? '복원 중' : '복원'}

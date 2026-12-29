@@ -29,6 +29,7 @@ function NoteForm({
   initial,
   submitLabel,
   busy,
+  submitting,
   onSubmit,
   onCancel
 }: {
@@ -37,6 +38,8 @@ function NoteForm({
   initial?: CoreReviewNoteInput
   submitLabel: string
   busy: boolean
+  /** 이 칸의 내용을 보내는 중인지. */
+  submitting: boolean
   onSubmit: (input: CoreReviewNoteInput) => Promise<boolean>
   onCancel?: () => void
 }) {
@@ -87,6 +90,7 @@ function NoteForm({
           type="button"
           onClick={() => void submit()}
           disabled={!ready || busy}
+          aria-busy={submitting}
           className={ADMIN_ACCENT_BUTTON_SM}
         >
           {submitLabel}
@@ -101,21 +105,25 @@ export function ReviewNotes({
   kind,
   notes,
   canEdit,
-  busy,
+  pending,
   run
 }: {
   kind: CoreReviewNoteKind
   notes: CoreReviewNote[]
   canEdit: boolean
-  busy: boolean
+  /** 처리 중인 동작의 key. 없으면 null 이다. */
+  pending: string | null
   run: RunReviewAction
 }) {
+  const busy = pending !== null
   const [editingId, setEditingId] = useState<number | null>(null)
   const withQuestion = kind === 'INTERVIEW_QNA'
   const items = notes.filter((note) => note.kind === kind)
 
   const remove = (id: number) => {
-    if (window.confirm('이 기록을 지울까요?')) void run((client) => client.deleteNote(id))
+    if (window.confirm('이 기록을 지울까요?')) {
+      void run(`note-delete-${id}`, (client) => client.deleteNote(id), '기록을 지웠습니다.')
+    }
   }
 
   return (
@@ -132,9 +140,14 @@ export function ReviewNotes({
                   initial={note}
                   submitLabel="수정"
                   busy={busy}
+                  submitting={pending === `note-${note.id}`}
                   onCancel={() => setEditingId(null)}
                   onSubmit={async (input) => {
-                    const saved = await run((client) => client.updateNote(note.id, input))
+                    const saved = await run(
+                      `note-${note.id}`,
+                      (client) => client.updateNote(note.id, input),
+                      '기록을 수정했습니다.'
+                    )
                     if (saved) setEditingId(null)
                     return saved
                   }}
@@ -159,6 +172,7 @@ export function ReviewNotes({
                         <button
                           type="button"
                           disabled={busy}
+                          aria-busy={pending === `note-delete-${note.id}`}
                           onClick={() => remove(note.id)}
                           className={TEXT_BUTTON}
                         >
@@ -186,7 +200,14 @@ export function ReviewNotes({
           withQuestion={withQuestion}
           submitLabel={withQuestion ? '질문과 답변 추가' : '댓글 남기기'}
           busy={busy}
-          onSubmit={(input) => run((client) => client.addNote(kind, input))}
+          submitting={pending === `note-add-${kind}`}
+          onSubmit={(input) =>
+            run(
+              `note-add-${kind}`,
+              (client) => client.addNote(kind, input),
+              withQuestion ? '질문과 답변을 추가했습니다.' : '댓글을 남겼습니다.'
+            )
+          }
         />
       ) : null}
     </div>

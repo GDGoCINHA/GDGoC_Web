@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { saveBlob } from '@/utils/saveBlob'
+import { toast } from '@/lib/toast'
 import { readClubError } from '@/services/club/clubClient'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
@@ -373,9 +375,9 @@ export default function DashboardCoreAttendancePage() {
       }
 
       await fetchAttendanceData(selectedDate)
-      alert('출석 현황을 저장했습니다.')
+      toast.success('출석 현황을 저장했습니다.')
     } catch (e: any) {
-      alert(e?.response?.data?.message || '출석 저장에 실패했습니다.')
+      toast.error(readClubError(e, '출석 저장에 실패했습니다.'))
     } finally {
       setSaving(false)
     }
@@ -389,8 +391,9 @@ export default function DashboardCoreAttendancePage() {
       await apiClient.post('/core-attendance/meetings', { date: newDate })
       await fetchBaseData()
       setSelectedDate(newDate)
+      toast.success(`${newDate} 일정을 추가했습니다.`)
     } catch (e: any) {
-      alert(e?.response?.data?.message || '출석 일정을 추가하지 못했습니다.')
+      toast.error(readClubError(e, '출석 일정을 추가하지 못했습니다.'))
     } finally {
       setCreating(false)
     }
@@ -404,8 +407,9 @@ export default function DashboardCoreAttendancePage() {
     try {
       await apiClient.delete(`/core-attendance/meetings/${selectedDate}`)
       await fetchBaseData()
+      toast.success(`${selectedDate} 일정을 삭제했습니다.`)
     } catch (e: any) {
-      alert(e?.response?.data?.message || '출석 일정을 삭제하지 못했습니다.')
+      toast.error(readClubError(e, '출석 일정을 삭제하지 못했습니다.'))
     } finally {
       setDeleting(false)
     }
@@ -421,16 +425,10 @@ export default function DashboardCoreAttendancePage() {
         }
 
         const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const anchor = document.createElement('a')
-        anchor.href = url
-        anchor.download = filename
-        document.body.appendChild(anchor)
-        anchor.click()
-        anchor.remove()
-        window.URL.revokeObjectURL(url)
+        saveBlob(blob, filename)
+        toast.success('CSV 를 내려받았습니다.')
       } catch (err) {
-        alert(readClubError(err, 'CSV 다운로드에 실패했습니다.'))
+        toast.error(readClubError(err, 'CSV 다운로드에 실패했습니다.'))
       } finally {
         setDownloading(null)
       }
@@ -526,6 +524,7 @@ export default function DashboardCoreAttendancePage() {
           <button
             type="button"
             disabled={!selectedDate || downloading !== null}
+            aria-busy={downloading === 'daily'}
             onClick={() =>
               selectedDate
                 ? downloadCsv(
@@ -544,6 +543,7 @@ export default function DashboardCoreAttendancePage() {
           <button
             type="button"
             disabled={downloading !== null}
+            aria-busy={downloading === 'matrix'}
             onClick={() =>
               downloadCsv(
                 `/core-attendance/meetings/summary.csv${matrixQuery ? `?${matrixQuery}` : ''}`,
@@ -589,6 +589,7 @@ export default function DashboardCoreAttendancePage() {
               />
               <button
                 type="button"
+                aria-busy={creating}
                 onClick={handleCreateDate}
                 disabled={creating || !newDate}
                 className={ADMIN_GHOST_BUTTON}
@@ -597,6 +598,7 @@ export default function DashboardCoreAttendancePage() {
               </button>
               <button
                 type="button"
+                aria-busy={deleting}
                 onClick={handleDeleteDate}
                 disabled={deleting || !selectedDate}
                 className="whitespace-nowrap rounded-full border border-signal-err px-[18px] py-2 text-[13px] text-signal-err transition-colors duration-200 hover:bg-signal-err/10 disabled:cursor-not-allowed disabled:opacity-40"
@@ -670,6 +672,7 @@ export default function DashboardCoreAttendancePage() {
             {canManageAttendance ? (
               <button
                 type="button"
+                aria-busy={saving}
                 onClick={handleSaveAttendance}
                 disabled={!selectedDate || !attendanceDirty || saving}
                 className={ADMIN_ACCENT_BUTTON}

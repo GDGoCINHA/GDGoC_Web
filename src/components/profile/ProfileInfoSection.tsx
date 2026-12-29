@@ -142,7 +142,11 @@ export default function ProfileInfoSection({
         <input type="email" value={profile.email} disabled className={DUSK_INPUT_READONLY} />
       </DuskField>
 
-      {error && <p className="mt-4 text-sm text-signal-err">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-signal-err">
+          {error}
+        </p>
+      )}
 
       {editing && (
         <div className="mt-[22px] flex justify-end gap-2.5">
@@ -156,6 +160,7 @@ export default function ProfileInfoSection({
           </button>
           <button
             type="button"
+            aria-busy={saving}
             onClick={handleSave}
             disabled={!canSave || saving}
             className="whitespace-nowrap rounded-full bg-ember px-[26px] py-4 text-[15px] font-medium text-ember-ink transition-colors hover:bg-dusk-ink-100 hover:text-dusk-base disabled:opacity-50"

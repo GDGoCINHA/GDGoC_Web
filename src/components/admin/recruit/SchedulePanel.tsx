@@ -159,7 +159,8 @@ function PeriodEditor({
   const [closeAt, setCloseAt] = useState('')
   const [notice, setNotice] = useState<NoticeForm>(EMPTY_NOTICE)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [pending, setPending] = useState<'save' | 'clear' | null>(null)
+  const saving = pending !== null
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -220,7 +221,7 @@ function PeriodEditor({
       return
     }
 
-    setSaving(true)
+    setPending('save')
     setError(null)
     setMessage(null)
     try {
@@ -235,7 +236,7 @@ function PeriodEditor({
     } catch (err) {
       setError(readClubError(err, '저장에 실패했습니다.'))
     } finally {
-      setSaving(false)
+      setPending(null)
     }
   }
 
@@ -250,7 +251,7 @@ function PeriodEditor({
       return
     }
 
-    setSaving(true)
+    setPending('clear')
     setError(null)
     setMessage(null)
     try {
@@ -261,7 +262,7 @@ function PeriodEditor({
     } catch (err) {
       setError(readClubError(err, '되돌리지 못했습니다.'))
     } finally {
-      setSaving(false)
+      setPending(null)
     }
   }
 
@@ -356,21 +357,31 @@ function PeriodEditor({
             )}
           </div>
 
-          {message && <p className="text-[13px] text-signal-ok">{message}</p>}
-          {error && <p className="text-[13px] text-signal-err">{error}</p>}
+          {message && (
+            <p role="status" className="text-[13px] text-signal-ok">
+              {message}
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="text-[13px] text-signal-err">
+              {error}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
+              aria-busy={pending === 'save'}
               onClick={handleSave}
               disabled={saving}
               className={DUSK_PRIMARY_BUTTON}
             >
-              {saving ? '저장 중...' : '기간 저장'}
+              {pending === 'save' ? '저장 중...' : '기간 저장'}
             </button>
             {period?.overridden && (
               <button
                 type="button"
+                aria-busy={pending === 'clear'}
                 onClick={handleClear}
                 disabled={saving}
                 className={`${DUSK_CANCEL_BUTTON} py-3 text-sm`}

@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
+import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
@@ -68,7 +70,7 @@ export default function ClubTeamPage() {
   const [term, setTerm] = useState<ClubTerm | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const { pending, busy, run: runAction } = useAction()
   const [memo, setMemo] = useState('')
   const [editingPeriod, setEditingPeriod] = useState(false)
   const [start, setStart] = useState('')
@@ -100,18 +102,16 @@ export default function ClubTeamPage() {
 
   useEffect(load, [load])
 
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true)
-    setError(null)
-    try {
-      await action()
-      load()
-    } catch (err) {
-      setError(readClubError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  /** 요청을 보내고 팀 정보를 다시 불러온다. */
+  const run = (key: string, action: () => Promise<unknown>, success: string) =>
+    runAction(
+      key,
+      async () => {
+        await action()
+        load()
+      },
+      { success }
+    )
 
   if (forbidden) return <ForbiddenScreen />
 
@@ -160,9 +160,11 @@ export default function ClubTeamPage() {
     const next = data.restWeeks.includes(weekStart)
       ? data.restWeeks.filter((w) => w !== weekStart)
       : [...data.restWeeks, weekStart]
-    void run(async () => {
-      await saveRestWeeks(apiClient, clubId, next)
-    })
+    void run(
+      `rest-${weekStart}`,
+      () => saveRestWeeks(apiClient, clubId, next),
+      next.includes(weekStart) ? '쉬는 주로 지정했어요.' : '쉬는 주를 해제했어요.'
+    )
   }
 
   const confirm = (status: 'COMPLETED' | 'FAILED') => {
@@ -174,7 +176,11 @@ export default function ClubTeamPage() {
       return
     }
     if (status === 'FAILED' && !window.confirm('미완주로 확정할까요?')) return
-    void run(() => confirmClubCompletion(apiClient, clubId, status, memo.trim() || null))
+    void run(
+      status,
+      () => confirmClubCompletion(apiClient, clubId, status, memo.trim() || null),
+      status === 'COMPLETED' ? '완주로 확정했어요.' : '미완주로 확정했어요.'
+    )
   }
 
   const headcount = `${data.memberCount}${club.capacity ? ` / ${club.capacity}` : ''}명`
@@ -214,21 +220,25 @@ export default function ClubTeamPage() {
               </Link>
               <button
                 type="button"
-                onClick={async () => {
+                disabled={busy}
+                aria-busy={pending === 'delete'}
+                onClick={() => {
                   const typed = window.prompt(
                     `일정·활동 기록·게시글까지 모두 지워지고 되돌릴 수 없어요. 삭제하려면 소모임 이름(${club.name})을 입력해 주세요.`
                   )
                   if (typed === null) return
                   if (typed.trim() !== club.name) {
-                    window.alert('이름이 달라 삭제하지 않았어요.')
+                    toast.error('이름이 달라 삭제하지 않았어요.')
                     return
                   }
-                  try {
-                    await deleteClubByStaff(apiClient, clubId)
-                    router.push('/dashboard/club')
-                  } catch (err) {
-                    setError(readClubError(err))
-                  }
+                  void runAction(
+                    'delete',
+                    async () => {
+                      await deleteClubByStaff(apiClient, clubId)
+                      router.push('/dashboard/club')
+                    },
+                    { success: `「${club.name}」 소모임을 삭제했어요.` }
+                  )
                 }}
                 className="min-h-9 px-2 text-[13px] text-admin-ink-muted hover:text-signal-err"
               >
@@ -275,11 +285,16 @@ export default function ClubTeamPage() {
           <button
             type="button"
             disabled={busy || !start || !end}
+            aria-busy={pending === 'period'}
             onClick={() =>
-              run(async () => {
-                await updateClubPeriodByStaff(apiClient, clubId, start, end)
-                setEditingPeriod(false)
-              })
+              run(
+                'period',
+                async () => {
+                  await updateClubPeriodByStaff(apiClient, clubId, start, end)
+                  setEditingPeriod(false)
+                },
+                '활동 기간을 저장했어요.'
+              )
             }
             className={ADMIN_ACCENT_BUTTON}
           >
@@ -413,7 +428,14 @@ export default function ClubTeamPage() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => run(() => judgeClubGoal(apiClient, clubId, 'NOT_ACHIEVED'))}
+                  aria-busy={pending === 'NOT_ACHIEVED'}
+                  onClick={() =>
+                    run(
+                      'NOT_ACHIEVED',
+                      () => judgeClubGoal(apiClient, clubId, 'NOT_ACHIEVED'),
+                      '목표를 미달성으로 처리했어요.'
+                    )
+                  }
                   className={ADMIN_GHOST_BUTTON}
                 >
                   미달성
@@ -421,7 +443,14 @@ export default function ClubTeamPage() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => run(() => judgeClubGoal(apiClient, clubId, 'ACHIEVED'))}
+                  aria-busy={pending === 'ACHIEVED'}
+                  onClick={() =>
+                    run(
+                      'ACHIEVED',
+                      () => judgeClubGoal(apiClient, clubId, 'ACHIEVED'),
+                      '목표 달성을 확인했어요.'
+                    )
+                  }
                   className={ADMIN_ACCENT_BUTTON}
                 >
                   달성 확인
@@ -477,6 +506,7 @@ export default function ClubTeamPage() {
                   <button
                     type="button"
                     disabled={busy}
+                    aria-busy={pending === 'FAILED'}
                     onClick={() => confirm('FAILED')}
                     className={ADMIN_GHOST_BUTTON}
                   >
@@ -485,6 +515,7 @@ export default function ClubTeamPage() {
                   <button
                     type="button"
                     disabled={busy}
+                    aria-busy={pending === 'COMPLETED'}
                     onClick={() => confirm('COMPLETED')}
                     className={ADMIN_ACCENT_BUTTON}
                   >

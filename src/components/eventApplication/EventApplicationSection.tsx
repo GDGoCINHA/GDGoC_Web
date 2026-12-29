@@ -10,6 +10,7 @@ import AnonymousIdentityFields, {
   toAnonymousIdentity,
   type AnonymousIdentityDraft
 } from '@/components/eventApplication/AnonymousIdentityFields'
+import { toast } from '@/lib/toast'
 import QuestionField from '@/components/eventApplication/QuestionField'
 import {
   DUSK_CANCEL_BUTTON,
@@ -122,6 +123,7 @@ export default function EventApplicationSection({
         await submitApplication(apiClient, eventBoardId, submittable)
       }
       await load()
+      toast.success('신청이 완료되었습니다.')
     } catch (e) {
       setError(readErrorMessage(e))
       // 정원이 차서 막힌 경우가 있다. 화면에 남은 "n자리 남음" 이 옛 숫자면 계속 눌러보게 된다.
@@ -143,6 +145,7 @@ export default function EventApplicationSection({
       await cancelApplication(apiClient, eventBoardId)
       setAnswers({})
       await load()
+      toast.success('신청을 취소했습니다.')
     } catch (e) {
       setError(readErrorMessage(e))
     } finally {
@@ -228,12 +231,17 @@ export default function EventApplicationSection({
         </div>
       )}
 
-      {error && <p className="text-[13px] text-signal-err">{error}</p>}
+      {error && (
+        <p role="alert" className="text-[13px] text-signal-err">
+          {error}
+        </p>
+      )}
 
       {applied ? (
         <div className="flex">
           <button
             type="button"
+            aria-busy={submitting}
             onClick={handleCancel}
             disabled={submitting}
             className={DUSK_CANCEL_BUTTON}
@@ -246,6 +254,7 @@ export default function EventApplicationSection({
           <div className="flex">
             <button
               type="button"
+              aria-busy={submitting}
               onClick={handleSubmit}
               disabled={!form.canApply || submitting || missing.length > 0}
               className={form.canApply ? DUSK_SUBMIT_BUTTON : DUSK_GHOST_BUTTON}

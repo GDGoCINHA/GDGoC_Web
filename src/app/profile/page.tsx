@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/lib/toast'
 import { readClubError } from '@/services/club/clubClient'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
 import MyEventActivitySection from '@/components/eventApplication/MyEventActivitySection'
@@ -132,6 +133,7 @@ export default function ProfilePage() {
         const updated = await updateMyProfile(apiClient, payload)
         setProfile(updated)
         syncAuthUser(updated)
+        toast.success('내 정보를 저장했습니다.')
       } catch (error) {
         setSaveError(readClubError(error, '수정에 실패했습니다. 입력값을 확인해 주세요.'))
         throw error
@@ -153,6 +155,7 @@ export default function ProfilePage() {
           setProfile(next)
           syncAuthUser(next)
         }
+        toast.success('프로필 이미지를 바꿨습니다.')
       } catch (error) {
         setImageError(
           readClubError(error, '이미지 변경에 실패했습니다. png·jpg·webp 5MB 이하만 가능합니다.')

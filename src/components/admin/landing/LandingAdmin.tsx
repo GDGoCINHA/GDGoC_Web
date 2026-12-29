@@ -54,7 +54,8 @@ export default function LandingAdmin() {
   const [document, setDocument] = useState<LandingContentDocument>(LANDING_CONTENT_FALLBACK)
   const [loading, setLoading] = useState(true)
   const [dirty, setDirty] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<'save' | 'publish' | null>(null)
+  const busy = pending !== null
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [forbidden, setForbidden] = useState(false)
@@ -105,7 +106,7 @@ export default function LandingAdmin() {
   }, [])
 
   const handleSave = async () => {
-    setBusy(true)
+    setPending('save')
     setError(null)
     setMessage(null)
     try {
@@ -115,7 +116,7 @@ export default function LandingAdmin() {
     } catch (err) {
       setError(readClubError(err, '저장에 실패했습니다. 입력값을 확인해 주세요.'))
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -125,7 +126,7 @@ export default function LandingAdmin() {
     }
     if (!window.confirm('지금 초안을 방문자에게 내보냅니다. 계속할까요?')) return
 
-    setBusy(true)
+    setPending('publish')
     setError(null)
     setMessage(null)
     try {
@@ -134,7 +135,7 @@ export default function LandingAdmin() {
     } catch (err) {
       setError(readClubError(err, '발행에 실패했습니다.'))
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -174,22 +175,37 @@ export default function LandingAdmin() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={handleSave} disabled={busy} className={DUSK_GHOST_BUTTON}>
-            {busy ? '처리 중...' : dirty ? '초안 저장 *' : '초안 저장'}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={busy}
+            aria-busy={pending === 'save'}
+            className={DUSK_GHOST_BUTTON}
+          >
+            {pending === 'save' ? '저장 중...' : dirty ? '초안 저장 *' : '초안 저장'}
           </button>
           <button
             type="button"
+            aria-busy={pending === 'publish'}
             onClick={handlePublish}
             disabled={busy}
             className={DUSK_PRIMARY_BUTTON}
           >
-            발행
+            {pending === 'publish' ? '발행 중...' : '발행'}
           </button>
         </div>
       </div>
 
-      {message && <p className="mt-5 text-sm text-signal-ok">{message}</p>}
-      {error && <p className="mt-5 text-sm text-signal-err">{error}</p>}
+      {message && (
+        <p role="status" className="mt-5 text-sm text-signal-ok">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-5 text-sm text-signal-err">
+          {error}
+        </p>
+      )}
 
       <div className="mt-9 flex flex-wrap gap-8 pc:flex-nowrap">
         {/* 좁은 화면에서는 가로로 흐르는 탭 줄이 된다. 사이드바를 세로로 두면 본문이 밀린다. */}

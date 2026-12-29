@@ -12,21 +12,22 @@ const MAX_NOTE_LENGTH = 2000
 /** 서류 결과와 최종 결과를 정한다. 판단 메모는 운영진에게만 보인다. */
 export function ReviewDecision({
   review: { resultStatus, approvals, requiredApprovals, permissions },
-  busy,
+  pending,
   run
 }: {
   review: CoreReview
-  busy: boolean
+  /** 처리 중인 동작의 key. 없으면 null 이다. */
+  pending: string | null
   run: RunReviewAction
 }) {
   const [note, setNote] = useState('')
   const [overwriteTeam, setOverwriteTeam] = useState(true)
   const interviewing = resultStatus === 'INTERVIEW'
-  const blocked = busy || !note.trim()
+  const blocked = pending !== null || !note.trim()
 
-  const decide = async (question: string, request: Parameters<RunReviewAction>[0]) => {
+  const decide = async (question: string, ...action: Parameters<RunReviewAction>) => {
     if (!window.confirm(`${question}\n\n결과는 지원자의 내 정보에 바로 보입니다.`)) return
-    if (await run(request)) setNote('')
+    if (await run(...action)) setNote('')
   }
 
   return (
@@ -62,10 +63,14 @@ export function ReviewDecision({
         <button
           type="button"
           onClick={() =>
-            void decide(`${interviewing ? '최종' : '서류'} 불합격으로 처리할까요?`, (client) =>
-              client.reject(note.trim())
+            void decide(
+              `${interviewing ? '최종' : '서류'} 불합격으로 처리할까요?`,
+              'reject',
+              (client) => client.reject(note.trim()),
+              '불합격으로 처리했습니다.'
             )
           }
+          aria-busy={pending === 'reject'}
           disabled={blocked || !permissions.canReject}
           className={REVIEW_REJECT_BUTTON}
         >
@@ -75,10 +80,14 @@ export function ReviewDecision({
           <button
             type="button"
             onClick={() =>
-              void decide('최종 합격으로 확정할까요?', (client) =>
-                client.accept(note.trim(), overwriteTeam)
+              void decide(
+                '최종 합격으로 확정할까요?',
+                'accept',
+                (client) => client.accept(note.trim(), overwriteTeam),
+                '최종 합격으로 확정했습니다.'
               )
             }
+            aria-busy={pending === 'accept'}
             disabled={blocked || !permissions.canAccept}
             className={ADMIN_ACCENT_BUTTON}
           >
@@ -88,10 +97,14 @@ export function ReviewDecision({
           <button
             type="button"
             onClick={() =>
-              void decide('서류를 통과시키고 면접을 진행할까요?', (client) =>
-                client.startInterview(note.trim())
+              void decide(
+                '서류를 통과시키고 면접을 진행할까요?',
+                'start-interview',
+                (client) => client.startInterview(note.trim()),
+                '면접 단계로 넘겼습니다.'
               )
             }
+            aria-busy={pending === 'start-interview'}
             disabled={blocked || !permissions.canStartInterview}
             className={ADMIN_ACCENT_BUTTON}
           >
