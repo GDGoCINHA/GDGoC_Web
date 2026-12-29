@@ -1,3 +1,4 @@
+import type { RecruitFormAnswer } from '@/types/recruitForm'
 import type { CurrentSemester } from '@/types/semester'
 
 export type UserRoleValue = 'GUEST' | 'MEMBER' | 'CORE' | 'LEAD' | 'ORGANIZER' | 'ADMIN'
@@ -64,10 +65,7 @@ export interface MyCoreApplicationDetail {
     email: string
   }
   team: string
-  motivation: string
-  wish: string
-  strengths: string
-  pledge: string
+  formAnswers: RecruitFormAnswer[]
   fileUrls: string[]
   resultStatus: ApplicationStatusValue
   createdAt: string
@@ -100,5 +98,7 @@ export interface MyMemberApplication {
   isPayed: boolean
   createdAt: string
   updatedAt: string
+  /** 증빙 파일만 여기서 읽는다. 질문의 답은 `formAnswers` 에 있다. */
   answers: { answers: MemberApplicationAnswer[] } | null
+  formAnswers: RecruitFormAnswer[]
 }

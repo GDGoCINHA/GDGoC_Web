@@ -2,9 +2,14 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+
+import { useLandingContent } from '@/components/landing/LandingContentProvider'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { GdgLogo } from '@/components/ui/design-system'
 import { formatKoreanPeriod } from '@/constant/recruitSchedule'
-import { useMemberSchedule } from '@/hooks/useRecruitSchedule'
+import { useMemberRecruit } from '@/hooks/useMemberRecruit'
+import { useRecruitGuide } from '@/hooks/useRecruitDocument'
+import { useRecruitMemberPeriod } from '@/hooks/useRecruitMemberPeriod'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -30,6 +35,19 @@ function Bullet({ children }: { children: React.ReactNode }) {
       <div className="flex-1 text-[15px] leading-[1.75] text-dusk-ink-300">{children}</div>
     </div>
   )
+}
+
+function LabeledBullet({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Bullet>
+      <span className="mr-2 font-medium text-dusk-ink-100">{label}</span>
+      <span>{children}</span>
+    </Bullet>
+  )
+}
+
+function Footnote({ children }: { children: React.ReactNode }) {
+  return <p className="text-[13px] text-dusk-ink-800">{children}</p>
 }
 
 function CoreMemberPromoSection() {
@@ -86,10 +104,90 @@ function CoreMemberPromoSection() {
   )
 }
 
+/** 집중 모집 기간을 정해 두었으면 그것을, 아니면 부원 모집 기간을 안내한다. */
+function RecruitPeriodSection() {
+  const memberRecruit = useMemberRecruit()
+  const { period } = useRecruitMemberPeriod()
+  const { intensiveOpenAt, intensiveCloseAt } = period?.notice ?? {}
+  const intensive =
+    intensiveOpenAt && intensiveCloseAt
+      ? formatKoreanPeriod(intensiveOpenAt, intensiveCloseAt)
+      : null
+
+  return (
+    <Section title="모집 안내">
+      <Card>
+        <LabeledBullet label={intensive ? '집중 모집 기간' : '부원 모집'}>
+          {intensive ?? memberRecruit.period}
+        </LabeledBullet>
+      </Card>
+      {intensive && memberRecruit.always ? (
+        <Footnote>이후 상시 모집으로 전환됩니다.</Footnote>
+      ) : null}
+    </Section>
+  )
+}
+
+/**
+ * 회비와 톡방 안내.
+ *
+ * 받지 못했을 때 예전 계좌를 대신 보이지 않는다. 계좌가 바뀐 뒤라면 돈이 엉뚱한 곳으로 간다.
+ */
+function PaymentSections() {
+  const { guide, failed, reload } = useRecruitGuide()
+
+  if (!guide) {
+    return (
+      <Section title="회비 안내">
+        <Card>
+          <p className="text-[15px] text-dusk-ink-300">
+            {failed ? '회비 안내를 불러오지 못했습니다.' : '불러오는 중...'}
+          </p>
+          {failed ? (
+            <button
+              type="button"
+              onClick={reload}
+              className="self-start text-sm text-ember underline underline-offset-2"
+            >
+              다시 시도
+            </button>
+          ) : null}
+        </Card>
+      </Section>
+    )
+  }
+
+  const { fee, chatNotes } = guide
+  return (
+    <>
+      <Section title="회비 안내">
+        <Card>
+          <LabeledBullet label="회비">{fee.amount}</LabeledBullet>
+          <LabeledBullet label="입금 계좌">{fee.account}</LabeledBullet>
+          {fee.notes.map((note) => (
+            <Bullet key={note}>{note}</Bullet>
+          ))}
+        </Card>
+        {fee.footnote ? <Footnote>{fee.footnote}</Footnote> : null}
+      </Section>
+
+      {chatNotes.length > 0 ? (
+        <Section title="동아리 톡방 초대 안내">
+          <Card>
+            {chatNotes.map((note) => (
+              <Bullet key={note}>{note}</Bullet>
+            ))}
+          </Card>
+        </Section>
+      ) : null}
+    </>
+  )
+}
+
 export default function RecruitSubmit() {
   const searchParams = useSearchParams()
   const isFromRecruit = searchParams.get('from') === 'recruit'
-  const memberSchedule = useMemberSchedule()
+  const { contact } = useLandingContent()
 
   return (
     <main className="mx-auto w-full max-w-[760px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
@@ -108,68 +206,21 @@ export default function RecruitSubmit() {
           </section>
         )}
 
-        <Section title="모집 안내">
-          <Card>
-            <Bullet>
-              <span className="mr-2 font-medium text-dusk-ink-100">집중 모집 기간</span>
-              <span>
-                {formatKoreanPeriod(
-                  memberSchedule.intensiveOpenAt,
-                  memberSchedule.intensiveCloseAt
-                )}
-              </span>
-            </Bullet>
-          </Card>
-          <p className="text-[13px] text-dusk-ink-800">이후 상시 모집으로 전환됩니다.</p>
-        </Section>
-
-        <Section title="회비 안내">
-          <Card>
-            <Bullet>
-              <span className="mr-2 font-medium text-dusk-ink-100">회비</span>
-              <span>20,000원</span>
-            </Bullet>
-            <Bullet>
-              <span className="mr-2 font-medium text-dusk-ink-100">입금 계좌</span>
-              <span>하나 74891001642704 (예금주: 지디지오씨 인하)</span>
-            </Bullet>
-            <Bullet>
-              회비 납부 시 반드시 입금자명을 &lsquo;학번 + 이름&rsquo; 형식(예: 24김인하) 으로
-              변경한 후 송금해주시기 바랍니다.
-            </Bullet>
-            <Bullet>
-              회비 납부 확인 후, GDGoC INHA의 멤버로서 모든 활동들에 대한 참가 권한을 얻게 됩니다.
-            </Bullet>
-            <Bullet>
-              프로젝트와 스터디 등 일부 활동은 운영 소요에 따라 추가금이 산정될 수 있습니다.
-            </Bullet>
-            <Bullet>모든 회비는 커뮤니티 운영비로 투명하게 사용, 처리됩니다.</Bullet>
-          </Card>
-          <p className="text-[13px] text-dusk-ink-800">
-            회비 입금이 완료되어야 최종 등록이 확정됩니다.
-          </p>
-        </Section>
-
-        <Section title="동아리 톡방 초대 안내">
-          <Card>
-            <Bullet>동아리 단체 채팅방은 회비 입금 완료자에 한해 매주 금요일 초대됩니다.</Bullet>
-            <Bullet>동아리 박람회 기간에는 당일 18시 이전 입금자까지 당일 초대됩니다.</Bullet>
-          </Card>
-        </Section>
+        <RecruitPeriodSection />
+        <PaymentSections />
 
         <Section title="문의 방법">
           <Card>
             <Bullet>
               <span className="mr-2 font-medium text-dusk-ink-100">카카오톡 오픈채팅</span>
               <br />
-              <Link
-                href="https://open.kakao.com/o/s2OqrcIi"
-                target="_blank"
-                rel="noopener noreferrer"
+              <SafeExternalLink
+                href={contact.openChatUrl}
                 className="break-all text-sm text-tag-info underline"
+                fallback={contact.openChatUrl}
               >
-                https://open.kakao.com/o/s2OqrcIi
-              </Link>
+                {contact.openChatUrl}
+              </SafeExternalLink>
             </Bullet>
             <Bullet>
               <span className="mr-2 font-medium text-dusk-ink-100">인스타그램 DM</span>

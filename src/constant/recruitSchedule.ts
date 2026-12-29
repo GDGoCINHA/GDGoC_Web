@@ -1,16 +1,14 @@
 /**
- * 모집 일정 표시용 텍스트.
+ * 모집 일정을 화면 문구로 바꾼다.
  *
- * 실제 지원 가능 여부(게이팅)는 서버가 판정한다 — `app.recruit.core.*` 와 `app.recruit.member.*`.
- * 여기 값은 서버 응답을 못 받았을 때 쓰는 대체 문구다.
+ * 날짜는 전부 관리자 화면(`/dashboard/recruit/` 모집 일정 탭)에서 정한다. 여기에 기본 날짜를 두지
+ * 않는다 — 비워 둔 칸에 지난 모집의 날짜가 보인다. 비어 있으면 `UNDECIDED_TEXT` 를 보인다.
  *
- * 발표·면접 날짜는 관리자 화면(`/dashboard/landing/` 모집 일정 탭)에서 고친다. 서버가 값을
- * 내려주면 그것을 쓰고, 비어 있으면 아래 상수가 그대로 보인다 — `resolveCoreSchedule` 참고.
- * 그래서 **여기 상수를 고쳐야 하는 경우는 배포 시점의 바닥값을 바꿀 때뿐이다.**
- *
- * 날짜는 전부 ISO 문자열로 두고 아래 포맷터를 거친다. 서버가 준 타임스탬프와 이 파일의
- * 상수가 각자 따로 문자열을 들고 있으면 포맷이 갈린다.
+ * 실제 지원 가능 여부는 서버가 판정한다.
  */
+
+/** 아직 정하지 않은 날짜 자리에 보이는 문구. */
+export const UNDECIDED_TEXT = '추후 안내'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const
 
@@ -52,6 +50,15 @@ export function formatKoreanPeriod(openAt: string, closeAt: string): string {
   return `${formatKoreanDate(openAt)} - ${formatKoreanDate(closeAt)}`
 }
 
+/** `2026. 8. 10.(월) - 2026. 8. 30.(일) 23:59` — 접수 기간. 마감은 자정이어도 시각을 보인다. */
+export function formatApplicationPeriod(openAt: string, closeAt: string): string {
+  const close = toKst(closeAt)
+  const time = [close.getUTCHours(), close.getUTCMinutes()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
+  return `${formatKoreanPeriod(openAt, closeAt)} ${time}`
+}
+
 /** `8. 10.(월) ~ 8. 30.(일)` */
 export function formatKoreanPeriodShort(openAt: string, closeAt: string): string {
   return `${formatKoreanDateShort(openAt)} ~ ${formatKoreanDateShort(closeAt)}`
@@ -75,78 +82,38 @@ export type RecruitScheduleNotice = {
   intensiveCloseAt: string | null
 }
 
-export const CORE_SCHEDULE = {
-  /** 서버 응답을 못 받았을 때만 쓰는 대체값. 서버 설정(app.recruit.core.*)과 함께 고친다. */
-  fallbackOpenAt: '2026-08-10T00:00:00+09:00',
-  fallbackCloseAt: '2026-09-08T23:59:59+09:00',
-  documentResultAt: '2026-09-08T23:59:59+09:00',
-  interviewOpenAt: '2026-09-09T00:00:00+09:00',
-  interviewCloseAt: '2026-09-13T23:59:59+09:00',
-  finalResultAt: '2026-09-13T00:00:00+09:00',
-  /** 안내 문구는 앞의 `※` 없이 둔다. 붙이는 건 화면이 한다 — 두 번 찍히지 않게. */
-  interviewNote: '지원자 및 면접관 일정에 따라 마감 전 면접이 가능할 수 있습니다.',
-  meetingNote: '일정은 9월 내로 공지 드립니다.'
-} as const
-
-/**
- * 부원 모집은 **상시 모집**이다. 아래 두 값은 화면에 안내하는 **집중 모집 기간**일 뿐,
- * 지원 가능 여부와는 무관하다 — 게이팅은 서버가 `app.recruit.member.*` 로 판정하고
- * 그 close-at 은 학기 말까지 열려 있다.
- *
- * 그래서 여기 값을 서버 응답의 대체값으로 쓰지 않는다. 서버 기간을 그대로 그리면
- * 카드에 '8. 17.(월) ~ 1. 31.(일)' 이 뜬다.
- */
-export const MEMBER_SCHEDULE = {
-  intensiveOpenAt: '2026-08-17T00:00:00+09:00',
-  intensiveCloseAt: '2026-09-09T23:59:59+09:00'
-} as const
-
-/** 화면이 그대로 쓸 수 있게 다듬은 운영진 일정. */
+/** 화면이 그대로 쓸 수 있게 다듬은 운영진 일정. 정하지 않은 날짜는 「추후 안내」다. */
 export type CoreScheduleView = {
   /** `2026. 9. 8.(화) 23:59` */
   documentResult: string
-  interviewOpenAt: string
-  interviewCloseAt: string
   /** `2026. 9. 9.(수) - 2026. 9. 13.(일)` */
   interview: string
+  /** `9. 9.(수) ~ 9. 13.(일)` */
+  interviewShort: string
   /** `2026. 9. 13.(일)` */
   finalResult: string
-  /** 앞의 `※` 는 붙어 있지 않다. */
-  interviewNote: string
-  meetingNote: string
+  /** 앞의 `※` 는 붙어 있지 않다. 없으면 줄째 숨긴다. */
+  interviewNote: string | null
+  meetingNote: string | null
 }
 
-export type MemberScheduleView = {
-  intensiveOpenAt: string
-  intensiveCloseAt: string
-}
+const formatOrUndecided = (iso?: string | null): string =>
+  iso ? formatKoreanDateTime(iso) : UNDECIDED_TEXT
 
-/**
- * 서버가 준 안내 일정을 화면 문구로 바꾼다. 비어 있는 칸은 번들 상수로 메운다.
- *
- * 칸마다 따로 메우는 이유는 관리자가 일부만 채워도 나머지가 멀쩡히 보여야 하기 때문이다.
- * 하나라도 비면 통째로 상수를 쓰게 하면, 방금 저장한 값이 화면에 안 나타난다.
- */
 export function resolveCoreSchedule(notice?: RecruitScheduleNotice | null): CoreScheduleView {
-  const documentResultAt = notice?.documentResultAt ?? CORE_SCHEDULE.documentResultAt
-  const interviewOpenAt = notice?.interviewOpenAt ?? CORE_SCHEDULE.interviewOpenAt
-  const interviewCloseAt = notice?.interviewCloseAt ?? CORE_SCHEDULE.interviewCloseAt
-  const finalResultAt = notice?.finalResultAt ?? CORE_SCHEDULE.finalResultAt
+  const { interviewOpenAt, interviewCloseAt } = notice ?? {}
+  const hasInterview = interviewOpenAt && interviewCloseAt
 
   return {
-    documentResult: formatKoreanDateTime(documentResultAt),
-    interviewOpenAt,
-    interviewCloseAt,
-    interview: formatKoreanPeriod(interviewOpenAt, interviewCloseAt),
-    finalResult: formatKoreanDateTime(finalResultAt),
-    interviewNote: notice?.interviewNote ?? CORE_SCHEDULE.interviewNote,
-    meetingNote: notice?.meetingNote ?? CORE_SCHEDULE.meetingNote
-  }
-}
-
-export function resolveMemberSchedule(notice?: RecruitScheduleNotice | null): MemberScheduleView {
-  return {
-    intensiveOpenAt: notice?.intensiveOpenAt ?? MEMBER_SCHEDULE.intensiveOpenAt,
-    intensiveCloseAt: notice?.intensiveCloseAt ?? MEMBER_SCHEDULE.intensiveCloseAt
+    documentResult: formatOrUndecided(notice?.documentResultAt),
+    interview: hasInterview
+      ? formatKoreanPeriod(interviewOpenAt, interviewCloseAt)
+      : UNDECIDED_TEXT,
+    interviewShort: hasInterview
+      ? formatKoreanPeriodShort(interviewOpenAt, interviewCloseAt)
+      : UNDECIDED_TEXT,
+    finalResult: formatOrUndecided(notice?.finalResultAt),
+    interviewNote: notice?.interviewNote || null,
+    meetingNote: notice?.meetingNote || null
   }
 }
