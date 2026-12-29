@@ -1,11 +1,11 @@
 'use client'
 
-import { useLandingContent } from '@/components/landing/LandingContentProvider'
 import { GdgLogo } from '@/components/ui/design-system'
 import { RecruitTypeRow } from '@/components/recruit/RecruitTypeRow'
 import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
 import { useRecruitMemberPeriod } from '@/hooks/useRecruitMemberPeriod'
+import { useRecruitSemester } from '@/hooks/useRecruitSemester'
 import {
   formatKoreanDateShort,
   formatKoreanPeriodShort,
@@ -13,9 +13,15 @@ import {
 } from '@/constant/recruitSchedule'
 
 export default function RecruitSelect() {
-  const { semesterLabel } = useLandingContent()
+  const { core: coreSemester, member: memberSemester } = useRecruitSemester()
   const { period, failed } = useRecruitCorePeriod()
   const { period: memberPeriod, failed: memberFailed } = useRecruitMemberPeriod()
+
+  // 운영진은 학기를 전환하기 전에 다음 학기 모집을 먼저 연다. 제목에는 앞선 학기를 쓰고,
+  // 부원 모집 학기가 그와 다르면 부원 줄에 따로 적는다.
+  const semesterLabel = coreSemester > memberSemester ? coreSemester : memberSemester
+  const memberSemesterNote =
+    memberSemester && memberSemester !== semesterLabel ? `${memberSemester}학기` : null
 
   // 조회에 실패하면 열어둔다. 제출은 서버가 최종 판정하므로 안전하다.
   const coreUnknown = failed || !period
@@ -69,7 +75,9 @@ export default function RecruitSelect() {
         <RecruitTypeRow
           index="02"
           title="Member"
-          subtitle={['부원', memberRecruit.joinNote].filter(Boolean).join(' · ')}
+          subtitle={['부원', memberSemesterNote, memberRecruit.joinNote]
+            .filter(Boolean)
+            .join(' · ')}
           period={memberRecruit.always ? undefined : memberRecruit.period}
           href="/recruit/member"
           statusLabel={memberStatusLabel}

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import axios, { type AxiosInstance } from 'axios'
 
-import { useLandingContent } from '@/components/landing/LandingContentProvider'
+import { useRecruitSemester } from '@/hooks/useRecruitSemester'
 import { RecruitFormGate } from '@/components/recruit/form/RecruitFormGate'
 import { RecruitQuestionField } from '@/components/recruit/form/RecruitQuestionField'
 import {
@@ -272,7 +272,7 @@ function RecruitMemberForm({
   onAlreadyApplied: () => void
 }) {
   const router = useRouter()
-  const { semesterLabel } = useLandingContent()
+  const { member: semesterLabel } = useRecruitSemester()
   const [formData, setFormData] = useState<RecruitFormState>(initialFormState)
   const recruitAnswers = useRecruitAnswers(form, preview ? null : apiClient)
   const answersComplete = Object.keys(recruitAnswers.errors).length === 0

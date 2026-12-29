@@ -35,7 +35,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'activities', label: '활동' },
   { id: 'hackathons', label: '대회 · 해커톤' },
   { id: 'faq', label: 'FAQ' },
-  { id: 'contact', label: '문의 · 학기' }
+  { id: 'contact', label: '문의' }
 ]
 
 /**
@@ -145,7 +145,7 @@ export default function LandingAdmin() {
     activities: `${document.activities.length}개`,
     hackathons: `${document.hackathons.length}개`,
     faq: `${document.faqs.length}개`,
-    contact: document.semesterLabel
+    contact: '2칸'
   }
 
   if (forbidden) return <ForbiddenScreen />

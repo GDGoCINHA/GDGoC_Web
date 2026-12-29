@@ -27,9 +27,6 @@ import type {
  * 실제 지원 가능 여부는 서버가 판정한다.
  */
 
-/** 집중 모집 기간 문구 앞에 붙는 학기 표기. 관리자 화면에서 고친다. */
-export const LANDING_SEMESTER_LABEL = '2026-2'
-
 export const LANDING_HERO: LandingHero = {
   photo: {
     src: '/images/landing/aingthon-hero-web.jpg',
@@ -43,7 +40,7 @@ export const LANDING_HERO: LandingHero = {
   titleTail: '에서',
   description: '모두가 함께하는 성장을 꿈꿉니다.',
   ctaNote: 'GDGoC INHA와 함께해요.',
-  recruitStatus: `${LANDING_SEMESTER_LABEL} 부원 모집 중`,
+  recruitStatus: '부원 모집 중',
   recruitNote: '학기 중 상시 모집'
 }
 
@@ -210,7 +207,8 @@ export const LANDING_CONTENT_FALLBACK: LandingContentDocument = {
   hackathons: LANDING_HACKATHONS,
   faqs: LANDING_FAQS,
   contact: LANDING_CONTACT,
-  semesterLabel: LANDING_SEMESTER_LABEL
+  // 화면에는 쓰지 않는다. 서버가 빈 값을 받지 않아 채워 둔다.
+  semesterLabel: '자동'
 }
 
 /**
@@ -232,7 +230,9 @@ export const mergeLandingContent = (
         ...document.hero,
         recruitStatus:
           document.hero.recruitStatus ??
-          `${document.semesterLabel ?? LANDING_SEMESTER_LABEL} 부원 모집 중`,
+          (document.semesterLabel
+            ? `${document.semesterLabel} 부원 모집 중`
+            : LANDING_HERO.recruitStatus),
         recruitNote: document.hero.recruitNote ?? LANDING_HERO.recruitNote
       }
     : LANDING_CONTENT_FALLBACK.hero,
