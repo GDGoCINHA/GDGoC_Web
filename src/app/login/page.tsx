@@ -122,6 +122,7 @@ export default function LoginPage() {
 
         if (isNewUserResponse(data)) {
           persistPendingSignup({
+            idToken,
             oauthSubject: data.oauthSubject,
             email: data.email,
             name: data.name,
