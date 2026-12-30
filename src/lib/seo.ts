@@ -1,22 +1,28 @@
 import type { Metadata } from 'next'
 
 export const SITE_URL = 'https://gdgocinha.com'
+const DEV_SITE_URL = 'https://dev.gdgocinha.com'
 export const SITE_NAME = 'GDGoC INHA'
 export const SITE_TITLE = 'GDGoC INHA | 인하대학교 Google 개발자 동아리'
 export const SITE_DESCRIPTION =
   'GDGoC INHA는 Google이 지원하는 인하대학교 개발자 커뮤니티입니다. 세미나, 스터디, 해커톤, 팀 프로젝트로 전공에 상관없이 함께 배우고 만들어요.'
 
-/** 카카오톡·검색 등에 링크와 함께 뜨는 그림. 그림을 바꾸면 파일 이름도 바꿔야 옛 캐시가 남지 않는다. */
+/** 개발 사이트가 운영 사이트와 같은 내용으로 검색에 나오지 않게 한다. */
+export const IS_PRODUCTION =
+  (process.env.NEXT_PUBLIC_APP_ENV ?? process.env.NODE_ENV) === 'production'
+
+/**
+ * 카카오톡·인스타그램 등에 링크와 함께 뜨는 그림. 그림을 바꾸면 파일 이름도 바꿔야 옛 캐시가 남지 않는다.
+ *
+ * 개발 사이트는 자기 주소의 그림을 쓴다. 운영 주소를 쓰면 아직 배포되지 않은 그림을 메신저가
+ * "없음" 으로 저장해, 운영에 올린 뒤에도 빈 그림이 나올 수 있다.
+ */
 export const OG_IMAGE = {
-  url: `${SITE_URL}/screenshots/og-home-2026.jpg`,
+  url: `${IS_PRODUCTION ? SITE_URL : DEV_SITE_URL}/screenshots/share-home-v2.jpg`,
   width: 1200,
   height: 630,
   alt: 'GDGoC INHA 홈페이지 첫 화면'
 }
-
-/** 개발 사이트가 운영 사이트와 같은 내용으로 검색에 나오지 않게 한다. */
-export const IS_PRODUCTION =
-  (process.env.NEXT_PUBLIC_APP_ENV ?? process.env.NODE_ENV) === 'production'
 
 /**
  * 로그인해야 보이거나 작성·관리에 쓰는 화면. 검색 결과에서 뺀다.
