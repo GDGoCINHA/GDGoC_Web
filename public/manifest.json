@@ -1,8 +1,8 @@
 {
     "id": "/",
-    "name": "GDGoC INHA Univ.",
+    "name": "GDGoC INHA",
     "short_name": "GDGoC INHA",
-    "description": "Google Developer Group on Campus at Inha University",
+    "description": "Google이 지원하는 인하대학교 개발자 커뮤니티",
     "start_url": "/onboarding/",
     "scope": "/",
     "display": "standalone",
@@ -30,41 +30,7 @@
         }
     ],
     "categories": [
-        "google",
-        "education",
-        "technology",
-        "developer",
-        "gdg",
-        "gdsc",
-        "gdgoc",
-        "google developer group",
-        "google for developers",
-        "google developer groups on campus",
-        "inha",
-        "university",
-        "inha university",
-        "구글",
-        "개발자",
-        "동아리",
-        "인하대",
-        "인하대학교",
-        "학생",
-        "프로그래밍",
-        "코딩",
-        "개발",
-        "IT",
-        "테크",
-        "테크동아리",
-        "웹개발",
-        "앱개발",
-        "클라우드",
-        "AI",
-        "머신러닝",
-        "안드로이드",
-        "iOS",
-        "프론트엔드",
-        "백엔드",
-        "풀스택"
+        "education"
     ],
     "lang": "ko-KR",
     "dir": "ltr",
@@ -75,8 +41,15 @@
             "src": "/screenshots/home.png",
             "sizes": "1280x720",
             "type": "image/png",
-            "platform": "wide",
-            "label": "GDGoC INHA Home"
+            "form_factor": "wide",
+            "label": "GDGoC INHA 첫 화면"
+        },
+        {
+            "src": "/screenshots/home-mobile.png",
+            "sizes": "780x1688",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "GDGoC INHA 모바일 첫 화면"
         }
     ]
 }

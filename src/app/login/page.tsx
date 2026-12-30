@@ -319,7 +319,7 @@ export default function LoginPage() {
         <section className="relative z-10 flex flex-1 flex-col justify-between gap-10 px-[clamp(20px,5vw,44px)] pb-8 pt-[clamp(28px,4vw,34px)] min-[1024px]:pb-[38px]">
           {/* 글자만이면 터치 영역이 20px 밖에 안 된다. 음수 여백으로 자리는 그대로 두고 누를 곳만 넓힌다. */}
           <Link
-            href="/onboarding"
+            href="/"
             className="-mx-2 -my-2 inline-flex min-h-11 items-center self-start px-2 py-2 text-sm text-dusk-ink-300 transition-colors hover:text-dusk-ink-100"
           >
             ← GDGoC INHA

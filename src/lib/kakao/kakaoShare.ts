@@ -8,10 +8,12 @@
  * PR 빌드(ci.yml)에는 시크릿이 없어 늘 비어 있다.
  */
 
+import { OG_IMAGE } from '@/lib/seo'
+
 const SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js'
 
-/** 공유 카드에 쓸 그림이 없을 때. 사이트 OG 이미지와 같다. */
-const FALLBACK_IMAGE = 'https://gdgocinha.com/screenshots/home.png'
+/** 공유 카드에 쓸 그림이 없을 때. */
+const FALLBACK_IMAGE = OG_IMAGE.url
 
 interface KakaoLink {
   mobileWebUrl: string

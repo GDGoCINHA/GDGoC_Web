@@ -13,7 +13,12 @@ import StatusScreen from '@/components/ui/dusk/StatusScreen'
 export default function Loading() {
   return (
     <div role="status" aria-label="페이지 로딩 중">
-      <StatusScreen title="불러오는 중" description="잠시만 기다려 주세요." linkBrand={false}>
+      <StatusScreen
+        title="불러오는 중"
+        description="잠시만 기다려 주세요."
+        linkBrand={false}
+        titleAs="p"
+      >
         <div className="h-px w-full max-w-[320px] overflow-hidden bg-[rgba(240,234,228,0.14)]">
           <span className="animate-gdg-sweep block h-full w-1/4 bg-ember" />
         </div>
