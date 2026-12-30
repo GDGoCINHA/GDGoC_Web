@@ -4,6 +4,6 @@ import { NO_INDEX } from '@/lib/seo'
 
 export const metadata = NO_INDEX
 
-export default function MemberMemoLayout({ children }: { children: ReactNode }) {
+export default function MemberAlertLayout({ children }: { children: ReactNode }) {
   return children
 }
