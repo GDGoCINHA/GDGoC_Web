@@ -52,7 +52,7 @@ export function BoardSearchBar({
         ))}
       </select>
 
-      <div className={`${PILL} flex flex-[1_1_260px] items-center gap-2.5 px-5 py-3`}>
+      <div className={`${PILL} flex min-w-0 flex-[1_1_260px] items-center gap-2.5 px-5 py-3`}>
         <input
           type="text"
           value={keyword}
