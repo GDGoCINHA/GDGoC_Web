@@ -117,14 +117,14 @@ export default function ClubTeamPage() {
 
   if (!clubId) {
     return (
-      <ClubAdminFrame eyebrow="Clubs" title="팀 현황" current="현황">
+      <ClubAdminFrame eyebrow="Clubs" title="팀 현황">
         <p className="text-admin-ink-dim">소모임을 고르세요.</p>
       </ClubAdminFrame>
     )
   }
   if (!club || !data) {
     return (
-      <ClubAdminFrame eyebrow="Clubs" title="팀 현황" current="현황">
+      <ClubAdminFrame eyebrow="Clubs" title="팀 현황">
         {error ? (
           <div className={ADMIN_ERROR_BANNER}>{error}</div>
         ) : (
@@ -190,7 +190,6 @@ export default function ClubTeamPage() {
     <ClubAdminFrame
       eyebrow={`${CLUB_CATEGORY_LABEL[club.category]} · 리더 ${club.leaderName} · ${headcount}`}
       title={club.name}
-      current="현황"
       aside={
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] text-admin-ink-muted">

@@ -78,12 +78,6 @@ export default function DashboardBingoPage() {
               팀을 선택하면 대시보드 안에서 빙고 체크를 수정할 수 있습니다.
             </p>
           </div>
-          <Link
-            href="/dashboard"
-            className="rounded-xl border border-white/10 px-4 py-2 typo-pc-b3 text-gray-700 transition hover:border-white/30 hover:text-white"
-          >
-            대시보드로
-          </Link>
         </div>
 
         <div className="grid gap-4 pc:grid-cols-2">

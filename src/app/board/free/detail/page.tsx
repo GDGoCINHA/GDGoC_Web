@@ -11,7 +11,6 @@ import { AttachmentList } from '@/components/board/AttachmentList'
 import { BoardContent } from '@/components/board/BoardContent'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { PastSemesterNotice, WrittenSemesterTag } from '@/components/board/WrittenSemester'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { FreeBoardComments } from '@/components/board/FreeBoardComments'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { useAuth } from '@/hooks/useAuth'
@@ -148,7 +147,7 @@ export default function FreeBoardDetailPage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[880px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-11">
         <Link
           href="/board/free/"

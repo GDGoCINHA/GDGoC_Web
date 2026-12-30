@@ -10,7 +10,6 @@ import { BoardSearchBar } from '@/components/board/BoardSearchBar'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { BoardPageHeader } from '@/components/board/BoardPageHeader'
 import { DUSK_GHOST_BUTTON, DUSK_PRIMARY_BUTTON } from '@/components/ui/dusk/DuskForm'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { useAuth } from '@/hooks/useAuth'
 import { fetchEventList } from '@/services/board/boardClient'
 import type { EventBoardSummary, EventSearchType } from '@/types/board'
@@ -116,13 +115,7 @@ export default function EventBoardListPage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader
-        menus={BOARD_MENUS}
-        actionMenu={{
-          label: user ? '내 정보' : '로그인',
-          url: user ? '/profile/' : '/login?next=%2Fboard%2Fevents%2F'
-        }}
-      />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[1120px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-14">
         <BoardPageHeader title="행사게시판" totalCount={meta?.totalElements}>
           {canWrite && (

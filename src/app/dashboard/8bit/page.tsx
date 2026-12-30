@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
@@ -121,12 +120,6 @@ export default function Dashboard8BitPage() {
               저장된 8bit 게임 점수 전체 행을 조회합니다. 10초마다 자동 새로고침됩니다.
             </p>
           </div>
-          <Link
-            href="/dashboard"
-            className="rounded-xl border border-white/10 px-4 py-2 typo-pc-b3 text-gray-700 transition hover:border-white/30 hover:text-white"
-          >
-            대시보드로
-          </Link>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-gray-100/30 p-4">

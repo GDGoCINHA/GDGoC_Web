@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { toast } from '@/lib/toast'
 import { readClubError } from '@/services/club/clubClient'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import MyEventActivitySection from '@/components/eventApplication/MyEventActivitySection'
 import ApplicationDetailModal from '@/components/profile/ApplicationDetailModal'
 import ApplicationStatus, { coreApplicationTitle } from '@/components/profile/ApplicationStatus'
@@ -33,11 +32,6 @@ import type {
   UpdateProfilePayload,
   UserProfile
 } from '@/types/profile'
-
-/** 헤더에서 '내 정보'가 밑줄로 켜지려면 actionMenu 가 아니라 menus 에 있어야 한다. */
-const PROFILE_MENUS = [...BOARD_MENUS, { label: '내 정보', url: '/profile/' }]
-
-const MAIN_MENU = { label: '메인으로', url: '/' }
 
 export default function ProfilePage() {
   const { apiClient } = useAuthenticatedApi()
@@ -204,7 +198,7 @@ export default function ProfilePage() {
   if (loadError) {
     return (
       <main className="min-h-screen">
-        <GdgSiteHeader menus={PROFILE_MENUS} actionMenu={MAIN_MENU} />
+        <GdgSiteHeader />
         <div className="mx-auto w-full max-w-[880px] px-[clamp(20px,5vw,44px)] pb-24 pt-14">
           <p className="text-base text-signal-err">{loadError}</p>
         </div>
@@ -215,7 +209,7 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader menus={PROFILE_MENUS} actionMenu={MAIN_MENU} />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[880px] px-[clamp(20px,5vw,44px)] pb-24 pt-14">
         <h1 className="text-[clamp(26px,3vw,38px)] font-semibold leading-[1.26] tracking-[-0.03em]">
           내 정보

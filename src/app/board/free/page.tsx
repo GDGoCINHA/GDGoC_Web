@@ -10,7 +10,6 @@ import { BoardSearchBar } from '@/components/board/BoardSearchBar'
 import { BoardPageHeader } from '@/components/board/BoardPageHeader'
 import { DUSK_GHOST_BUTTON, DUSK_PRIMARY_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { WrittenSemesterTag } from '@/components/board/WrittenSemester'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -133,7 +132,7 @@ export default function FreeBoardListPage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[1120px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-14">
         <BoardPageHeader title="자유게시판" totalCount={meta?.totalElements}>
           {/* 자기가 지운 글만 보인다. 학기가 바뀌어 GUEST 가 된 작성자도 되살릴 수 있어야 해서 역할로 가리지 않는다. */}

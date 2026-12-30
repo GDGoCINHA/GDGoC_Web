@@ -1,48 +1,26 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import type { MouseEvent } from 'react'
 import { User } from 'lucide-react'
 
 import DuskBrand from '@/components/ui/common/DuskBrand'
+import {
+  ADMIN_ENTRY_MENU,
+  HOME_MENU,
+  PROFILE_MENU,
+  PUBLIC_MENUS
+} from '@/constant/navigation/publicNav'
 import { useAuth } from '@/hooks/useAuth'
+import { useHydrated } from '@/hooks/useHydrated'
 import { canOpenDashboard } from '@/utils/auth/role'
 import { cn } from '@/utils/cn'
-import type { GdgMenuLink } from './GdgSiteNav.types'
+import { isPathWithin } from '@/utils/navigation'
 
 export type GdgSiteHeaderProps = {
-  menus?: GdgMenuLink[]
-  brandHref?: string
-  actionMenu?: GdgMenuLink
-  actionMenus?: GdgMenuLink[]
   className?: string
 }
-
-const DEFAULT_MENUS: GdgMenuLink[] = [
-  { label: '멤버관리', url: '/admin/recruit-manager' },
-  { label: '권한관리', url: '/admin/member-manager' },
-  { label: '운영자 지원관리', url: '/coreadmin' },
-  { label: '출석 관리', url: '/dashboard/core/attendance' }
-]
-
-/**
- * 지금 보고 있는 게시판을 밑줄로 알린다.
- *
- * `trailingSlash: true` 라 링크는 `/board/notices/` 인데 상세·작성 페이지는
- * `/board/notices/detail` 처럼 더 깊다. 접두사로 비교해야 상세에서도 탭이 켜진다.
- */
-function useIsActive() {
-  const pathname = usePathname()
-  return (url: string) => {
-    const base = url.endsWith('/') ? url.slice(0, -1) : url
-    // '/' 는 접두사로 비교하면 모든 경로에서 켜진다
-    if (!base) return pathname === '/'
-    return pathname === base || pathname.startsWith(`${base}/`)
-  }
-}
-
-const HOME_TAB: GdgMenuLink = { label: '홈', url: '/' }
-const PROFILE_URL = '/profile/'
 
 /**
  * 운영진만 보는 대시보드 입구. 랜딩 헤더의 「콘텐츠 관리」와 같은 테두리 버튼이다 —
@@ -51,23 +29,37 @@ const PROFILE_URL = '/profile/'
 const ADMIN_ENTRY_CLASS =
   'inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.22)] px-3.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(208,129,85,0.6)] hover:text-dusk-ink-100'
 
-export function GdgSiteHeader({
-  menus,
-  brandHref = '/',
-  actionMenu = { label: '로그인', url: '/login' },
-  actionMenus,
-  className
-}: GdgSiteHeaderProps) {
-  const isActive = useIsActive()
+const PC_LINK_CLASS = 'whitespace-nowrap border-b-2 pb-[3px] text-[15px] transition-colors'
+const PC_LINK_ACTIVE = 'border-b-ember text-dusk-ink-100'
+const PC_LINK_IDLE = 'border-b-transparent text-dusk-ink-500 hover:text-dusk-ink-100'
+
+/** 모바일은 서랍 없이 탭 줄에 다 꺼내 둔다. 내 정보는 오른쪽 위 아이콘이 맡는다. */
+const MOBILE_TABS = [HOME_MENU, ...PUBLIC_MENUS]
+
+/**
+ * 공개 화면의 상단 메뉴. 어느 화면에서 그려도 항목과 순서가 같다.
+ *
+ * 화면이 메뉴를 넘기지 않는다. 달라지는 것은 현재 위치 표시와, 권한·로그인에 따른 오른쪽 끝뿐이다.
+ */
+export function GdgSiteHeader({ className }: GdgSiteHeaderProps) {
   const pathname = usePathname()
-  const { user } = useAuth()
-  const resolvedMenus = menus ?? DEFAULT_MENUS
-  const resolvedActionMenus = actionMenus ?? (actionMenu ? [actionMenu] : [])
+  const router = useRouter()
+  const { user: storedUser } = useAuth()
+  const user = useHydrated() ? storedUser : null
+  const isActive = (url: string) => isPathWithin(pathname, url)
   // 화면에서 숨기는 것일 뿐 막는 것은 대시보드 가드와 서버다
   const showAdminEntry = canOpenDashboard(user)
 
-  // 모바일은 서랍 없이 탭 줄에 다 꺼내 둔다. 내 정보는 오른쪽 위 아이콘이 맡으므로 탭에서 뺀다.
-  const mobileTabs = [HOME_TAB, ...resolvedMenus.filter((menu) => menu.url !== PROFILE_URL)]
+  /**
+   * 로그인하고 보던 글로 돌아오게 쿼리(`?id=`)까지 넘긴다. `useSearchParams` 를 쓰면
+   * 정적 빌드에서 이 헤더를 쓰는 모든 화면에 Suspense 가 필요해져서 누를 때 읽는다.
+   */
+  const handleLogin = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    router.push(`/login?next=${encodeURIComponent(pathname + window.location.search)}`)
+  }
+  const loginHref = `/login?next=${encodeURIComponent(pathname)}`
 
   return (
     <header
@@ -78,39 +70,42 @@ export function GdgSiteHeader({
     >
       <div className="hidden h-full pc:block">
         <div className="flex h-full items-center justify-between gap-6 px-[clamp(20px,4vw,44px)]">
-          <DuskBrand href={brandHref} />
+          <DuskBrand />
 
           <nav className="flex items-center gap-[clamp(12px,2vw,28px)]">
-            {resolvedMenus.map((menu) => {
-              const active = isActive(menu.url)
-              return (
-                <Link
-                  key={`${menu.label}-${menu.url}`}
-                  href={menu.url}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'whitespace-nowrap border-b-2 pb-[3px] text-[15px] transition-colors',
-                    active
-                      ? 'border-b-ember text-dusk-ink-100'
-                      : 'border-b-transparent text-dusk-ink-500 hover:text-dusk-ink-100'
-                  )}
-                >
-                  {menu.label}
-                </Link>
-              )
-            })}
-            {resolvedActionMenus.map((menu) => (
+            {PUBLIC_MENUS.map((menu) => (
               <Link
-                key={`action-${menu.label}-${menu.url}`}
+                key={menu.url}
                 href={menu.url}
-                className="whitespace-nowrap text-[15px] text-dusk-ink-500 transition-colors hover:text-dusk-ink-100"
+                aria-current={isActive(menu.url) ? 'page' : undefined}
+                className={cn(PC_LINK_CLASS, isActive(menu.url) ? PC_LINK_ACTIVE : PC_LINK_IDLE)}
               >
                 {menu.label}
               </Link>
             ))}
             {showAdminEntry && (
-              <Link href="/dashboard/" className={ADMIN_ENTRY_CLASS}>
-                운영
+              <Link href={ADMIN_ENTRY_MENU.url} className={ADMIN_ENTRY_CLASS}>
+                {ADMIN_ENTRY_MENU.label}
+              </Link>
+            )}
+            {user ? (
+              <Link
+                href={PROFILE_MENU.url}
+                aria-current={isActive(PROFILE_MENU.url) ? 'page' : undefined}
+                className={cn(
+                  PC_LINK_CLASS,
+                  isActive(PROFILE_MENU.url) ? PC_LINK_ACTIVE : PC_LINK_IDLE
+                )}
+              >
+                {PROFILE_MENU.label}
+              </Link>
+            ) : (
+              <Link
+                href={loginHref}
+                onClick={handleLogin}
+                className={cn(PC_LINK_CLASS, PC_LINK_IDLE)}
+              >
+                로그인
               </Link>
             )}
           </nav>
@@ -119,21 +114,21 @@ export function GdgSiteHeader({
 
       <div className="pc:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-5">
-          <DuskBrand href={brandHref} />
+          <DuskBrand />
           <div className="flex items-center gap-2">
             {showAdminEntry && (
-              <Link href="/dashboard/" className={ADMIN_ENTRY_CLASS}>
-                운영
+              <Link href={ADMIN_ENTRY_MENU.url} className={ADMIN_ENTRY_CLASS}>
+                {ADMIN_ENTRY_MENU.label}
               </Link>
             )}
             {user ? (
               <Link
-                href={PROFILE_URL}
-                aria-label="내 정보"
-                aria-current={isActive(PROFILE_URL) ? 'page' : undefined}
+                href={PROFILE_MENU.url}
+                aria-label={PROFILE_MENU.label}
+                aria-current={isActive(PROFILE_MENU.url) ? 'page' : undefined}
                 className={cn(
                   'inline-flex size-10 items-center justify-center rounded-full border transition-colors',
-                  isActive(PROFILE_URL)
+                  isActive(PROFILE_MENU.url)
                     ? 'border-ember text-dusk-ink-100'
                     : 'border-dusk-line text-dusk-ink-200'
                 )}
@@ -142,7 +137,8 @@ export function GdgSiteHeader({
               </Link>
             ) : (
               <Link
-                href={`/login?next=${encodeURIComponent(pathname)}`}
+                href={loginHref}
+                onClick={handleLogin}
                 className="inline-flex h-10 items-center px-2 text-[15px] text-dusk-ink-300"
               >
                 로그인
@@ -152,11 +148,11 @@ export function GdgSiteHeader({
         </div>
 
         <nav aria-label="메뉴" className="no-scrollbar flex h-11 overflow-x-auto px-3">
-          {mobileTabs.map((menu) => {
+          {MOBILE_TABS.map((menu) => {
             const active = isActive(menu.url)
             return (
               <Link
-                key={`tab-${menu.label}-${menu.url}`}
+                key={menu.url}
                 href={menu.url}
                 aria-current={active ? 'page' : undefined}
                 className={cn(

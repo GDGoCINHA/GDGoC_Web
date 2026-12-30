@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 import { ClubGlobalFeed } from '@/components/club/ClubGlobalFeed'
-import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
+import { GdgSiteHeader } from '@/components/ui/design-system'
 import {
   ClubCategoryTag,
   ClubCover,
@@ -86,7 +86,7 @@ export default function ClubListPage() {
 
   return (
     <main className="min-h-screen">
-      <ClubSiteHeader />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[1120px] space-y-7 px-[clamp(20px,5vw,44px)] pb-28 pt-14 mobile:pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-5">
           <div>

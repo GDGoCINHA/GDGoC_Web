@@ -10,7 +10,7 @@ import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubFixRequestSection } from '@/components/club/ClubFixRequestSection'
 import { FROM_MANAGE_PARAM } from '@/components/club/clubNav'
 import { ClubBackLink, ClubLeaderTag } from '@/components/club/ClubUi'
-import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
+import { GdgSiteHeader } from '@/components/ui/design-system'
 import {
   DUSK_DANGER_BUTTON,
   DUSK_GHOST_BUTTON,
@@ -118,7 +118,7 @@ export default function ClubManagePage() {
   if (error || !club) {
     return (
       <main className="min-h-screen">
-        <ClubSiteHeader />
+        <GdgSiteHeader />
         <p className="py-24 text-center text-[15px] text-dusk-ink-800">{error ?? '불러오는 중…'}</p>
       </main>
     )
@@ -158,7 +158,7 @@ export default function ClubManagePage() {
 
   return (
     <main className="min-h-screen">
-      <ClubSiteHeader />
+      <GdgSiteHeader />
       <div className="mx-auto flex w-full max-w-[880px] flex-col gap-9 px-[clamp(20px,5vw,44px)] pb-24 pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={`/club/detail/?id=${clubId}`} label={club.name} />

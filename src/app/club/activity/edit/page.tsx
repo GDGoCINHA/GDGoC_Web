@@ -9,7 +9,7 @@ import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { formatScheduleTime, kstDateOf } from '@/components/club/clubDate'
 import { clubBackTarget, isFromManage } from '@/components/club/clubNav'
 import { ClubBackLink } from '@/components/club/ClubUi'
-import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
+import { GdgSiteHeader } from '@/components/ui/design-system'
 import {
   DUSK_CANCEL_BUTTON,
   DUSK_CHECKBOX,
@@ -262,7 +262,7 @@ export default function ClubActivityEditPage() {
 
   return (
     <main className="min-h-screen">
-      <ClubSiteHeader />
+      <GdgSiteHeader />
       <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7 px-[clamp(20px,5vw,44px)] pb-[100px] pt-11 mobile:pt-6">
         <div>
           <ClubBackLink href={backHref} label={back.label} />

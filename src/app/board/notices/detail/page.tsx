@@ -13,7 +13,6 @@ import { NoticeCategoryTag } from '@/components/board/NoticeCategoryTag'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { PastSemesterNotice, WrittenSemesterTag } from '@/components/board/WrittenSemester'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { deleteNotice, fetchNoticeDetail } from '@/services/board/noticeClient'
@@ -151,7 +150,7 @@ export default function NoticeBoardDetailPage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[880px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-11">
         <Link
           href="/board/notices/"

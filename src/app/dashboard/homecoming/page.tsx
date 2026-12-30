@@ -7,7 +7,6 @@ import { toast } from '@/lib/toast'
 import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import HomecomingConsentPanel from '@/components/homecoming/HomecomingConsentPanel'
 import HomecomingEditModal from '@/components/homecoming/HomecomingEditModal'
 import { readErrorMessage } from '@/components/homecoming/readErrorMessage'
@@ -48,11 +47,6 @@ import {
   type HomecomingSummary
 } from '@/types/homecoming'
 import { formatDate } from '@/utils/formatDate'
-
-const HEADER_LINKS = [
-  { label: '대시보드', href: '/dashboard' },
-  { label: '초대장', href: '/homecoming/' }
-]
 
 const STATUS_CHOICES: { value: HomecomingStatus | ''; label: string }[] = [
   { value: 'ACTIVE', label: '신청만' },
@@ -150,7 +144,6 @@ export default function HomecomingAdminPage() {
 
   return (
     <main className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading && tab === 'applications'} />
 
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
@@ -160,6 +153,10 @@ export default function HomecomingAdminPage() {
         <div data-admin-reveal className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <h1 className={ADMIN_TITLE}>홈커밍 신청 관리</h1>
           <div className="flex flex-wrap gap-2">
+            {/* 초대장은 public/ 의 정적 HTML 이라 Link 로 옮겨 갈 수 없다. */}
+            <a href="/homecoming/" className={ADMIN_GHOST_BUTTON}>
+              초대장 보기
+            </a>
             <button
               type="button"
               className={ADMIN_GHOST_BUTTON}
