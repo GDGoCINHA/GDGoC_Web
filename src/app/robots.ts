@@ -19,7 +19,6 @@ export default function robots() {
                     '/_next/',
                     '/auth/',
                     '/context/',
-                    '/study/',
                     '/main/',
                     '/signup/',
                     '/private/',
