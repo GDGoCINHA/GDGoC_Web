@@ -11,8 +11,6 @@ import {
   STATUS_LABEL,
   STATUS_TONE
 } from '@/components/admin/core-applications/reviewUi'
-import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
 import {
   ADMIN_CAPTION,
@@ -60,18 +58,6 @@ const STATUS_OPTIONS: Array<{ label: string; value: RecruitCoreResultStatus | 'A
 ]
 
 const TEAM_OPTIONS = ['ALL', 'HQ', 'HR', 'PR_DESIGN', 'TECH', 'BD'] as const
-
-const HEADER_LINKS = [
-  { label: '← 대시보드', href: '/dashboard' },
-  { label: '온보딩 화면', href: '/' }
-]
-
-const SIBLING_SCREENS = [
-  { label: '모집 관리', href: '/dashboard/recruit/?tab=core' },
-  { label: 'Users', href: '/dashboard/users' },
-  { label: 'Members', href: '/dashboard/members' },
-  { label: 'Core 출석', href: '/dashboard/core/attendance' }
-]
 
 /** 차수 필터에 항상 보여 줄 차수. 더 높은 차수를 모집 중이면 그만큼 늘린다. */
 const MIN_ROUND_OPTIONS = 3
@@ -164,7 +150,6 @@ export default function DashboardCoreApplicationsPage() {
 
   return (
     <div className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading} />
 
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
@@ -177,8 +162,6 @@ export default function DashboardCoreApplicationsPage() {
             전체 {totalElements}건 · 페이지 {page} / {totalPages}
           </span>
         </div>
-
-        <AdminCategoryNav category="멤버 · 지원" current="Core 지원서" siblings={SIBLING_SCREENS} />
 
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
           <label className={ADMIN_SEARCH_FIELD}>

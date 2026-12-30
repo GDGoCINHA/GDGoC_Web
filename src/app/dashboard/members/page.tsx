@@ -7,8 +7,6 @@ import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import UserDetailsModal from '@/components/admin/UserDetailsModal'
-import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
 import {
   ADMIN_CAPTION,
@@ -34,7 +32,7 @@ import { formatMajorLabel } from '@/constant/majorOptions'
 import { AUTO_ASSIGNED_LABEL, getTeamLabel, type TeamValue } from '@/constant/team'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { CORE_APPLICATION_MIN_ROLE, canManageMembers, formatRole } from '@/utils/auth/role'
+import { canManageMembers, formatRole } from '@/utils/auth/role'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
 import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/semester'
 import { readClubError } from '@/services/club/clubClient'
@@ -123,23 +121,6 @@ const PAY_SEGMENTS = [
 ] as const
 
 const ALL_SEMESTERS = 'ALL'
-
-const HEADER_LINKS = [
-  { label: '← 대시보드', href: '/dashboard' },
-  { label: '온보딩 화면', href: '/' }
-]
-
-const SIBLING_SCREENS = [
-  { label: '모집 관리', href: '/dashboard/recruit/?tab=member', minRole: 'LEAD' as const },
-  { label: 'Users', href: '/dashboard/users' },
-  { label: '학기 관리', href: '/dashboard/semesters' },
-  {
-    label: 'Core 지원서',
-    href: '/dashboard/core/application',
-    minRole: CORE_APPLICATION_MIN_ROLE
-  },
-  { label: 'Core 출석', href: '/dashboard/core/attendance' }
-]
 
 /**
  * 제출 시각. 목록의 기본 정렬이 createdAt DESC 이므로 이 칸이 정렬 기준을 눈으로 확인시켜 준다.
@@ -378,7 +359,6 @@ export default function DashboardMembersPage() {
 
   return (
     <div className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading} />
 
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
@@ -393,8 +373,6 @@ export default function DashboardMembersPage() {
             {page} / {totalPages}
           </span>
         </div>
-
-        <AdminCategoryNav category="멤버 · 지원" current="Members" siblings={SIBLING_SCREENS} />
 
         <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
           <label className={ADMIN_SEARCH_FIELD}>

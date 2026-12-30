@@ -15,7 +15,6 @@ import {
   DUSK_TEXTAREA,
   DuskField
 } from '@/components/ui/dusk/DuskForm'
-import { BOARD_MENUS } from '@/components/board/boardMenus'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { useAuth } from '@/hooks/useAuth'
@@ -90,7 +89,7 @@ export default function FreeBoardNewPage() {
 
   return (
     <main className="min-h-screen">
-      <GdgSiteHeader menus={BOARD_MENUS} actionMenu={{ label: '내 정보', url: '/profile/' }} />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[720px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-11">
         <BoardFormHeader backHref="/board/free/" title="자유게시판 작성" />
 

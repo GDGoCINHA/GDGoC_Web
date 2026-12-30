@@ -8,7 +8,6 @@ import { toast } from '@/lib/toast'
 import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import {
   ADMIN_ACCENT_BUTTON,
   ADMIN_CAPTION,
@@ -40,11 +39,6 @@ import {
 } from '@/services/eventApplication/eventApplicationClient'
 import type { EventForm, QuestionSavePayload } from '@/types/eventApplication'
 import type { UserRoleValue } from '@/types/profile'
-
-const HEADER_LINKS = [
-  { label: '대시보드', href: '/dashboard' },
-  { label: '행사 게시판', href: '/board/events' }
-]
 
 const INPUT =
   'rounded-[10px] border border-admin-line bg-admin-card px-3 py-2 text-[14px] mobile:text-base text-admin-ink outline-none transition-colors duration-200 focus:border-admin-accent'
@@ -238,7 +232,6 @@ export default function EventFormBuilderPage() {
   if (Number.isNaN(eventBoardId)) {
     return (
       <main className={ADMIN_PAGE}>
-        <AdminHeader links={HEADER_LINKS} />
         <section className={`${ADMIN_CONTAINER} pt-10`}>
           <p className={ADMIN_ERROR_BANNER}>행사를 찾을 수 없습니다. 주소를 확인해주세요.</p>
         </section>
@@ -248,7 +241,6 @@ export default function EventFormBuilderPage() {
 
   return (
     <main className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading} />
 
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>

@@ -66,7 +66,7 @@ export default function ClubLeadersPage() {
   if (forbidden) return <ForbiddenScreen />
 
   return (
-    <ClubAdminFrame eyebrow="Clubs" title="개설 승인 · 기수" current="개설 승인·기수">
+    <ClubAdminFrame eyebrow="Clubs" title="개설 승인 · 기수">
       <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start gap-5 mobile:grid-cols-1">
         <section className={CARD}>
           <h2 className="text-[17px] font-semibold">

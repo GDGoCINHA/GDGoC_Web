@@ -8,7 +8,6 @@ import { saveBlob } from '@/utils/saveBlob'
 import { useAction } from '@/hooks/useAction'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
-import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
 import {
   ADMIN_CAPTION,
@@ -47,11 +46,6 @@ import {
   type EventForm
 } from '@/types/eventApplication'
 import { formatDate } from '@/utils/formatDate'
-
-const HEADER_LINKS = [
-  { label: '대시보드', href: '/dashboard' },
-  { label: '행사 게시판', href: '/board/events' }
-]
 
 const PAGE_SIZE = 50
 
@@ -151,7 +145,6 @@ export default function EventApplicantsPage() {
   if (Number.isNaN(eventBoardId)) {
     return (
       <main className={ADMIN_PAGE}>
-        <AdminHeader links={HEADER_LINKS} />
         <section className={`${ADMIN_CONTAINER} pt-10`}>
           <p className={ADMIN_ERROR_BANNER}>행사를 찾을 수 없습니다. 주소를 확인해주세요.</p>
         </section>
@@ -161,7 +154,6 @@ export default function EventApplicantsPage() {
 
   return (
     <main className={ADMIN_PAGE}>
-      <AdminHeader links={HEADER_LINKS} />
       <Loader isLoading={loading} />
 
       <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>

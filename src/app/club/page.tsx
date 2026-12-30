@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 import { ClubGlobalFeed } from '@/components/club/ClubGlobalFeed'
-import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
+import { GdgSiteHeader } from '@/components/ui/design-system'
 import {
   ClubCategoryTag,
   ClubCover,
@@ -86,7 +86,7 @@ export default function ClubListPage() {
 
   return (
     <main className="min-h-screen">
-      <ClubSiteHeader />
+      <GdgSiteHeader />
       <div className="mx-auto w-full max-w-[1120px] space-y-7 px-[clamp(20px,5vw,44px)] pb-28 pt-14 mobile:pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-5">
           <div>
@@ -150,7 +150,7 @@ export default function ClubListPage() {
                   모집 중만
                 </button>
               </div>
-              <label className="flex flex-[0_1_300px] items-center gap-2.5 rounded-full border border-[rgba(240,234,228,0.16)] bg-[rgba(240,234,228,0.06)] px-5 py-3 mobile:flex-[1_1_100%]">
+              <label className="flex flex-[0_1_300px] items-center gap-2.5 rounded-full border border-[rgba(240,234,228,0.16)] bg-[rgba(240,234,228,0.06)] px-5 py-3 mobile:min-w-0 mobile:flex-[1_1_100%]">
                 <span className="sr-only">소모임 이름 검색</span>
                 <input
                   type="text"

@@ -154,7 +154,6 @@ export default function ClubAdminDashboardPage() {
     <ClubAdminFrame
       eyebrow="Clubs"
       title="소모임 현황"
-      current="현황"
       aside={
         <div className="flex flex-wrap gap-2">
           <label className={ADMIN_PILL}>
