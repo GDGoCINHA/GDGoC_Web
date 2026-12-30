@@ -53,6 +53,13 @@ export const ADMIN_TOPICS: AdminTopic[] = [
         aliases: ['/dashboard/core-applications/']
       },
       {
+        label: 'Member 지원서',
+        href: '/dashboard/member/application/',
+        description: '부원 지원서를 낸 사람별로 답변을 열람합니다.',
+        minRole: 'CORE',
+        keywords: ['멤버', '부원']
+      },
+      {
         label: '모집 알림',
         href: '/dashboard/recruit-alert/',
         description: '모집 알림 신청을 여닫고, 신청자를 관리하고, 안내 메일을 보냅니다.',
