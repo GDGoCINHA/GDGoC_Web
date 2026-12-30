@@ -150,7 +150,7 @@ export default function ClubListPage() {
                   모집 중만
                 </button>
               </div>
-              <label className="flex flex-[0_1_300px] items-center gap-2.5 rounded-full border border-[rgba(240,234,228,0.16)] bg-[rgba(240,234,228,0.06)] px-5 py-3 mobile:flex-[1_1_100%]">
+              <label className="flex flex-[0_1_300px] items-center gap-2.5 rounded-full border border-[rgba(240,234,228,0.16)] bg-[rgba(240,234,228,0.06)] px-5 py-3 mobile:min-w-0 mobile:flex-[1_1_100%]">
                 <span className="sr-only">소모임 이름 검색</span>
                 <input
                   type="text"
