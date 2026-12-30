@@ -3,10 +3,10 @@
 import { type FormEvent, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import axios from 'axios'
-
 import Link from 'next/link'
 
-import { toast } from '@/lib/toast'
+import { RecruitNotice } from '@/components/recruit/RecruitNotice'
+import Loader from '@/components/ui/common/Loader'
 import { PrivacyPolicyNotice } from '@/components/ui/common/PrivacyPolicyNotice'
 import { GdgLogo } from '@/components/ui/design-system'
 import {
@@ -16,32 +16,64 @@ import {
   DUSK_INPUT,
   DUSK_SUBMIT_BUTTON
 } from '@/components/ui/dusk/DuskForm'
+import { RECRUIT_ALERT_COPY } from '@/constant/recruitAlert'
 import { usePhoneNumber } from '@/hooks/usePhoneNumber'
+import { useRecruitAlert } from '@/hooks/useRecruitAlert'
+import { toast } from '@/lib/toast'
+import { requestRecruitAlert } from '@/services/recruit/recruitAlertClient'
+import type { RecruitAlertType } from '@/types/recruitAlert'
 import { cn } from '@/utils/cn'
 
-type MemoFormState = {
+const CONFLICT_STATUS = 409
+const RECRUIT_PATH = '/recruit/'
+
+type AlertFormState = {
   name: string
   phoneNumber: string
   email: string
   privacyAgreement: boolean
-  freshmanMemoAgreement: boolean
+  alertAgreement: boolean
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const initialFormState: MemoFormState = {
+const initialFormState: AlertFormState = {
   name: '',
   phoneNumber: '',
   email: '',
   privacyAgreement: false,
-  freshmanMemoAgreement: false
+  alertAgreement: false
 }
 
-export default function RecruitMemberMemoPage() {
+/** 어느 알림을 받을지는 서버가 정한다. 주소를 직접 열어도 모집 상태에 맞는 신청만 받는다. */
+export default function RecruitMemberAlertPage() {
+  const { alertType, loading, failed } = useRecruitAlert()
+
+  if (loading) return <Loader />
+
+  if (!alertType) {
+    return (
+      <RecruitNotice
+        title={failed ? '알림 신청을 불러오지 못했습니다' : '지금은 알림 신청을 받지 않습니다'}
+        message={
+          failed
+            ? '일시적인 오류입니다. 잠시 후 다시 시도해 주세요.'
+            : '모집 일정은 지원 페이지에서 확인해 주세요.'
+        }
+        action={{ label: '지원 페이지로 이동', href: RECRUIT_PATH }}
+      />
+    )
+  }
+
+  return <RecruitAlertForm alertType={alertType} />
+}
+
+function RecruitAlertForm({ alertType }: { alertType: RecruitAlertType }) {
+  const copy = RECRUIT_ALERT_COPY[alertType]
   const router = useRouter()
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [formData, setFormData] = useState<MemoFormState>(initialFormState)
+  const [formData, setFormData] = useState<AlertFormState>(initialFormState)
   const { formatInput, isValidFormat, toDigits } = usePhoneNumber()
 
   const isPhoneValid = isValidFormat(formData.phoneNumber)
@@ -54,7 +86,7 @@ export default function RecruitMemberMemoPage() {
         isPhoneValid &&
         isEmailValid &&
         formData.privacyAgreement &&
-        formData.freshmanMemoAgreement
+        formData.alertAgreement
       ),
     [formData, isEmailValid, isPhoneValid]
   )
@@ -66,23 +98,21 @@ export default function RecruitMemberMemoPage() {
 
     try {
       setIsSaving(true)
-      const normalizedPhoneNumber = toDigits(formData.phoneNumber)
-
-      await axios.post(`${process.env.NEXT_PUBLIC_BASE_API_URL}/recruit/member/memo`, {
+      await requestRecruitAlert({
+        alertType,
         name: formData.name.trim(),
-        phoneNumber: normalizedPhoneNumber,
+        phoneNumber: toDigits(formData.phoneNumber),
         email: formData.email.trim(),
         privacyAgreement: formData.privacyAgreement,
-        freshmanMemoAgreement: formData.freshmanMemoAgreement
+        alertAgreement: formData.alertAgreement
       })
-      toast.success('신입생 지원 알림 신청이 완료되었습니다.')
-      router.push('/')
+      toast.success('알림 신청이 완료되었습니다.')
+      router.push(RECRUIT_PATH)
     } catch (error) {
-      const errorMessage = axios.isAxiosError(error) ? error.response?.data?.message : undefined
-
-      if (errorMessage === '이미 지원을 완료하였습니다.') {
-        toast.info('이미 지원을 완료하였습니다.')
-        router.push('/')
+      // 이미 신청·지원했거나 그사이 모집 상태가 바뀐 경우다. 서버가 준 이유를 그대로 보여준다.
+      if (axios.isAxiosError(error) && error.response?.status === CONFLICT_STATUS) {
+        toast.info(error.response.data?.message ?? '지금은 신청할 수 없습니다.')
+        router.push(RECRUIT_PATH)
       } else {
         toast.error('신청 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
       }
@@ -98,7 +128,7 @@ export default function RecruitMemberMemoPage() {
   return (
     <main className="mx-auto w-full max-w-[760px] px-[clamp(20px,5vw,44px)] pb-[100px] pt-14">
       <Link
-        href="/recruit/"
+        href={RECRUIT_PATH}
         className="text-[13px] text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
       >
         ← 지원 종류 선택
@@ -107,12 +137,12 @@ export default function RecruitMemberMemoPage() {
       <div className="mt-6 flex items-center gap-3">
         <GdgLogo mode="auto" />
         <h1 className="text-[clamp(24px,2.8vw,34px)] font-semibold leading-[1.26] tracking-[-0.03em]">
-          신입생 지원 알림 신청
+          {copy.title}
         </h1>
       </div>
 
       <p className="mt-7 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px] text-[15px] leading-[1.7] text-dusk-ink-300">
-        신입생은 학번 발급 이후 지원이 가능해요. 정보를 남겨주시면 지원 가능 시점에 안내드립니다.
+        {copy.description}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-[34px] flex flex-col gap-[22px]">
@@ -157,7 +187,7 @@ export default function RecruitMemberMemoPage() {
           />
         </DuskField>
 
-        <PrivacyPolicyNotice target="memo" showTitle={false} compact />
+        <PrivacyPolicyNotice rows={[copy.privacy]} showTitle={false} compact />
 
         <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
           <input
@@ -177,14 +207,12 @@ export default function RecruitMemberMemoPage() {
         <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-[18px] py-4">
           <input
             type="checkbox"
-            checked={formData.freshmanMemoAgreement}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, freshmanMemoAgreement: e.target.checked }))
-            }
+            checked={formData.alertAgreement}
+            onChange={(e) => setFormData((prev) => ({ ...prev, alertAgreement: e.target.checked }))}
             className={cn(DUSK_CHECKBOX, 'mt-[3px]')}
           />
           <span className="text-[15px] leading-[1.7] text-dusk-ink-400">
-            신입생 지원 알림 신청에 동의합니다.
+            {copy.agreement}
             <span className="text-signal-err"> *</span>
           </span>
         </label>
@@ -192,7 +220,7 @@ export default function RecruitMemberMemoPage() {
         <div className="mt-1.5 flex gap-2.5">
           <button
             type="button"
-            onClick={() => router.push('/recruit/member')}
+            onClick={() => router.push(RECRUIT_PATH)}
             className={DUSK_CANCEL_BUTTON}
           >
             이전

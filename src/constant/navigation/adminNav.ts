@@ -53,10 +53,11 @@ export const ADMIN_TOPICS: AdminTopic[] = [
         aliases: ['/dashboard/core-applications/']
       },
       {
-        label: 'Memo 발송',
-        href: '/dashboard/memo/',
-        description: '신입생 알림 신청 대상에게 안내 메시지를 발송합니다.',
-        minRole: 'CORE'
+        label: '모집 알림',
+        href: '/dashboard/recruit-alert/',
+        description: '모집 알림 신청을 여닫고, 신청자를 관리하고, 안내 메일을 보냅니다.',
+        minRole: 'CORE',
+        keywords: ['메일', '신입생', '학번']
       }
     ]
   },
