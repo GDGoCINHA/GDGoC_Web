@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 
 import { LandingContentProvider } from '@/components/landing/LandingContentProvider'
 import DuskShell from '@/components/ui/dusk/DuskShell'
+import { NO_INDEX } from '@/lib/seo'
 
 export const metadata: Metadata = {
+  ...NO_INDEX,
   title: '로그인',
   description: 'GDGoC INHA 계정으로 로그인하세요.'
 }

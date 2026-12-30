@@ -1,12 +1,13 @@
-import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import DuskShell from '@/components/ui/dusk/DuskShell'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: '앱 설치',
-  description: 'GDGoC INHA를 홈 화면에 추가해 앱처럼 쓰세요.'
-}
+  description: 'GDGoC INHA를 홈 화면에 추가해 앱처럼 쓰세요.',
+  path: '/app/'
+})
 
 /**
  * `beforeinstallprompt` 는 페이지당 한 번, 로드 직후에 온다. 하이드레이션보다 먼저 올 수

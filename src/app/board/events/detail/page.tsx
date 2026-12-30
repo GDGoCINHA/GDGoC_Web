@@ -14,6 +14,7 @@ import { GdgSiteHeader } from '@/components/ui/design-system'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { deleteEvent, fetchEventDetail } from '@/services/board/boardClient'
 import type { EventBoardDetail } from '@/types/board'
 import { hasAtLeast } from '@/utils/auth/role'
@@ -35,6 +36,7 @@ export default function EventBoardDetailPage() {
   const id = idParam ? Number(idParam) : NaN
 
   const [detail, setDetail] = useState<EventBoardDetail | null>(null)
+  usePageTitle(detail?.title)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState<string | null>(null)

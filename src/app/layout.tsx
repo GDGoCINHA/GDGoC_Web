@@ -1,4 +1,5 @@
 import * as React from 'react'
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import localFont from 'next/font/local'
 import { NextUIProvider } from '@nextui-org/react'
@@ -8,6 +9,14 @@ import { ToastViewport } from '@/components/ui/feedback/ToastViewport'
 // components
 import Loading from '@/app/loading'
 import { AuthProvider } from '@/context/AuthProvider'
+import {
+  IS_PRODUCTION,
+  pageMetadata,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL
+} from '@/lib/seo'
 
 // css
 import '@/styles/globals.css'
@@ -83,55 +92,35 @@ export const viewport = {
   colorScheme: 'light dark'
 }
 
-export const metadata = {
-  metadataBase: new URL('https://gdgocinha.com'),
+/**
+ * 모든 화면의 기본값. 대표 주소(canonical)는 여기 두지 않는다 — 따로 정하지 않은 화면이
+ * 전부 첫 화면의 복사본으로 처리돼 검색에서 빠진다. 화면마다 `pageMetadata` 로 정한다.
+ */
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  ...pageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, absoluteTitle: true }),
   title: {
-    template: '%s | GDGoC INHA',
-    default: 'GDGoC INHA'
+    template: `%s | ${SITE_NAME}`,
+    default: SITE_TITLE
   },
-  description: 'Google Developer Group on Campus at Inha University',
+  // 404 는 Next 가 noindex 를 직접 넣는다. 운영에서는 비워 둬야 서로 어긋나지 않는다.
+  robots: IS_PRODUCTION ? null : { index: false, follow: true },
   manifest: '/manifest.json',
-  applicationName: 'GDGoC INHA',
+  applicationName: SITE_NAME,
   keywords: [
-    'google',
-    'education',
-    'technology',
-    'developer',
-    'gdg',
-    'gdsc',
-    'gdgoc',
-    'google developer group',
-    'google for developers',
-    'google developer groups on campus',
-    'inha',
-    'university',
-    'inha university',
-    '구글',
-    '개발자',
-    '동아리',
-    '인하대',
+    'GDGoC INHA',
+    'GDGoC',
+    'GDG on Campus',
+    'Google Developer Groups on Campus',
     '인하대학교',
-    '학생',
-    '프로그래밍',
-    '코딩',
-    '개발',
-    'IT',
-    '테크',
-    '테크동아리',
-    '웹개발',
-    '앱개발',
-    '클라우드',
-    'AI',
-    '머신러닝',
-    '안드로이드',
-    'iOS',
-    '프론트엔드',
-    '백엔드',
-    '풀스택'
+    '인하대 동아리',
+    '인하대 개발 동아리',
+    '구글 개발자 동아리',
+    '해커톤'
   ],
   authors: [{ name: 'GDGoC INHA Tech Team' }],
   creator: 'GDGoC INHA Tech Team',
-  publisher: 'GDGoC INHA Tech Team',
+  publisher: SITE_NAME,
   formatDetection: {
     telephone: true,
     date: true,
@@ -147,40 +136,7 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black',
-    title: 'GDGoC INHA'
-  },
-  openGraph: {
-    title: 'GDGoC INHA Univ.',
-    description: 'Google Developer Group on Campus at Inha University',
-    url: 'https://gdgocinha.com',
-    siteName: 'GDGoC INHA',
-    images: [
-      {
-        url: 'https://gdgocinha.com/screenshots/home.png',
-        width: 1280,
-        height: 720,
-        alt: 'GDGoC INHA Home'
-      }
-    ],
-    type: 'website',
-    locale: 'ko_KR'
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'GDGoC INHA Univ.',
-    description: 'Google Developer Group on Campus at Inha University',
-    images: ['https://gdgocinha.com/screenshots/home.png'],
-    creator: 'GDGoC INHA Tech Team'
-  },
-  verification: {
-    // Google Search Console 등에 사용되는 확인 코드가 있다면 추가
-    // google: "VERIFICATION_CODE",
-  },
-  alternates: {
-    canonical: 'https://gdgocinha.com',
-    languages: {
-      'ko-KR': 'https://gdgocinha.com'
-    }
+    title: SITE_NAME
   }
 }
 

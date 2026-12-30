@@ -1,35 +1,19 @@
-export const dynamic = 'force-static';
+import type { MetadataRoute } from 'next'
 
-export default function sitemap() {
-    const baseUrl = 'https://gdgocinha.com';
-    const currentDate = new Date().toISOString();
+import { SITE_URL } from '@/lib/seo'
 
-    const routes = [
-        {
-            url: baseUrl,
-            lastModified: currentDate,
-            changeFrequency: 'daily',
-            priority: 1,
-        },
-        {
-            url: `${baseUrl}/recruit`,
-            lastModified: currentDate,
-            changeFrequency: 'weekly',
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/recruit/core`,
-            lastModified: currentDate,
-            changeFrequency: 'weekly',
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/recruit/member`,
-            lastModified: currentDate,
-            changeFrequency: 'weekly',
-            priority: 0.8,
-        }
-    ];
+export const dynamic = 'force-static'
 
-    return routes;
-} 
+/** 로그인 없이 볼 수 있는 화면만 싣는다. `trailingSlash` 때문에 주소는 슬래시로 끝나야 한다. */
+const PUBLIC_PATHS = [
+  '/',
+  '/recruit/',
+  '/recruit/member/',
+  '/recruit/core/',
+  '/club/',
+  '/board/events/'
+]
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return PUBLIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` }))
+}

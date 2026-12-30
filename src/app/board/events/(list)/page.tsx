@@ -77,9 +77,14 @@ export default function EventBoardListPage() {
       key: 'title',
       header: '제목',
       render: (item) => (
-        <span className="block overflow-hidden text-ellipsis pc:whitespace-nowrap mobile:line-clamp-2">
+        // 행을 누르는 것만으로는 검색 로봇이 글을 찾지 못한다. 제목은 진짜 링크로 둔다.
+        <Link
+          href={`/board/events/detail/?id=${item.id}`}
+          onClick={(event) => event.stopPropagation()}
+          className="block overflow-hidden text-ellipsis pc:whitespace-nowrap mobile:line-clamp-2"
+        >
           {item.title}
-        </span>
+        </Link>
       ),
       primary: true
     },
