@@ -38,21 +38,8 @@ import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/seme
 import { readClubError } from '@/services/club/clubClient'
 import { fetchCurrentSemester } from '@/services/semester/semesterClient'
 import type { UserRoleValue } from '@/types/profile'
-import type { CurrentSemester, SemesterCode } from '@/types/semester'
-
-type RecruitMemberSummary = {
-  id: number
-  name: string
-  /** 지난 학기 지원자는 LEAD 이상과 HR 팀에게만 온다. */
-  phoneNumber?: string | null
-  major: string
-  studentId: string
-  admissionSemester: string | null
-  isPayed: boolean
-  createdAt?: string
-  /** 지원 학기보다 앞서 활동한 학기. 최신 학기가 먼저 오고, 신규 지원자는 비어 있다. */
-  previousSemesters?: CurrentSemester[]
-}
+import type { RecruitMemberSummary } from '@/types/recruitMember'
+import type { SemesterCode } from '@/types/semester'
 
 /** 부원 지원서가 없는 이번 학기 운영진. 서버 StaffMemberResponse. */
 type StaffMember = {

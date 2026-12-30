@@ -6,26 +6,12 @@ import { FormAnswerSections } from '@/components/recruit/form/FormAnswerSections
 import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { formatMajorLabel } from '@/constant/majorOptions'
+import { ENROLLMENT_LABELS, GENDER_LABELS } from '@/constant/recruitMember'
 import type { MyCoreApplicationDetail, MyMemberApplication } from '@/types/profile'
 import type { RecruitFormAnswer } from '@/types/recruitForm'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
 import { toSafeExternalUrl } from '@/utils/safeUrl'
 import { formatSemesterLabel } from '@/utils/semester'
-
-const ENROLLMENT_LABELS: Record<string, string> = {
-  FULL_REGISTRATION: '재학',
-  PARTIAL_REGISTRATION: '부분등록',
-  LEAVE_OF_ABSENCE: '휴학',
-  MILITARY_LEAVE: '군휴학',
-  COMPLETION: '수료',
-  GRADUATION: '졸업'
-}
-
-const GENDER_LABELS: Record<string, string> = {
-  MALE: '남성',
-  FEMALE: '여성',
-  PRIVATE: '비공개'
-}
 
 const formatDateTime = (value?: string | null) => {
   if (!value) return '-'
