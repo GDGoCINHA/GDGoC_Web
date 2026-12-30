@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 
 import DuskShell from '@/components/ui/dusk/DuskShell'
+import { NO_INDEX } from '@/lib/seo'
+
+export const metadata = { title: '소모임', ...NO_INDEX }
 
 /**
  * 목록·상세(소개)는 누구나 본다 — 카카오톡 공유 링크를 받은 사람이 로그인 없이 열 수 있게.

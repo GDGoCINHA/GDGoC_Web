@@ -18,6 +18,8 @@ export interface StatusScreenProps {
   actions?: ReactNode
   /** 제목과 설명 사이. 로딩의 진행 막대 자리다. */
   children?: ReactNode
+  /** 로딩은 정적 HTML 맨 앞에 남는다. h1 이면 검색 엔진이 화면 제목을 "불러오는 중" 으로 읽는다. */
+  titleAs?: 'h1' | 'p'
   /** 로딩은 잠깐 떴다 사라지므로 로고를 링크로 만들지 않는다. */
   linkBrand?: boolean
 }
@@ -35,7 +37,8 @@ export default function StatusScreen({
   code,
   actions,
   children,
-  linkBrand = true
+  linkBrand = true,
+  titleAs: Title = 'h1'
 }: StatusScreenProps) {
   const brand = (
     <>
@@ -77,9 +80,9 @@ export default function StatusScreen({
             {figure}
           </div>
         )}
-        <h1 className="text-balance text-[clamp(30px,4.6vw,58px)] font-semibold leading-[1.16] tracking-[-0.04em]">
+        <Title className="text-balance text-[clamp(30px,4.6vw,58px)] font-semibold leading-[1.16] tracking-[-0.04em]">
           {title}
-        </h1>
+        </Title>
         {children}
         <div className="text-[15px] leading-[1.7] text-dusk-ink-300">{description}</div>
         {actions && <div className="mt-3 flex flex-wrap gap-2.5">{actions}</div>}

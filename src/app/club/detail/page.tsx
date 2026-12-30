@@ -23,6 +23,7 @@ import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { DUSK_GHOST_BUTTON, DUSK_PRIMARY_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { publicClient } from '@/lib/api/publicClient'
 import {
   applyClub,
@@ -57,6 +58,7 @@ export default function ClubDetailPage() {
   const isStaff = hasAtLeast(user, 'CORE')
   const canJoin = hasAtLeast(user, 'MEMBER')
   const [club, setClub] = useState<ClubDetail | null>(null)
+  usePageTitle(club?.name)
   const [members, setMembers] = useState<ClubMember[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { pending, busy, run } = useAction()
