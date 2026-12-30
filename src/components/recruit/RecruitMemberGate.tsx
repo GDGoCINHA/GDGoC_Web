@@ -2,7 +2,9 @@
 
 import { RecruitNotice } from '@/components/recruit/RecruitNotice'
 import Loader from '@/components/ui/common/Loader'
+import { RECRUIT_ALERT_COPY, RECRUIT_ALERT_PATH } from '@/constant/recruitAlert'
 import { formatApplicationPeriod, formatKoreanDate } from '@/constant/recruitSchedule'
+import { useRecruitAlert } from '@/hooks/useRecruitAlert'
 import { useRecruitMemberPeriod } from '@/hooks/useRecruitMemberPeriod'
 
 function NoticeScreen({
@@ -16,8 +18,13 @@ function NoticeScreen({
   openAt: string
   closeAt: string
 }) {
+  const { alertType } = useRecruitAlert()
+  const action = alertType
+    ? { label: RECRUIT_ALERT_COPY[alertType].linkLabel, href: RECRUIT_ALERT_PATH }
+    : undefined
+
   return (
-    <RecruitNotice title={title} message={message}>
+    <RecruitNotice title={title} message={message} action={action}>
       <section>
         <h2 className="text-[15px] font-medium text-dusk-ink-200">모집 일정</h2>
         <p className="mt-3 rounded-[14px] border border-[rgba(240,234,228,0.12)] px-5 py-[18px] text-[15px]">

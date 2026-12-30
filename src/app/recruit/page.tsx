@@ -1,6 +1,7 @@
 'use client'
 
 import { GdgLogo } from '@/components/ui/design-system'
+import { RecruitAlertLink } from '@/components/recruit/RecruitAlertLink'
 import { RecruitTypeRow } from '@/components/recruit/RecruitTypeRow'
 import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { useRecruitCorePeriod } from '@/hooks/useRecruitCorePeriod'
@@ -84,6 +85,8 @@ export default function RecruitSelect() {
           isOpen={memberOpen}
           accent="member"
         />
+        {/* 띠 전체가 링크라 그 안에 넣으면 링크가 겹친다. 띠 바로 아래에 같은 칸으로 잇는다. */}
+        <RecruitAlertLink />
       </div>
 
       <p className="mt-7 text-[13px] leading-[1.8] text-dusk-ink-800">

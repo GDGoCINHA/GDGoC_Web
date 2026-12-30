@@ -1,8 +1,8 @@
 import type { RecruitPrivacyRow } from '@/types/recruitForm'
 import { cn } from '@/utils/cn'
 
-/** 부원·운영진 지원서의 안내는 운영 페이지에서 고치므로 여기 없고, 화면이 `rows` 로 넘긴다. */
-type PolicyTarget = 'signup' | 'memo' | 'event'
+/** 지원서 안내는 운영 페이지에서, 모집 알림 안내는 `recruitAlert.ts` 에서 정하고 화면이 `rows` 로 넘긴다. */
+type PolicyTarget = 'signup' | 'event'
 
 const POLICY_ROWS: Record<PolicyTarget, RecruitPrivacyRow[]> = {
   signup: [
@@ -11,14 +11,6 @@ const POLICY_ROWS: Record<PolicyTarget, RecruitPrivacyRow[]> = {
       purposes: ['본인 확인 및 부원 식별', '서비스 제공 및 공지사항 전달'],
       fields: '이름, 학과, 학번, 휴대전화번호',
       retention: '서비스 탈퇴 시까지'
-    }
-  ],
-  memo: [
-    {
-      category: '신입생 지원 알림 신청',
-      purposes: ['신입생 지원 일정 안내', '지원 가능 시점 알림 전달'],
-      fields: '이름, 휴대전화번호, 이메일',
-      retention: '신입생 지원 기간 종료 시까지 (또는 동의 철회 시)'
     }
   ],
   event: [
