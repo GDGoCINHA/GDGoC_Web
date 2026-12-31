@@ -6,7 +6,7 @@ import { toast } from '@/lib/toast'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
-import UserDetailsModal from '@/components/admin/UserDetailsModal'
+import { MemberApplicationDialog } from '@/components/admin/member-applications/MemberApplicationDialog'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
 import {
   ADMIN_CAPTION,
@@ -57,29 +57,6 @@ type StaffMember = {
   isPayed: boolean
 }
 
-type RecruitMemberDetail = {
-  id?: number
-  name: string
-  enrolledClassification?: string
-  phoneNumber?: string
-  email?: string
-  gender?: string
-  birth?: string
-  major: string
-  studentId: string
-  admissionSemester?: string
-  isPayed: boolean
-  createdAt?: string
-  updatedAt?: string
-  answers?: {
-    answers?: Array<{
-      id: number
-      inputType: string
-      responseValue: unknown
-    }>
-  }
-}
-
 type MembersApiResponse = {
   code: number
   message: string
@@ -94,12 +71,6 @@ type MembersApiResponse = {
     sort: string
     direction: string
   }
-}
-
-type MemberDetailApiResponse = {
-  code: number
-  message: string
-  data: RecruitMemberDetail
 }
 
 const PAY_SEGMENTS = [
@@ -191,8 +162,8 @@ export default function DashboardMembersPage() {
   const [staffError, setStaffError] = useState<string | null>(null)
   const [payUpdatingStaffId, setPayUpdatingStaffId] = useState<number | null>(null)
 
-  const [selectedMember, setSelectedMember] = useState<RecruitMemberDetail | null>(null)
-  const [detailOpen, setDetailOpen] = useState(false)
+  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
+  const closeDetail = useCallback(() => setSelectedMemberId(null), [])
   const [payUpdatingMemberId, setPayUpdatingMemberId] = useState<number | null>(null)
 
   useEffect(() => {
@@ -294,10 +265,6 @@ export default function DashboardMembersPage() {
       setMembers((prev) =>
         prev.map((member) => (member.id === memberId ? { ...member, isPayed: nextState } : member))
       )
-
-      if (selectedMember && selectedMember.studentId) {
-        setSelectedMember((prev) => (prev ? { ...prev, isPayed: nextState } : prev))
-      }
       toast.success(`${memberName} 님을 ${nextState ? '입금 완료로' : '미입금으로'} 바꿨습니다.`)
     } catch (e: any) {
       toast.error(readClubError(e, '입금 상태 변경에 실패했습니다.'))
@@ -326,19 +293,6 @@ export default function DashboardMembersPage() {
       toast.error(readClubError(err, '입금 상태 변경에 실패했습니다.'))
     } finally {
       setPayUpdatingStaffId(null)
-    }
-  }
-
-  const openDetail = async (memberId: number) => {
-    try {
-      setLoading(true)
-      const response = await apiClient.get<MemberDetailApiResponse>(`/recruit/member/${memberId}`)
-      setSelectedMember(response.data?.data ?? null)
-      setDetailOpen(true)
-    } catch (e: any) {
-      toast.error(readClubError(e, '상세 정보를 불러오지 못했습니다.'))
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -524,7 +478,7 @@ export default function DashboardMembersPage() {
                         <button
                           type="button"
                           disabled={isPast && !canPay}
-                          onClick={() => void openDetail(member.id)}
+                          onClick={() => setSelectedMemberId(member.id)}
                           className={ADMIN_GHOST_BUTTON}
                         >
                           보기
@@ -541,15 +495,13 @@ export default function DashboardMembersPage() {
 
       <AdminPagination page={page} totalPages={totalPages} onChange={setPage} />
 
-      <UserDetailsModal
-        user={selectedMember}
-        isOpen={detailOpen}
-        preventClose={false}
-        onClose={() => {
-          setDetailOpen(false)
-          setSelectedMember(null)
-        }}
-      />
+      {selectedMemberId !== null ? (
+        <MemberApplicationDialog
+          memberId={selectedMemberId}
+          apiClient={apiClient}
+          onClose={closeDetail}
+        />
+      ) : null}
     </div>
   )
 }
