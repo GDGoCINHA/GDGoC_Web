@@ -224,7 +224,7 @@ export function AlertSubscriberPanel({
                   onChange={() =>
                     setSelected(new Set(allSelected ? [] : rows?.map((row) => row.id)))
                   }
-                  className="size-4 cursor-pointer"
+                  className="size-4 cursor-pointer accent-admin-accent"
                 />
               </th>
               {COLUMNS.map((column) => (
@@ -244,7 +244,7 @@ export function AlertSubscriberPanel({
                     checked={selected.has(row.id)}
                     disabled={busy}
                     onChange={() => toggle(row.id)}
-                    className="size-4 cursor-pointer"
+                    className="size-4 cursor-pointer accent-admin-accent"
                   />
                 </td>
                 <td className={ADMIN_TD}>{row.name}</td>

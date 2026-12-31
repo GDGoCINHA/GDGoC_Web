@@ -1,5 +1,5 @@
 /**
- * 관리자 화면(허브 · Users · Members · Core 지원서 · Core 출석)이 공유하는 클래스.
+ * 운영 페이지가 공유하는 클래스.
  *
  * 화면마다 같은 문자열을 다시 적으면 한 곳만 고쳐지고 나머지가 남는다.
  * 색은 `--color-admin-*` 토큰만 쓴다 — HEX 직접 입력은 리포 규칙이 금지한다.
@@ -44,6 +44,13 @@ export const ADMIN_ACCENT_BUTTON_SM =
 export const ADMIN_GHOST_BUTTON =
   'whitespace-nowrap rounded-full border border-admin-line px-[18px] py-2 text-[13px] text-admin-ink-muted transition-colors duration-200 hover:border-admin-accent hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40'
 
+/** 내용을 묶는 카드 */
+export const ADMIN_CARD =
+  'rounded-[20px] border border-admin-line-soft bg-admin-card p-5 shadow-admin'
+
+/** 카드나 상세 창 안에서 한 단 들어간 칸 */
+export const ADMIN_INSET = 'rounded-2xl border border-admin-line-soft bg-admin-base p-4'
+
 /**
  * 표를 감싸는 카드. `overflow-x-auto` 가 라운드를 지키면서 좁은 화면에서 가로 스크롤을 준다 —
  * `overflow-hidden` 이던 때는 모바일에서 오른쪽 열이 잘린 채 밀어도 움직이지 않았다.
@@ -73,8 +80,8 @@ export const ADMIN_EMPTY_CELL = 'px-4 py-[72px] text-center text-[15px] text-adm
 export const ADMIN_ERROR_BANNER =
   'mt-4 rounded-2xl border border-admin-line bg-admin-card px-5 py-4 text-[14px] text-signal-err'
 
-/** 화면 바깥 껍데기 */
-export const ADMIN_PAGE = 'min-h-screen bg-admin-base pb-12 font-pretendard text-admin-ink'
+/** 화면 바깥 껍데기. 바탕은 `dashboard/layout.tsx` 가 그리므로 여기서 배경색을 주지 않는다. */
+export const ADMIN_PAGE = 'min-h-screen pb-12 font-pretendard text-admin-ink'
 
 /** 본문 컨테이너 (표 화면 공통 폭) */
 export const ADMIN_CONTAINER = 'mx-auto w-full max-w-[1240px] px-[clamp(20px,4vw,40px)]'
