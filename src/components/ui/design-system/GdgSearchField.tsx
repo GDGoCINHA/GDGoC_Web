@@ -5,8 +5,6 @@ import { cn } from '@/utils/cn'
 import { Search } from 'lucide-react'
 import {
   CONTROL_META,
-  getMobileWidthClass,
-  getPcWidthClass,
   getPlaceholderTypoByText
 } from './controlMeta'
 

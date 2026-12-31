@@ -3,6 +3,12 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import {
+  ADMIN_CAPTION,
+  ADMIN_CONTAINER,
+  ADMIN_PAGE,
+  ADMIN_TITLE
+} from '@/components/admin/dashboard/adminStyles'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
@@ -160,13 +166,14 @@ export default function LandingAdmin() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-[clamp(20px,5vw,44px)] pb-24 pt-14">
-      <div className="flex flex-wrap items-baseline justify-between gap-5">
+    <main className={`${ADMIN_PAGE} ${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
+      <p data-admin-reveal className={ADMIN_CAPTION}>
+        Landing
+      </p>
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[clamp(26px,3vw,38px)] font-semibold leading-[1.26] tracking-[-0.03em]">
-            온보딩 콘텐츠 관리
-          </h1>
-          <p className="mt-3 text-sm text-dusk-ink-700">
+          <h1 className={ADMIN_TITLE}>온보딩 콘텐츠 관리</h1>
+          <p className="mt-2 break-keep text-[13px] leading-[1.7] text-admin-ink-dim">
             저장은 초안까지입니다. 방문자에게 나가려면 발행을 눌러 주세요. 모집 일정과 지원서는{' '}
             <Link href="/dashboard/recruit/" className="text-ember underline underline-offset-2">
               모집 관리
@@ -207,7 +214,7 @@ export default function LandingAdmin() {
         </p>
       )}
 
-      <div className="mt-9 flex flex-wrap gap-8 pc:flex-nowrap">
+      <div className="mt-6 flex flex-wrap gap-8 pc:flex-nowrap">
         {/* 좁은 화면에서는 가로로 흐르는 탭 줄이 된다. 사이드바를 세로로 두면 본문이 밀린다. */}
         <div className="relative w-full shrink-0 pc:w-[220px]">
           <nav

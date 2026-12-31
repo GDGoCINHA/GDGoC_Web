@@ -31,8 +31,8 @@ import {
 import { readClubError } from '@/services/club/clubClient'
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -194,9 +194,9 @@ export default function ClubActivityEditPage() {
           setMessage(sizeError)
           continue
         }
-        const { uploadUrl } = await requestPresignedUpload(apiClient, file, ACTIVITY_PHOTO_S3_KEY)
-        await uploadFileToS3(uploadUrl, file)
-        const url = toPublicUrl(uploadUrl)
+        const upload = await requestPresignedUpload(apiClient, file, ACTIVITY_PHOTO_S3_KEY)
+        await uploadFileToS3(upload.uploadUrl, file)
+        const url = getPublicFileUrl(upload)
         setPhotoUrls((prev) => [...prev, url])
       }
     } catch (err) {
@@ -449,7 +449,7 @@ export default function ClubActivityEditPage() {
 
               {message && <p className="text-sm text-signal-err">{message}</p>}
 
-              <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+              <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-dusk-edge from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
                 <a href={backHref} className={DUSK_CANCEL_BUTTON}>
                   취소
                 </a>

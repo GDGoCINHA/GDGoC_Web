@@ -15,12 +15,13 @@ import BottomBarBlend from '@/components/ui/dusk/BottomBarBlend'
 export default function DuskShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen bg-dusk-base font-pretendard text-dusk-ink-100">
-      <BottomBarBlend color="#2C2028">
+      <BottomBarBlend color="var(--color-dusk-edge)">
         <div
           aria-hidden
           className="viewport-backdrop z-0"
           style={{
-            background: 'linear-gradient(178deg, #1B1622 0, #221B28 52vh, #2C2028 100vh)'
+            background:
+              'linear-gradient(178deg, var(--color-dusk-base) 0, var(--color-dusk-raise) 52vh, var(--color-dusk-edge) 100vh)'
           }}
         />
       </BottomBarBlend>

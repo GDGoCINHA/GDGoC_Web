@@ -260,7 +260,7 @@ export default function ClubMemberAddPage() {
         </section>
 
         {/* 결과 안내는 버튼 바로 위에 둔다 — 멤버가 많으면 본문 끝이 화면 밖이라 넣었는지 모른다. */}
-        <div className="sticky bottom-0 flex flex-col gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+        <div className="sticky bottom-0 flex flex-col gap-2.5 bg-gradient-to-t from-dusk-edge from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
           {error && <p className="text-sm text-signal-err">{error}</p>}
           {notice && <p className="text-sm text-signal-ok">{notice}</p>}
           <button

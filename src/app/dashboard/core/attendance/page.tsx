@@ -101,26 +101,26 @@ const STATUS_OPTIONS: Array<{
   {
     value: 'PRESENT',
     label: '출석',
-    badgeClassName: 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200',
-    buttonClassName: 'border-emerald-400/40 text-emerald-200 hover:border-emerald-300'
+    badgeClassName: 'border-signal-ok/40 bg-signal-ok/10 text-signal-ok',
+    buttonClassName: 'border-signal-ok/40 text-signal-ok hover:border-signal-ok'
   },
   {
     value: 'LATE',
     label: '지각',
-    badgeClassName: 'border-amber-400/40 bg-amber-400/10 text-amber-200',
-    buttonClassName: 'border-amber-400/40 text-amber-200 hover:border-amber-300'
+    badgeClassName: 'border-tag-event/40 bg-tag-event/10 text-tag-event',
+    buttonClassName: 'border-tag-event/40 text-tag-event hover:border-tag-event'
   },
   {
     value: 'PRE_ARRANGED',
     label: '사전 승인',
-    badgeClassName: 'border-sky-400/40 bg-sky-400/10 text-sky-200',
-    buttonClassName: 'border-sky-400/40 text-sky-200 hover:border-sky-300'
+    badgeClassName: 'border-tag-info/40 bg-tag-info/10 text-tag-info',
+    buttonClassName: 'border-tag-info/40 text-tag-info hover:border-tag-info'
   },
   {
     value: 'ABSENT',
     label: '결석',
-    badgeClassName: 'border-red/40 bg-red/10 text-red',
-    buttonClassName: 'border-red/40 text-red hover:border-red'
+    badgeClassName: 'border-signal-err/40 bg-signal-err/5 text-signal-err',
+    buttonClassName: 'border-signal-err/40 text-signal-err hover:border-signal-err'
   }
 ]
 

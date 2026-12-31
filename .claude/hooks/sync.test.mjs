@@ -19,7 +19,13 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** 나란히 놓이는 두 리포. 어느 쪽 사본이든 이 목록은 같다. */
-const REPOS = ["24-2_GDGoC_Server", "24-2_GDGoC_Web"];
+const REPOS = ["GDGoC_Server", "GDGoC_Web"];
+
+/**
+ * 리포 이름을 바꾸기 전에 클론한 폴더의 접두사. 폴더 이름은 각자 PC 에 그대로 남으므로
+ * 옛 이름과 새 이름이 섞여 있어도 짝을 찾는다.
+ */
+const OLD_PREFIX = "24-2_";
 
 /** 완전히 동일해야 하는 사본. 리포 루트 기준 경로다. */
 const SHARED = [
@@ -38,15 +44,18 @@ const SHARED = [
 ];
 
 const THIS_REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const otherName = REPOS.includes(basename(THIS_REPO))
-  ? REPOS.find((r) => r !== basename(THIS_REPO))
+const thisName = basename(THIS_REPO).replace(OLD_PREFIX, "");
+const otherName = REPOS.includes(thisName) ? REPOS.find((r) => r !== thisName) : null;
+const other = otherName
+  ? [otherName, OLD_PREFIX + otherName]
+      .map((name) => resolve(THIS_REPO, "..", name))
+      .find((path) => existsSync(path))
   : null;
-const other = otherName ? resolve(THIS_REPO, "..", otherName) : null;
 
 // 못 하는 이유를 문자열로 남긴다. node:test 는 skip 사유를 출력에 함께 찍는다.
-const skip = !other
+const skip = !otherName
   ? `리포 디렉터리 이름이 ${REPOS.join("·")} 가 아니라 반대쪽을 찾지 못했다`
-  : !existsSync(other)
+  : !other
     ? `반대쪽 리포(${otherName})가 없다 — 대조하지 못했다`
     : false;
 

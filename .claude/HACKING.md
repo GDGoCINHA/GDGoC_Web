@@ -1,6 +1,6 @@
 # 하네스를 고칠 때
 
-> **이 파일은 사본이다.** 반대쪽: `24-2_GDGoC_Server/.claude/HACKING.md`
+> **이 파일은 사본이다.** 반대쪽: `GDGoC_Server/.claude/HACKING.md`
 > 공통 내용을 고치면 **반드시 양쪽을 함께 고친다.** 두 파일은 리포 고유 내용이 섞여
 > 파일 단위 비교가 불가능하므로 자동 대조 대상이 아니다.
 
@@ -46,15 +46,17 @@ Windows 계정명이 한글이거나 공백을 포함하면 그 팀원의 훅은
 
 ## 부모 폴더에서 띄울 때
 
-이 리포와 `24-2_GDGoC_Server` 를 나란히 둔 폴더에서 세션을 띄우면, 그 폴더에도
+이 리포와 `GDGoC_Server` 를 나란히 둔 폴더에서 세션을 띄우면, 그 폴더에도
 `.claude/settings.json` 이 있어야 한다. **예시는 백엔드 레포에 있다** — 두 리포를 모두
 다루는 설정이라 한 곳에만 둔다.
 
 ```bash
 cd <부모 폴더>
 mkdir -p .claude
-cp 24-2_GDGoC_Server/.claude/parent-settings.example.json .claude/settings.json
+cp GDGoC_Server/.claude/parent-settings.example.json .claude/settings.json
 ```
+
+예시는 폴더 이름이 `GDGoC_Server`·`GDGoC_Web` 이라고 본다. 옛 이름(`24-2_...`)으로 클론했다면 경로를 고친다.
 
 부모 폴더는 git 리포가 아니므로 그 설정은 어디에도 커밋되지 않는다.
 

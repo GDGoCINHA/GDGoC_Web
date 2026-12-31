@@ -27,6 +27,8 @@ export const describeUploadError = (err: unknown): string => {
 export interface PresignedUpload {
   key: string
   uploadUrl: string
+  /** 업로드한 뒤 읽을 주소. 지원서처럼 공개하지 않는 용도면 null, 이 필드가 없던 서버면 undefined. */
+  publicUrl?: string | null
 }
 
 /** hwp 처럼 브라우저가 형식을 모르는 파일은 type 이 비어 있다. 서명과 업로드가 같은 값을 써야 한다. */
@@ -46,14 +48,18 @@ export const requestPresignedUpload = async (
   return unwrapOnce<PresignedUpload>(response.data)
 }
 
-/**
- * 업로드한 객체를 읽을 때 쓸 주소. presigned URL 은 5분이면 만료되는 서명 쿼리를 달고
- * 있으므로, 본문에 박아 두려면 쿼리를 떼야 한다. 버킷 객체는 무인증 GET 이 된다.
- */
-export const toPublicUrl = (uploadUrl: string): string => {
+/** 업로드 주소에서 5분이면 만료되는 서명 쿼리를 뗀 S3 주소. */
+const toPublicUrl = (uploadUrl: string): string => {
   const url = new URL(uploadUrl)
   return url.origin + url.pathname
 }
+
+/**
+ * 업로드한 공개 파일을 저장하고 보여줄 때 쓸 주소. 서버가 정한 주소(배포 환경은 CDN)를 쓰고,
+ * 서버가 publicUrl 을 주지 않으면 S3 주소를 쓴다 — Web 이 먼저 배포돼도 업로드가 깨지지 않는다.
+ */
+export const getPublicFileUrl = ({ uploadUrl, publicUrl }: PresignedUpload): string =>
+  publicUrl ?? toPublicUrl(uploadUrl)
 
 /**
  * presigned URL은 서명에 헤더 집합이 포함돼 있어 서명한 Content-Type 외에 Authorization 헤더

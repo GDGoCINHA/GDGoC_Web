@@ -22,8 +22,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -257,9 +257,9 @@ export default function ClubNewPage() {
     }
     setUploading(true)
     try {
-      const { uploadUrl } = await requestPresignedUpload(apiClient, file, IMAGE_S3_KEY)
-      await uploadFileToS3(uploadUrl, file)
-      set('imageUrl', toPublicUrl(uploadUrl))
+      const upload = await requestPresignedUpload(apiClient, file, IMAGE_S3_KEY)
+      await uploadFileToS3(upload.uploadUrl, file)
+      set('imageUrl', getPublicFileUrl(upload))
     } catch (err) {
       setMessage(describeUploadError(err))
     } finally {
@@ -447,7 +447,7 @@ export default function ClubNewPage() {
 
           {message && <p className="text-sm text-signal-err">{message}</p>}
 
-          <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+          <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-dusk-edge from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
             <a href={back?.href ?? '/club/'} className={DUSK_CANCEL_BUTTON}>
               취소
             </a>

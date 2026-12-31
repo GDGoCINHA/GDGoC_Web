@@ -65,11 +65,11 @@ function CoreMemberPromoSection() {
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(30,30,30,0)_0%,rgba(30,30,30,0.55)_56%,rgba(30,30,30,0.95)_100%)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,color-mix(in_srgb,var(--color-dusk-raise)_55%,transparent)_56%,color-mix(in_srgb,var(--color-dusk-raise)_95%,transparent)_100%)]"
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(180deg,#1e1e1e_0%,rgba(30,30,30,0.7)_50%,#1e1e1e_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-dusk-raise)_0%,color-mix(in_srgb,var(--color-dusk-raise)_70%,transparent)_50%,var(--color-dusk-raise)_100%)]"
       />
 
       <div className="relative z-10 mx-auto flex h-full w-full max-w-[720px] flex-col items-center justify-center gap-10 px-6 py-16 text-center text-dusk-ink-100 mobile:gap-8 mobile:px-5 mobile:py-10">

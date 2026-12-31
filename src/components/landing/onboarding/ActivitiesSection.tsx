@@ -2,12 +2,9 @@
 
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
 
-/**
- * 행 호버는 좌측 패딩과 배경 틴트로 표현한다. transition 은 useReveal 이 심는
- * 인라인 스타일에 함께 들어 있다 — 인라인 transition 이 클래스 쪽을 덮어쓰기 때문.
- */
+/** 활동·해커톤 목록의 행. 누를 수 없는 정보라 호버 효과를 주지 않는다. */
 export const ROW_CLASS =
-  'border-t border-t-dusk-line pb-[22px] pl-1 pr-1 pt-[22px] last:border-b last:border-b-dusk-line hover:bg-[linear-gradient(90deg,rgba(208,129,85,0.10),rgba(208,129,85,0))] hover:pl-[18px]'
+  'border-t border-t-dusk-line pb-[22px] pl-1 pr-1 pt-[22px] last:border-b last:border-b-dusk-line'
 
 export default function ActivitiesSection() {
   const { activities } = useLandingContent()

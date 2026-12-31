@@ -29,7 +29,7 @@ test("parseRepo: --repo 가 없으면 현재 디렉터리다", () => {
 });
 
 test("parseRepo: --repo 값을 읽는다", () => {
-  assert.equal(parseRepo(["--repo", "24-2_GDGoC_Web"]), "24-2_GDGoC_Web");
+  assert.equal(parseRepo(["--repo", "GDGoC_Web"]), "GDGoC_Web");
 });
 
 // --- 이 리포 고유 ----------------------------------------------------------

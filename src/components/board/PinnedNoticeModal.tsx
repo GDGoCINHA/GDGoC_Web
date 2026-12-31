@@ -5,6 +5,7 @@ import { Reorder } from 'framer-motion'
 import { useCallback, useEffect, useState } from 'react'
 
 import { toast } from '@/lib/toast'
+import DuskDialog from '@/components/ui/dusk/DuskDialog'
 import { DUSK_CANCEL_BUTTON, DUSK_INPUT, DUSK_SUBMIT_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { WrittenSemesterTag } from '@/components/board/WrittenSemester'
 import { NoticeCategoryTag } from '@/components/board/NoticeCategoryTag'
@@ -127,91 +128,50 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
   const isFull = selected.length >= MAX_PINNED
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(12,9,15,0.72)] px-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label="상단 고정 관리"
-    >
-      {/* 카드 전체를 스크롤시키면 후보 10개에 밀려 아래쪽 "저장"이 화면 밖으로 나간다.
-          그러면 위쪽 "닫기"만 보여서 저장하지 않고 닫게 된다. 가운데만 스크롤한다. */}
-      <div className="flex max-h-[85vh] w-full max-w-[640px] flex-col gap-4 overflow-hidden rounded-2xl border border-dusk-line bg-dusk-raise p-6 text-dusk-ink-100">
-        <div className="flex shrink-0 items-center justify-between">
-          <h2 className="text-[19px] font-semibold tracking-[-0.02em]">상단 고정 관리</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-sm text-dusk-ink-800 transition-colors hover:text-dusk-ink-100"
-          >
-            닫기
-          </button>
+    <DuskDialog
+      title="상단 고정 관리"
+      onClose={onClose}
+      footer={
+        <div className="flex flex-col gap-3">
+          {/* 저장 실패 문구는 스크롤 밖에 둔다 — 안에 있으면 스크롤 위치에 따라 안 보인다. */}
+          {errorMessage && <p className="text-sm text-signal-err">{errorMessage}</p>}
+          <div className="flex gap-2.5">
+            <button type="button" onClick={onClose} className={`flex-1 ${DUSK_CANCEL_BUTTON}`}>
+              취소
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              aria-busy={saving}
+              className={DUSK_SUBMIT_BUTTON}
+            >
+              {saving ? '저장 중...' : '저장'}
+            </button>
+          </div>
         </div>
-
-        {/* min-h-0 이 없으면 flex 아이템의 min-height:auto 때문에 줄어들지 않아 스크롤이 안 생긴다. */}
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-          <section className="flex flex-col gap-2.5">
-            <p className="text-[13px] text-dusk-ink-700">
-              현재 고정 {selected.length}/{MAX_PINNED} — 드래그해 순서를 바꿉니다.
-            </p>
-            {loading ? (
-              <p className="py-6 text-center text-sm text-dusk-ink-800">불러오는 중...</p>
-            ) : selected.length === 0 ? (
-              <p className="py-6 text-center text-sm text-dusk-ink-800">고정된 공지가 없습니다.</p>
-            ) : (
-              <Reorder.Group
-                axis="y"
-                values={selected}
-                onReorder={setSelected}
-                className="flex flex-col gap-2"
-              >
-                {selected.map((notice, index) => (
-                  <Reorder.Item key={notice.id} value={notice}>
-                    <div className="flex cursor-grab items-center gap-3 rounded-[10px] bg-[rgba(240,234,228,0.06)] px-4 py-[9px] text-[15px] active:cursor-grabbing">
-                      <span className="shrink-0 text-sm text-ember">{index + 1}</span>
-                      <NoticeCategoryTag category={notice.category} />
-                      <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
-                        {notice.title}
-                      </span>
-                      <WrittenSemesterTag semester={notice.semester} />
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(notice.id)}
-                        className="shrink-0 text-sm text-dusk-ink-800 transition-colors hover:text-signal-err"
-                      >
-                        빼기
-                      </button>
-                    </div>
-                  </Reorder.Item>
-                ))}
-              </Reorder.Group>
-            )}
-          </section>
-
-          <section className="flex flex-col gap-2.5 border-t border-t-[rgba(240,234,228,0.10)] pt-4">
-            <p className="text-[13px] text-dusk-ink-700">
-              고정할 공지 찾기 (공개된 공지만 고정할 수 있습니다)
-            </p>
-            <input
-              type="text"
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault()
-                  setSubmittedKeyword(keyword)
-                }
-              }}
-              placeholder="제목·내용으로 검색"
-              className={DUSK_INPUT}
-            />
-            <ul className="flex flex-col">
-              {candidates.map((notice) => {
-                const alreadySelected = selected.some((item) => item.id === notice.id)
-                return (
-                  <li
-                    key={notice.id}
-                    className="flex items-center gap-3 border-b border-b-[rgba(240,234,228,0.08)] px-1 py-2.5 text-[15px]"
-                  >
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <section className="flex flex-col gap-2.5">
+          <p className="text-[13px] text-dusk-ink-700">
+            현재 고정 {selected.length}/{MAX_PINNED} — 드래그해 순서를 바꿉니다.
+          </p>
+          {loading ? (
+            <p className="py-6 text-center text-sm text-dusk-ink-800">불러오는 중...</p>
+          ) : selected.length === 0 ? (
+            <p className="py-6 text-center text-sm text-dusk-ink-800">고정된 공지가 없습니다.</p>
+          ) : (
+            <Reorder.Group
+              axis="y"
+              values={selected}
+              onReorder={setSelected}
+              className="flex flex-col gap-2"
+            >
+              {selected.map((notice, index) => (
+                <Reorder.Item key={notice.id} value={notice}>
+                  <div className="flex cursor-grab items-center gap-3 rounded-[10px] bg-[rgba(240,234,228,0.06)] px-4 py-[9px] text-[15px] active:cursor-grabbing">
+                    <span className="shrink-0 text-sm text-ember">{index + 1}</span>
                     <NoticeCategoryTag category={notice.category} />
                     <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                       {notice.title}
@@ -219,47 +179,72 @@ export function PinnedNoticeModal({ open, apiClient, onClose, onSaved }: PinnedN
                     <WrittenSemesterTag semester={notice.semester} />
                     <button
                       type="button"
-                      onClick={() => handleAdd(notice)}
-                      disabled={alreadySelected || isFull}
-                      className="shrink-0 text-sm text-dusk-ink-400 underline transition-colors hover:text-ember disabled:opacity-30 disabled:hover:text-dusk-ink-400"
+                      onClick={() => handleRemove(notice.id)}
+                      className="shrink-0 text-sm text-dusk-ink-800 transition-colors hover:text-signal-err"
                     >
-                      {alreadySelected ? '고정됨' : '추가'}
+                      빼기
                     </button>
-                  </li>
-                )
-              })}
-              {candidates.length === 0 && (
-                <li className="py-4 text-center text-[13px] text-dusk-ink-800">
-                  검색 결과가 없습니다.
+                  </div>
+                </Reorder.Item>
+              ))}
+            </Reorder.Group>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-2.5 border-t border-t-[rgba(240,234,228,0.10)] pt-4">
+          <p className="text-[13px] text-dusk-ink-700">
+            고정할 공지 찾기 (공개된 공지만 고정할 수 있습니다)
+          </p>
+          <input
+            type="text"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                setSubmittedKeyword(keyword)
+              }
+            }}
+            placeholder="제목·내용으로 검색"
+            className={DUSK_INPUT}
+          />
+          <ul className="flex flex-col">
+            {candidates.map((notice) => {
+              const alreadySelected = selected.some((item) => item.id === notice.id)
+              return (
+                <li
+                  key={notice.id}
+                  className="flex items-center gap-3 border-b border-b-[rgba(240,234,228,0.08)] px-1 py-2.5 text-[15px]"
+                >
+                  <NoticeCategoryTag category={notice.category} />
+                  <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
+                    {notice.title}
+                  </span>
+                  <WrittenSemesterTag semester={notice.semester} />
+                  <button
+                    type="button"
+                    onClick={() => handleAdd(notice)}
+                    disabled={alreadySelected || isFull}
+                    className="shrink-0 text-sm text-dusk-ink-400 underline transition-colors hover:text-ember disabled:opacity-30 disabled:hover:text-dusk-ink-400"
+                  >
+                    {alreadySelected ? '고정됨' : '추가'}
+                  </button>
                 </li>
-              )}
-            </ul>
-            {isFull && (
-              <p className="text-[13px] text-dusk-ink-800">
-                슬롯이 가득 찼습니다. 추가하려면 먼저 하나를 빼세요.
-              </p>
+              )
+            })}
+            {candidates.length === 0 && (
+              <li className="py-4 text-center text-[13px] text-dusk-ink-800">
+                검색 결과가 없습니다.
+              </li>
             )}
-          </section>
-        </div>
-
-        {/* 저장 실패 문구는 스크롤 밖에 둔다 — 안에 있으면 스크롤 위치에 따라 안 보인다. */}
-        {errorMessage && <p className="shrink-0 text-sm text-signal-err">{errorMessage}</p>}
-
-        <div className="flex shrink-0 gap-2.5">
-          <button type="button" onClick={onClose} className={`flex-1 ${DUSK_CANCEL_BUTTON}`}>
-            취소
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            aria-busy={saving}
-            className={DUSK_SUBMIT_BUTTON}
-          >
-            {saving ? '저장 중...' : '저장'}
-          </button>
-        </div>
+          </ul>
+          {isFull && (
+            <p className="text-[13px] text-dusk-ink-800">
+              슬롯이 가득 찼습니다. 추가하려면 먼저 하나를 빼세요.
+            </p>
+          )}
+        </section>
       </div>
-    </div>
+    </DuskDialog>
   )
 }

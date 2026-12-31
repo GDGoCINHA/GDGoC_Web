@@ -15,20 +15,20 @@ paths:
 DB 에는 `DTE` 처럼 코드로 저장된다. 서버의 `MajorNormalizer` 에는 정방향(label→code)만
 있고 **역변환이 없다.** 그래서 표시용 변환은 프론트가 한다.
 
-- 매핑과 역변환: `src/constant/majorOptions.ts` 의 `{ code, label }` 과 `normalizeMajorCode()`
+- 매핑은 `src/constant/majorOptions.ts` 의 `majorOptions`. 표시할 때는 `formatMajorLabel()`(code→label), 옛 값을 코드로 맞출 때는 `normalizeMajorCode()`
 - **자유 입력을 받지 마라.** 목록에서 고르게 해야 정규화 실패가 원천 차단된다.
 
 그대로 뿌리면 사용자에게 `ME` 가 보인다. 실제로 배포된 적이 있다.
 
-### 어디서 무엇을 쓰나 (2026-08-25)
+### 어디서 무엇을 쓰나 (2026-12-31)
 
 | 화면 | 입력 수단 |
 |---|---|
-| 회원가입(`/signup`) | `GdgMajorDropdown` — 밝은 배경 |
-| 마이페이지·지원하기 | `optgroup` 을 쓴 native `<select>` — dusk 배경 |
+| 회원가입(`/signup`)·비로그인 행사 신청 | `GdgMajorDropdown` 에 `tone="dusk"` — 검색형 |
+| 마이페이지·운영진 지원 | `optgroup` 을 쓴 native `<select>` |
 
-`GdgMajorDropdown` 은 밝은 배경 전제라 dusk 화면에서는 흰 목록이 그대로 뜬다.
-dusk 쪽은 `majorOptions` 를 `<optgroup>` 으로 펼쳐 값을 **코드로** 내보낸다 —
+`GdgMajorDropdown` 은 `tone` 기본값이 옛 화면용이다. dusk 화면에서는 `tone="dusk"` 와
+`device` 를 함께 넘긴다. native `<select>` 쪽은 `majorOptions` 를 `<optgroup>` 으로 펼쳐 값을 **코드로** 내보낸다 —
 선택지가 곧 코드라 정규화가 필요 없다. 모바일에서는 네이티브 피커가 떠서 더 낫다.
 
 ## 전화번호 — 저장은 숫자만, 표시는 하이픈

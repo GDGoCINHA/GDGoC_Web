@@ -9,12 +9,7 @@ import {
   ADMIN_CONTAINER,
   ADMIN_EMPTY_CELL,
   ADMIN_ERROR_BANNER,
-  ADMIN_OPTION,
   ADMIN_PAGE,
-  ADMIN_PILL,
-  ADMIN_PILL_SELECT,
-  ADMIN_SEARCH_FIELD,
-  ADMIN_SEARCH_INPUT,
   ADMIN_TABLE_CARD,
   ADMIN_TD,
   ADMIN_TD_MUTED,
@@ -23,6 +18,10 @@ import {
   ADMIN_TR
 } from '@/components/admin/dashboard/adminStyles'
 import { MemberApplicationDialog } from '@/components/admin/member-applications/MemberApplicationDialog'
+import {
+  ALL_SEMESTERS,
+  MemberListFilter
+} from '@/components/admin/member-applications/MemberListFilter'
 import Loader from '@/components/ui/common/Loader'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { formatMajorLabel } from '@/constant/majorOptions'
@@ -36,9 +35,8 @@ import type { RecruitMemberSummary } from '@/types/recruitMember'
 import type { SemesterCode } from '@/types/semester'
 import { canManageMembers } from '@/utils/auth/role'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
-import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/semester'
+import { formatSemesterLabel, isPastSemester } from '@/utils/semester'
 
-const ALL_SEMESTERS = 'ALL'
 const PAGE_SIZE = 20
 
 /**
@@ -143,46 +141,17 @@ export default function DashboardMemberApplicationsPage() {
           </span>
         </div>
 
-        <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
-          <label className={ADMIN_SEARCH_FIELD}>
-            <span aria-hidden="true" className="text-[14px] text-admin-ink-dim">
-              ⌕
-            </span>
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSearch()
-              }}
-              onBlur={handleSearch}
-              placeholder="이름 검색"
-              className={ADMIN_SEARCH_INPUT}
-            />
-          </label>
-
-          <label className={ADMIN_PILL}>
-            <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">지원 학기</span>
-            <select
-              value={semester ?? ''}
-              disabled={semester === null}
-              onChange={(e) => {
-                setPage(1)
-                setSemester(e.target.value)
-              }}
-              className={ADMIN_PILL_SELECT}
-            >
-              <option value={ALL_SEMESTERS} className={ADMIN_OPTION}>
-                전체
-              </option>
-              {(currentSemester ? semestersUpTo(currentSemester) : []).map((option) => (
-                <option key={option} value={option} className={ADMIN_OPTION}>
-                  {formatSemesterLabel(option)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <MemberListFilter
+          searchInput={searchInput}
+          onSearchInputChange={setSearchInput}
+          onSearch={handleSearch}
+          semester={semester}
+          currentSemester={currentSemester}
+          onSemesterChange={(next) => {
+            setPage(1)
+            setSemester(next)
+          }}
+        />
 
         {canViewArchived ? null : (
           <p className="mt-3 text-[13px] text-admin-ink-soft">

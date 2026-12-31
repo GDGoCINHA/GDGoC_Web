@@ -51,8 +51,7 @@ export default function AdminNav({ pathname }: { pathname: string }) {
   ]
 
   return (
-    // z-10: 온보딩·모집 관리의 고정 배경(z-0) 위에 그린다.
-    <div className="relative z-10 border-b border-admin-line-soft bg-admin-card font-pretendard text-admin-ink">
+    <div className="border-b border-admin-line-soft bg-admin-veil font-pretendard text-admin-ink">
       <nav ref={topicRowRef} aria-label="대시보드 주제" className={cn(ROW_CLASS, 'gap-6')}>
         {tabs.map((tab) => (
           <Link

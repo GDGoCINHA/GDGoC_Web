@@ -1,7 +1,5 @@
 'use client'
 
-export type StoredAuthUser = object | null
-
 export const USER_STORAGE_KEY = 'gdgoc.user'
 export const ACCESS_TOKEN_KEY = 'gdgoc.at'
 export const REFRESH_TOKEN_KEY = 'gdgoc.rt'

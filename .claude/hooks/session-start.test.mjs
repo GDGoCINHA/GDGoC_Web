@@ -12,9 +12,9 @@ test("parseRepos: 인자가 없으면 현재 디렉터리 하나다", () => {
 
 test("parseRepos: --repo 를 여러 번 받는다", () => {
   // 부모 폴더 세션은 두 리포를 한 번에 넘긴다.
-  assert.deepEqual(parseRepos(["--repo", "24-2_GDGoC_Server", "--repo", "24-2_GDGoC_Web"]), [
-    "24-2_GDGoC_Server",
-    "24-2_GDGoC_Web",
+  assert.deepEqual(parseRepos(["--repo", "GDGoC_Server", "--repo", "GDGoC_Web"]), [
+    "GDGoC_Server",
+    "GDGoC_Web",
   ]);
 });
 
@@ -26,12 +26,12 @@ test("formatStatus: 한 줄이다", () => {
 
 test("formatStatus: 훅이 살아 있음과 리포 상태를 담는다", () => {
   const line = formatStatus([
-    { name: "24-2_GDGoC_Server", branch: "chore/harness-multirepo", dirty: true },
-    { name: "24-2_GDGoC_Web", branch: "chore/claude-harness", dirty: false },
+    { name: "GDGoC_Server", branch: "chore/harness-multirepo", dirty: true },
+    { name: "GDGoC_Web", branch: "chore/claude-harness", dirty: false },
   ]);
   assert.match(line, /하네스 훅 활성/);
-  assert.match(line, /24-2_GDGoC_Server chore\/harness-multirepo/);
-  assert.match(line, /24-2_GDGoC_Web chore\/claude-harness/);
+  assert.match(line, /GDGoC_Server chore\/harness-multirepo/);
+  assert.match(line, /GDGoC_Web chore\/claude-harness/);
 });
 
 test("formatStatus: dirty 와 clean 을 구별해 보여준다", () => {

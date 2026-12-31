@@ -351,7 +351,7 @@ export default function EventFormBuilderPage() {
                   <input
                     type="number"
                     min={1}
-                    className={INPUT}
+                    className={`${INPUT} w-full min-w-0`}
                     value={capacity}
                     onChange={(e) => setCapacity(e.target.value)}
                   />

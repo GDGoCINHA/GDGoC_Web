@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
+import { ADMIN_CAPTION, ADMIN_PAGE } from '@/components/admin/dashboard/adminStyles'
 import { ADMIN_TOPICS, type AdminScreen } from '@/constant/navigation/adminNav'
 import { useAuth } from '@/hooks/useAuth'
 import type { UserRoleValue } from '@/types/profile'
@@ -87,9 +88,9 @@ export default function DashboardIndexPage() {
   }, [effectiveRole, myTeam, query])
 
   return (
-    <div className="min-h-screen bg-admin-base pb-12 font-pretendard text-admin-ink">
+    <div className={ADMIN_PAGE}>
       <section className="mx-auto w-full max-w-[1120px] px-[clamp(20px,5vw,44px)] pt-[clamp(24px,3vw,40px)]">
-        <p data-admin-reveal className="text-[12px] uppercase tracking-[0.14em] text-admin-ink-dim">
+        <p data-admin-reveal className={ADMIN_CAPTION}>
           Admin Dashboard
         </p>
         <div data-admin-reveal className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1">

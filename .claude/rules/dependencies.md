@@ -20,7 +20,7 @@ Dependabot(`.github/dependabot.yml`)이 매주 `develop`으로 PR을 연다. 하
 
 ## 로컬에 yarn이 없을 때
 
-`npx --yes yarn@1.22.22`로 실행한다. corepack은 관리자 권한이 필요해 이 PC에서 막힌다.
+`npx --yes yarn@1.22.22`로 실행한다. corepack은 관리자 권한이 필요해 막히는 PC가 있다.
 
 ## 검증
 

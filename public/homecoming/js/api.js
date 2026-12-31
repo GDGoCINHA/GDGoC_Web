@@ -1,7 +1,7 @@
 // 신청 API 어댑터.
 // CONFIG.API_BASE가 있으면 실제 서버, 없으면 localStorage 목업을 쓴다.
 //
-// ── 서버 계약 (24-2_GDGoC_Server: domain/homecoming) ──────────
+// ── 서버 계약 (GDGoC_Server: domain/homecoming) ──────────
 // POST {API_BASE}/api/v1/homecoming/applications   (로그인 불필요)
 //   Body    buildPayload() 결과 (camelCase). requestId = 시트를 열 때 만든 UUID
 //           ※ 커스텀 헤더는 서버 CORS 허용 목록에 없어 멱등 키도 본문에 넣는다

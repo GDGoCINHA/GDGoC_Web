@@ -1,155 +1,31 @@
 'use client'
 
-import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
-
-import { toast } from '@/lib/toast'
-import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
-import { isPermissionDenied } from '@/lib/api/permissionDenied'
-import { readClubError } from '@/services/club/clubClient'
-import { BoardList, type BoardListColumn } from '@/components/board/BoardList'
-import { BoardPagination } from '@/components/board/BoardPagination'
-import { BoardPageHeader } from '@/components/board/BoardPageHeader'
-import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
-import { GdgSiteHeader } from '@/components/ui/design-system'
+import type { BoardListColumn } from '@/components/board/BoardList'
+import { BoardTrashScreen } from '@/components/board/BoardTrashScreen'
 import { useAuth } from '@/hooks/useAuth'
-import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { fetchDeletedFreePosts, restoreFreePost } from '@/services/board/freeClient'
 import type { DeletedFreeBoardSummary } from '@/types/free'
-import type { PageMeta } from '@/utils/api/unwrapPaged'
-import { hasAtLeast } from '@/utils/auth/role'
-import { formatDate } from '@/utils/formatDate'
+
+const COLUMNS: BoardListColumn<DeletedFreeBoardSummary>[] = [
+  { key: 'title', header: '제목', primary: true, render: (item) => item.title },
+  { key: 'author', header: '작성자', render: (item) => item.authorName, className: 'w-32' }
+]
 
 export default function FreeBoardTrashPage() {
   const { user } = useAuth()
-  const { apiClient } = useAuthenticatedApi()
-
-  const [page, setPage] = useState(0)
-  const [items, setItems] = useState<DeletedFreeBoardSummary[]>([])
-  const [meta, setMeta] = useState<PageMeta | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [forbidden, setForbidden] = useState(false)
-  const [restoringId, setRestoringId] = useState<number | null>(null)
-  // 복원하면 그 행이 목록에서 빠져야 하므로 다시 읽는다.
-  const [reloadKey, setReloadKey] = useState(0)
-
-  // 서버와 같은 경계다. 로그인하면 열리고, ORGANIZER 미만에게는 서버가 자기 글만 준다.
-  const canOpen = Boolean(user)
-
-  useEffect(() => {
-    if (!canOpen) return
-
-    let alive = true
-    setLoading(true)
-    setError(null)
-
-    fetchDeletedFreePosts({ page, size: 15 }, apiClient)
-      .then((result) => {
-        if (!alive) return
-        setItems(result.items)
-        setMeta(result.meta)
-      })
-      .catch((err) => {
-        if (!alive) return
-        if (isPermissionDenied(err)) setForbidden(true)
-        else setError('휴지통을 불러오지 못했습니다.')
-      })
-      .finally(() => {
-        if (alive) setLoading(false)
-      })
-
-    return () => {
-      alive = false
-    }
-  }, [apiClient, canOpen, page, reloadKey])
-
-  const handleRestore = useCallback(
-    async (id: number) => {
-      setRestoringId(id)
-      try {
-        await restoreFreePost(apiClient, id)
-        toast.success('글을 복원했습니다.')
-        setReloadKey((key) => key + 1)
-      } catch (err) {
-        toast.error(readClubError(err, '복원에 실패했습니다.'))
-      } finally {
-        setRestoringId(null)
-      }
-    },
-    [apiClient]
-  )
-
-  const columns: BoardListColumn<DeletedFreeBoardSummary>[] = [
-    { key: 'title', header: '제목', primary: true, render: (item) => item.title },
-    { key: 'author', header: '작성자', render: (item) => item.authorName, className: 'w-32' },
-    {
-      key: 'deletedAt',
-      header: '삭제일',
-      render: (item) => formatDate(item.deletedAt),
-      className: 'w-32'
-    },
-    {
-      key: 'restore',
-      header: '',
-      className: 'w-24',
-      render: (item) => (
-        <button
-          type="button"
-          onClick={() => handleRestore(item.id)}
-          disabled={restoringId !== null}
-          aria-busy={restoringId === item.id}
-          className="whitespace-nowrap rounded-full border border-[rgba(240,234,228,0.20)] px-4 py-1.5 text-[13px] text-dusk-ink-400 transition-colors hover:border-[rgba(240,234,228,0.5)] hover:text-dusk-ink-100 disabled:opacity-50"
-        >
-          {restoringId === item.id ? '복원 중' : '복원'}
-        </button>
-      )
-    }
-  ]
-
-  if (forbidden) return <ForbiddenScreen />
-
-  if (!canOpen) {
-    return (
-      <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">로그인이 필요합니다.</p>
-      </main>
-    )
-  }
 
   return (
-    <main className="min-h-screen">
-      <GdgSiteHeader />
-      <div className="mx-auto w-full max-w-[1120px] space-y-6 px-[clamp(20px,5vw,44px)] pb-24 pt-14">
-        <BoardPageHeader title="자유게시판 휴지통" totalCount={meta?.totalElements}>
-          <Link href="/board/free/" className={DUSK_GHOST_BUTTON}>
-            목록으로
-          </Link>
-        </BoardPageHeader>
-
-        {/* 운영진이 아니면 자기 글만 보인다. 안 보인다고 없는 것이 아니라는 걸 알려준다. */}
-        {!hasAtLeast(user, 'ORGANIZER') && (
-          <p className="text-[13px] text-dusk-ink-700">본인이 삭제한 글만 보입니다.</p>
-        )}
-
-        {error && <p className="text-sm text-signal-err">{error}</p>}
-
-        {loading && (
-          <p className="py-16 text-center text-[15px] text-dusk-ink-800">불러오는 중...</p>
-        )}
-        {!loading && !error && (
-          <BoardList
-            items={items}
-            columns={columns}
-            getRowKey={(item) => item.id}
-            emptyMessage="휴지통이 비어 있습니다."
-          />
-        )}
-
-        {meta && (
-          <BoardPagination page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
-        )}
-      </div>
-    </main>
+    <BoardTrashScreen
+      title="자유게시판 휴지통"
+      listHref="/board/free/"
+      // 공지·행사와 달리 로그인만 하면 열린다. 학기가 바뀌어 GUEST 가 된 작성자도 자기 글은 되살린다.
+      canOpen={Boolean(user)}
+      deniedMessage="로그인이 필요합니다."
+      scopeNotice="본인이 삭제한 글만 보입니다."
+      pageSize={15}
+      columns={COLUMNS}
+      fetchDeleted={fetchDeletedFreePosts}
+      restore={restoreFreePost}
+    />
   )
 }
