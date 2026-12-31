@@ -11,8 +11,8 @@ import {
 
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -59,10 +59,10 @@ export const useContentImagePaste = ({
       setErrorMessage(null)
       setUploading(true)
       try {
-        const { uploadUrl } = await requestPresignedUpload(apiClient, file, s3key)
-        await uploadFileToS3(uploadUrl, file)
+        const upload = await requestPresignedUpload(apiClient, file, s3key)
+        await uploadFileToS3(upload.uploadUrl, file)
         // 본문에는 서명이 붙지 않은 주소를 남긴다. presigned URL 은 5분이면 만료된다.
-        const markup = `![](${toPublicUrl(uploadUrl)})`
+        const markup = `![](${getPublicFileUrl(upload)})`
         setContent((prev) => insertAtCursor(prev, selectionStart, selectionEnd, markup))
       } catch (err) {
         setErrorMessage(describeUploadError(err))

@@ -22,8 +22,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -257,9 +257,9 @@ export default function ClubNewPage() {
     }
     setUploading(true)
     try {
-      const { uploadUrl } = await requestPresignedUpload(apiClient, file, IMAGE_S3_KEY)
-      await uploadFileToS3(uploadUrl, file)
-      set('imageUrl', toPublicUrl(uploadUrl))
+      const upload = await requestPresignedUpload(apiClient, file, IMAGE_S3_KEY)
+      await uploadFileToS3(upload.uploadUrl, file)
+      set('imageUrl', getPublicFileUrl(upload))
     } catch (err) {
       setMessage(describeUploadError(err))
     } finally {
