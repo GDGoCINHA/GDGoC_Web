@@ -2,7 +2,6 @@
 
 @source "../**/*.{js,jsx,ts,tsx,mdx}";
 @source "../../node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}";
-@source "../../node_modules/@heroui/theme/dist/components/scroll-shadow.js";
 
 /* ========================================================================
    Theme Tokens
@@ -21,7 +20,6 @@
 
   --color-black: #1e1e1e;
   --color-white: #f0f0f0;
-  --color-white-40: color-mix(in srgb, var(--color-white) 40%, transparent);
 
   --color-red: #ea4335;
   --color-red-400: #641c16;
@@ -43,9 +41,6 @@
   --color-gray-900: #e1e1e1;
 
   --animate-spin: spin 1s linear infinite;
-  --animate-ping: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-bounce: bounce 1s infinite;
 
   /* ----------------------------------------------------------------------
      Dusk 팔레트 — 2026 리디자인 (온보딩 · 게시판 · 마이페이지 · 지원 · 관리자)
@@ -150,7 +145,7 @@
 @custom-variant mobile (@media (max-width: 47.9375rem));
 @custom-variant pc (@media (min-width: 48rem));
 
-/* NextUI / HeroUI Variants for Tailwind v4 */
+/* NextUI Variants for Tailwind v4 */
 @custom-variant hover (&:hover, &[data-hover=true]);
 @custom-variant focus (&:focus, &[data-focus=true]);
 @custom-variant focus-visible (&:focus-visible, &[data-focus-visible=true]);
@@ -417,160 +412,6 @@
    Typography Utilities (Tailwind v4 @utility standard)
    ======================================================================== */
 
-@utility typo-d1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 120px;
-  font-weight: 800;
-  line-height: 140px;
-  letter-spacing: 0;
-}
-@utility typo-pc-d1 {
-  @apply typo-d1;
-}
-
-@utility typo-d2 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 80px;
-  font-weight: 800;
-  line-height: 96px;
-  letter-spacing: 0;
-}
-@utility typo-pc-d2 {
-  @apply typo-d2;
-}
-
-@utility typo-h1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 48px;
-  font-weight: 800;
-  line-height: 64px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 34px;
-  }
-}
-@utility typo-pc-h1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 48px;
-  font-weight: 800;
-  line-height: 64px;
-  letter-spacing: 0;
-}
-
-@utility typo-h2 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 36px;
-  font-weight: 800;
-  line-height: 48px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 30px;
-  }
-}
-@utility typo-pc-h2 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 36px;
-  font-weight: 800;
-  line-height: 48px;
-  letter-spacing: 0;
-}
-
-@utility typo-h3 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 38px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 26px;
-  }
-}
-@utility typo-pc-h3 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 38px;
-  letter-spacing: 0;
-}
-
-@utility typo-h4 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 34px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 24px;
-  }
-}
-@utility typo-pc-h4 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 34px;
-  letter-spacing: 0;
-}
-
-@utility typo-h5 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 28px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 20px;
-  }
-}
-@utility typo-pc-h5 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 28px;
-  letter-spacing: 0;
-}
-
-@utility typo-s1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 26px;
-  }
-}
-@utility typo-pc-s1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: 0;
-}
-
-@utility typo-s2 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 26px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 24px;
-  }
-}
 @utility typo-pc-s2 {
   font-family: var(--font-pretendard), sans-serif;
   font-size: 18px;
@@ -579,71 +420,11 @@
   letter-spacing: 0;
 }
 
-@utility typo-s3 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 24px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 20px;
-  }
-}
 @utility typo-pc-s3 {
   font-family: var(--font-pretendard), sans-serif;
   font-size: 16px;
   font-weight: 700;
   line-height: 24px;
-  letter-spacing: 0;
-}
-
-@utility typo-s4 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 18px;
-  }
-}
-@utility typo-pc-s4 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: 0;
-}
-
-@utility typo-pc-s5 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 14px;
-  letter-spacing: 0;
-}
-
-@utility typo-b1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 28px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 26px;
-  }
-}
-@utility typo-pc-b1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 28px;
   letter-spacing: 0;
 }
 
@@ -728,48 +509,6 @@
 }
 
 /* Mobile specific Pretendard tokens */
-@utility typo-m-h1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 34px;
-  letter-spacing: 0;
-}
-@utility typo-m-h2 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: 0;
-}
-@utility typo-m-h3 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 26px;
-  letter-spacing: 0;
-}
-@utility typo-m-h4 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 24px;
-  letter-spacing: 0;
-}
-@utility typo-m-h5 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: 0;
-}
-@utility typo-m-s1 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 26px;
-  letter-spacing: 0;
-}
 @utility typo-m-s2 {
   font-family: var(--font-pretendard), sans-serif;
   font-size: 16px;
@@ -784,25 +523,11 @@
   line-height: 20px;
   letter-spacing: 0;
 }
-@utility typo-m-s4 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 18px;
-  letter-spacing: 0;
-}
 @utility typo-m-b1 {
   font-family: var(--font-pretendard), sans-serif;
   font-size: 18px;
   font-weight: 500;
   line-height: 26px;
-  letter-spacing: 0;
-}
-@utility typo-m-b2 {
-  font-family: var(--font-pretendard), sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
   letter-spacing: 0;
 }
 @utility typo-m-b3 {
@@ -828,28 +553,6 @@
 }
 
 /* Google Sans Flex typography tokens */
-@utility typo-gsf-d1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 128px;
-  font-weight: 800;
-  line-height: 140px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-pc-d1 {
-  @apply typo-gsf-d1;
-}
-
-@utility typo-gsf-d2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 88px;
-  font-weight: 800;
-  line-height: 100px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-pc-d2 {
-  @apply typo-gsf-d2;
-}
-
 @utility typo-gsf-h1 {
   font-family: var(--font-google-sans-flex), sans-serif;
   font-size: 52px;
@@ -862,54 +565,6 @@
     line-height: 34px;
   }
 }
-@utility typo-gsf-pc-h1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 52px;
-  font-weight: 800;
-  line-height: 64px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-h2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 38px;
-  font-weight: 800;
-  line-height: 48px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 28px;
-  }
-}
-@utility typo-gsf-pc-h2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 38px;
-  font-weight: 800;
-  line-height: 48px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-h3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 40px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 24px;
-  }
-}
-@utility typo-gsf-pc-h3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 40px;
-  letter-spacing: 0;
-}
-
 @utility typo-gsf-h4 {
   font-family: var(--font-google-sans-flex), sans-serif;
   font-size: 24px;
@@ -922,34 +577,6 @@
     line-height: 22px;
   }
 }
-@utility typo-gsf-pc-h4 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 32px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-h5 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 28px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 20px;
-  }
-}
-@utility typo-gsf-pc-h5 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 28px;
-  letter-spacing: 0;
-}
-
 @utility typo-gsf-s1 {
   font-family: var(--font-google-sans-flex), sans-serif;
   font-size: 20px;
@@ -962,251 +589,6 @@
     line-height: 24px;
   }
 }
-@utility typo-gsf-pc-s1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-s2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 26px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 20px;
-  }
-}
-@utility typo-gsf-pc-s2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 26px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-s3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 18px;
-  }
-}
-@utility typo-gsf-pc-s3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-b1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 30px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 26px;
-  }
-}
-@utility typo-gsf-pc-b1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 30px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-b2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 26px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-  }
-}
-@utility typo-gsf-pc-b2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 26px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-b3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-  }
-}
-@utility typo-gsf-pc-b3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-c1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 16px;
-  }
-}
-@utility typo-gsf-pc-c1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: 0;
-}
-
-@utility typo-gsf-c2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0;
-  @media (max-width: 48rem) {
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 14px;
-  }
-}
-@utility typo-gsf-pc-c2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0;
-}
-
-/* Mobile specific Google Sans Flex tokens */
-@utility typo-gsf-m-h1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 34px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-h2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 28px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-h3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 24px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-h4 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-h5 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-s1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 24px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-s2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-s3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-b1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 26px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-b2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-b3 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-c1 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0;
-}
-@utility typo-gsf-m-c2 {
-  font-family: var(--font-google-sans-flex), sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 14px;
-  letter-spacing: 0;
-}
-
-@utility input-autofill {
-  -webkit-text-fill-color: white;
-}
-
 /* ====================================================================
    Layout Grid Utilities
    ==================================================================== */
@@ -1228,32 +610,6 @@
   }
 }
 
-@utility layout-grid--narrow {
-  --grid-width: min(100%, 343px);
-  --grid-margin-inline: auto;
-  --grid-gutter: 8px;
-  @media (min-width: 48rem) {
-    --grid-width: min(100% - 32px, 550px);
-    --grid-gutter: 20px;
-  }
-}
-
-@utility layout-grid--mobile {
-  --grid-width: min(100%, 343px);
-  --grid-margin-inline: auto;
-  --grid-gutter: 8px;
-}
-
-@utility layout-grid--wide-screen {
-  --grid-width: min(100%, 343px);
-  --grid-margin-inline: auto;
-  --grid-gutter: 8px;
-  @media (min-width: 48rem) {
-    --grid-width: min(100% - 160px, 1120px);
-    --grid-gutter: 20px;
-  }
-}
-
 @utility layout-grid--narrow-screen {
   --grid-width: min(100%, 343px);
   --grid-margin-inline: auto;
@@ -1264,99 +620,9 @@
   }
 }
 
-@utility layout-grid--12 {
-  --grid-columns: 12;
-}
-@utility layout-grid--8 {
-  --grid-columns: 8;
-}
 @utility layout-grid--4 {
   --grid-columns: 4;
 }
-@utility layout-grid--3 {
-  --grid-columns: 3;
-}
-@utility layout-grid--2 {
-  --grid-columns: 2;
-}
-
-/* ====================================================================
-   Grid Showcase Helpers
-   ==================================================================== */
-@utility ds-grid-panel {
-  display: grid;
-  gap: 24px;
-  @media (min-width: 75rem) {
-    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-    align-items: flex-start;
-  }
-}
-
-@utility ds-grid-heading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-@utility ds-grid-badge {
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
-  padding: 2px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-white);
-}
-
-@utility ds-grid-card {
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent);
-  background: color-mix(in srgb, var(--color-white) 4%, transparent);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-@utility ds-grid-viewport {
-  --grid-count: 12;
-  --grid-frame-width: 80rem;
-  --grid-content-width: 70rem;
-  --grid-gutter: 20px;
-  --grid-height: 24rem;
-  --grid-column-color: color-mix(in srgb, var(--color-red) 60%, transparent);
-  border-radius: 24px;
-  border: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
-  background: color-mix(in srgb, var(--color-white) 3%, transparent);
-  padding: clamp(16px, 3vw, 24px);
-  width: min(100%, var(--grid-frame-width));
-  margin-inline: auto;
-
-  &[data-device='mobile'] {
-    --grid-frame-width: 23.4375rem;
-    --grid-content-width: 21.4375rem;
-    --grid-gutter: 8px;
-    --grid-height: 16rem;
-    --grid-column-color: color-mix(in srgb, var(--color-blue) 60%, transparent);
-  }
-}
-
-@utility ds-grid-columns {
-  width: min(100%, var(--grid-content-width));
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: repeat(var(--grid-count), minmax(0, 1fr));
-  gap: var(--grid-gutter);
-  min-height: var(--grid-height);
-}
-
-@utility ds-grid-column {
-  border-radius: 12px;
-  background-color: var(--grid-column-color);
-}
-
 /* ====================================================================
    Component Specific Overrides
    ==================================================================== */
@@ -1417,41 +683,6 @@ input[type='search']::-webkit-search-results-decoration {
   display: none;
 }
 
-.neon-text {
-  text-shadow:
-    0 0 4px currentColor,
-    0 0 8px currentColor,
-    0 0 12px currentColor;
-  animation: neon-glow 1.5s ease-in-out infinite alternate;
-}
-
-.neon-text-sm {
-  text-shadow:
-    0 0 1px currentColor,
-    0 0 2px currentColor,
-    0 0 3px currentColor;
-}
-
-@keyframes neon-glow {
-  from {
-    text-shadow:
-      0 0 4px currentColor,
-      0 0 8px currentColor,
-      0 0 12px currentColor;
-  }
-  to {
-    text-shadow:
-      0 0 6px currentColor,
-      0 0 10px currentColor,
-      0 0 15px currentColor;
-  }
-}
-
-.arrow-path {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-}
-
 .no-scrollbar {
   -ms-overflow-style: none; /* IE, Edge */
   scrollbar-width: none; /* Firefox */
@@ -1459,54 +690,6 @@ input[type='search']::-webkit-search-results-decoration {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none; /* Chrome, Safari */
-}
-
-@keyframes floatY {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.animate-floatY {
-  animation: floatY 1.6s ease-in-out infinite;
-}
-
-@keyframes onboarding-arrow-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-.onboarding-bg-sphere {
-  transform: translate(-50%, -50%);
-}
-
-.onboarding-bg-sphere-red {
-  background: linear-gradient(180deg, #ea4335 0%, #84261e 100%);
-}
-
-.onboarding-bg-sphere-green {
-  background: linear-gradient(0deg, #144221 0%, #34a853 100%);
-}
-
-.onboarding-bg-sphere-blue {
-  background: linear-gradient(180deg, #4285f4 0%, #264d8e 100%);
-}
-
-.onboarding-bg-sphere-yellow {
-  background: linear-gradient(180deg, #f9ab00 0%, #936500 100%);
-}
-
-.onboarding-bg-sphere-yellow-reverse {
-  background: linear-gradient(0deg, #936500 0%, #f9ab00 100%);
 }
 
 [data-scroll-shadow]::before,

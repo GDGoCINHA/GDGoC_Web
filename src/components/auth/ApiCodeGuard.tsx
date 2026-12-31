@@ -5,7 +5,6 @@ import axios from 'axios'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
-import { AuthorizedFetchProvider } from '@/context/AuthorizedFetchProvider'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { isRefreshRejected } from '@/lib/auth/refreshFailure'
 import Loader from '@/components/ui/common/Loader'
@@ -48,7 +47,7 @@ export default function ApiCodeGuard({ requiredRole, requiredTeam = '', nextOver
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { apiClient, authorizedFetch } = useAuthenticatedApi()
+  const { apiClient } = useAuthenticatedApi()
 
   const [state, setState] = useState<GuardState>('checking')
   const [attempt, setAttempt] = useState(0)
@@ -128,5 +127,5 @@ export default function ApiCodeGuard({ requiredRole, requiredTeam = '', nextOver
     )
   }
   if (state !== 'allowed') return null
-  return <AuthorizedFetchProvider fetcher={authorizedFetch}>{children}</AuthorizedFetchProvider>
+  return children
 }

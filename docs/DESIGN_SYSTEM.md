@@ -68,7 +68,7 @@ MBTI·빙고 같은 행사 페이지와 일부 프로필 화면에는 예전 HEX
 ## 반응형과 글자
 
 - 분기점은 `mobile:`(767px 이하)과 `pc:`(768px 이상)다. `globals.css`의 custom variant다.
-- `typo-*`와 `layout-grid--*`는 초기 Gdg 시스템의 유틸리티다. `layout-grid--*`는 지금 `GdgSiteFooter`만 쓴다. 새 화면에 적용할 의무는 없다.
+- `typo-*`와 `layout-grid--*`는 초기 Gdg 시스템의 유틸리티다. 쓰는 것만 남겨 두었다. `layout-grid--*`는 `GdgSiteFooter`만 쓴다. 새 화면에 적용할 의무는 없다.
 
 ## Gdg 컴포넌트를 고칠 때
 

@@ -7,7 +7,7 @@
 - Next.js 15 (App Router) — **`output: 'export'` 정적 사이트**
 - React 18.3 / TypeScript 5.9
 - Tailwind CSS 4 (`@tailwindcss/postcss`)
-- NextUI + HeroUI
+- NextUI
 - axios (인증 클라이언트)
 - framer-motion (애니메이션), lucide-react·react-icons (아이콘)
 

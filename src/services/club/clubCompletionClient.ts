@@ -186,13 +186,6 @@ export const thisMonday = (now: Date = new Date()): string => {
   return kst.toISOString().slice(0, 10)
 }
 
-/** 아무 날짜(`YYYY-MM-DD`)를 그 주 월요일로. 쉬는 주 체크를 바로 표에 반영할 때 쓴다. */
-export const mondayOf = (date: string): string => {
-  const d = new Date(`${date}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
-  return d.toISOString().slice(0, 10)
-}
-
 /**
  * 칸 색. 서버가 정한 `satisfied` 를 그대로 따르고, 판정이 안 났거나 놓친 주에 검토 대기 기록이 있으면
  * 「검토 중」으로 보여 준다 — 리더가 왜 아직 미충족인지 알게.
