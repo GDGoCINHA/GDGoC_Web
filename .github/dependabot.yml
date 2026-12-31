@@ -1,5 +1,5 @@
 # 의존성 보안 패치를 사람이 기억해서 챙기지 않아도 되게 한다.
-# 운영 배포는 master 이고 머지가 곧 배포라, PR 은 항상 develop 으로 연다.
+# 운영 배포는 main 이고 머지가 곧 배포라, PR 은 항상 develop 으로 연다.
 version: 2
 updates:
   - package-ecosystem: npm # yarn.lock 도 이 생태계로 읽는다

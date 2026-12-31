@@ -103,7 +103,7 @@ test("parseRepo: --repo 가 없으면 현재 디렉터리다", () => {
 });
 
 test("parseRepo: --repo 값을 읽는다", () => {
-  assert.equal(parseRepo(["retire", "--repo", "24-2_GDGoC_Web"]), "24-2_GDGoC_Web");
+  assert.equal(parseRepo(["retire", "--repo", "GDGoC_Web"]), "GDGoC_Web");
   assert.equal(parseRepo(["promote", "--repo", "."]), ".");
 });
 
@@ -113,7 +113,7 @@ test("parseRepo: --repo 뒤에 값이 없으면 현재 디렉터리로 떨어진
 
 test("workPath: 안내에 찍히는 경로를 그대로 실행할 수 있어야 한다", () => {
   assert.equal(workPath(".", "eventboard"), ".claude/work/eventboard");
-  assert.equal(workPath("24-2_GDGoC_Web", "eventboard"), "24-2_GDGoC_Web/.claude/work/eventboard");
+  assert.equal(workPath("GDGoC_Web", "eventboard"), "GDGoC_Web/.claude/work/eventboard");
 });
 
 test("retirementNotice: 대상이 없으면 아무 말도 안 한다", () => {
@@ -121,16 +121,16 @@ test("retirementNotice: 대상이 없으면 아무 말도 안 한다", () => {
 });
 
 test("retirementNotice: 실행할 mv 명령을 리포 경로로 담는다", () => {
-  const notice = retirementNotice({ repo: "24-2_GDGoC_Web", targets: ["eventboard"] });
+  const notice = retirementNotice({ repo: "GDGoC_Web", targets: ["eventboard"] });
   assert.match(
     notice,
-    /mv 24-2_GDGoC_Web\/\.claude\/work\/eventboard 24-2_GDGoC_Web\/\.claude\/attic\/eventboard/
+    /mv GDGoC_Web\/\.claude\/work\/eventboard GDGoC_Web\/\.claude\/attic\/eventboard/
   );
 });
 
 test("promotionNotice: 리포 경로가 안내에 반영된다", () => {
-  const notice = promotionNotice({ repo: "24-2_GDGoC_Web", task: "eventboard", workFileCount: 2 });
-  assert.match(notice, /24-2_GDGoC_Web\/\.claude\/work\/eventboard/);
+  const notice = promotionNotice({ repo: "GDGoC_Web", task: "eventboard", workFileCount: 2 });
+  assert.match(notice, /GDGoC_Web\/\.claude\/work\/eventboard/);
 });
 
 // --- 머지 판정 -------------------------------------------------------------
