@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 
 import BingoBoard from '@/components/event/bingo/BingoBoard'
+import { BINGO_TEAM_NUMBERS } from '@/constant/bingo'
 
 type BingoTeamPageProps = {
   params: Promise<{
@@ -8,18 +9,16 @@ type BingoTeamPageProps = {
   }>
 }
 
-const TEAM_NUMBERS = new Set(Array.from({ length: 10 }, (_, index) => String(index + 1)))
+const TEAM_PARAMS = BINGO_TEAM_NUMBERS.map(String)
 
 export function generateStaticParams() {
-  return Array.from({ length: 10 }, (_, index) => ({
-    team: String(index + 1)
-  }))
+  return TEAM_PARAMS.map((team) => ({ team }))
 }
 
 export default async function BingoTeamPage({ params }: BingoTeamPageProps) {
   const { team } = await params
 
-  if (!TEAM_NUMBERS.has(team)) {
+  if (!TEAM_PARAMS.includes(team)) {
     notFound()
   }
 
