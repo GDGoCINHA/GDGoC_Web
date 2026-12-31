@@ -122,22 +122,11 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
   </tr>
 </table>
 
-<sub>웹과 서버 레포의 `develop` 커밋 날짜 기준입니다. 1학기는 3~8월, 2학기는 9월~이듬해 2월로 나눴습니다.</sub>
+<sub>웹과 서버 레포의 커밋 날짜 기준입니다. 1학기는 3~8월, 2학기는 9월~이듬해 2월로 나눴습니다.</sub>
 
 ## 기술 스택
 
 Next.js 15 · React 18 · TypeScript · Tailwind CSS 4 · HeroUI / NextUI · Framer Motion
-
-## 시작하기
-
-Node.js 22와 yarn을 사용합니다. 환경변수(`.env.local`)는 팀에서 받습니다.
-
-```bash
-yarn install
-yarn dev
-```
-
-개발 규칙과 주의할 점은 [CLAUDE.md](CLAUDE.md)에 있습니다.
 
 ## 문의
 
