@@ -1,13 +1,16 @@
 ---
 paths:
   - "src/components/**"
+  - "src/styles/**"
 ---
 
 # 컴포넌트를 만들거나 고칠 때
 
 ## 새로 만들기 전에 있는 것을 본다
 
-`src/components/ui/design-system/index.ts` 가 `Gdg*` 를 배럴 export 한다.
+**새 화면은 Dusk(`src/components/ui/dusk/`)로 만든다.** 어떤 색과 부품을 쓰는지는 `docs/DESIGN_SYSTEM.md` 에 있다. HEX 를 화면에 직접 적지 않는다.
+
+초기 시스템인 `src/components/ui/design-system/index.ts` 가 `Gdg*` 를 배럴 export 한다.
 
 ```
 GdgButton  GdgSegmentedButton  GdgTag  GdgColorTag  GdgCheckbox  GdgRadio
@@ -16,7 +19,7 @@ GdgMajorDropdown  GdgFileCard  GdgUploadButton  GdgLogo  GdgGoogleLoginButton
 GdgSiteHeader  GdgSiteFooter
 ```
 
-폭·크기는 `controlMeta.ts` 의 토큰을 쓴다. 임의 Tailwind 클래스를 새로 만들지 않는다.
+이 중 제품 화면이 직접 쓰는 것은 `GdgSiteHeader`·`GdgLogo`·`GdgMajorDropdown`·`GdgCheckbox` 뿐이다. `Gdg*` 의 폭·크기는 `controlMeta.ts` 의 토큰을 쓴다. 임의 Tailwind 클래스를 새로 만들지 않는다.
 
 ## 서버에 요청하는 버튼은 세 가지를 보여준다
 
@@ -60,9 +63,9 @@ const { pending, busy, run } = useAction() // src/hooks/useAction.ts
 - 제목·표·버튼·카드는 `components/admin/dashboard/adminStyles.ts` 상수를 쓴다. `admin-*` 색은 `dusk-*` 를 가리키므로 HEX 를 새로 적지 않는다.
 - 상세·편집 창은 `components/ui/dusk/DuskDialog.tsx` 로 만든다. 읽기만 하는 창에만 `dismissible` 을 켠다. 입력하는 창에서 켜면 실수로 닫혀 적던 내용이 사라진다.
 
-## `GdgMajorDropdown` 은 `device` prop 이 필수다
+## `GdgMajorDropdown` 은 `device` 를 꼭 넘긴다
 
-빠뜨리면 **편집 모드 진입 즉시 페이지가 크래시한다.** 실제로 배포된 적이 있다.
+타입은 선택이라 빠뜨려도 빌드가 통과한다. 하지만 기본값 `'auto'` 를 `GdgDropdown` 이 처리하지 못해 **편집 모드 진입 즉시 페이지가 크래시한다.** 실제로 배포된 적이 있다.
 
 ## 고치기 전에 그 컴포넌트가 렌더되는지 확인한다
 
@@ -70,7 +73,7 @@ const { pending, busy, run } = useAction() // src/hooks/useAction.ts
 grep -rn "<ComponentName" src/
 ```
 
-`MobileMenuDrawer` 는 정의만 있고 어디서도 호출되지 않는다. 그 안의 메뉴 항목을 고치고
+지금은 지운 `MobileMenuDrawer` 는 정의만 있고 어디서도 호출되지 않았다. 그 안의 메뉴 항목을 고치고
 "버그 수정 완료"로 보고한 적이 있다. 구현자도 리뷰어도 **렌더러가 도는 것까지만** 확인했다.
 
 ## 증상으로 원인을 찾을 때는 목적지로도 검색한다

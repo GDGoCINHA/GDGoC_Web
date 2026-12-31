@@ -1,14 +1,17 @@
 # 하네스
 
-> **이 파일은 사본이다.** 반대쪽: `24-2_GDGoC_Server/.claude/README.md`
+> **이 파일은 사본이다.** 반대쪽: `GDGoC_Server/.claude/README.md`
 > 공통 내용을 고치면 **반드시 양쪽을 함께 고친다.** 이 문서에는 드리프트를 잡는 테스트가 없다.
 
 이 레포용 Claude Code 하네스. **커밋된다 — 클론하면 팀원 모두에게 붙는다.**
 
-백엔드 레포(`24-2_GDGoC_Server`)에 같은 하네스가 있다. **사본이며 자동 동기화되지 않는다.**
+백엔드 레포(`GDGoC_Server`)에 같은 하네스가 있다. **사본이며 자동 동기화되지 않는다.**
 리포 하나만 클론해도 동작해야 하므로 의도한 중복이다. 어긋남은 `hooks/sync.test.mjs` 가
 반대쪽 리포와 대조해 잡는다 — 각 사본이 자기 테스트를 각자 통과하므로, 사본끼리 맞대보지
 않으면 달라져도 양쪽 다 초록불이다.
+
+두 리포를 같은 폴더에 나란히 두어야 대조가 돈다. 폴더 이름은 `GDGoC_*` 와 옛 이름
+`24-2_GDGoC_*` 를 모두 알아본다.
 
 ## 준비물
 
@@ -21,7 +24,9 @@
 node --test ".claude/hooks/*.test.mjs"
 ```
 
-통과하면 충분하다. (개발 환경 실측 v24.13.1. **최소 버전은 검증하지 않았다.**)
+통과하면 충분하다. (실측 v24.13.1·v20.17.0. **최소 버전은 검증하지 않았다.**)
+
+macOS·Linux 에서는 Windows 경로 테스트 하나가 skip 된다. 정상이다.
 
 `node_modules` 는 훅에 필요 없다 — 턴 종료 검증(`tsc --noEmit`)에만 쓰이고,
 없으면 그 검증만 건너뛴다.
@@ -37,13 +42,14 @@ node --test ".claude/hooks/*.test.mjs"
 | `hooks/session-start.mjs` | 훅 활성 여부·리포 상태 한 줄 (SessionStart) | O |
 | `hooks/sync.test.mjs` | 반대쪽 리포 사본과의 대조 | O |
 | `HACKING.md` | 훅을 고치거나 설치할 때 읽는 것 | O |
-| `rules/artifact-lifecycle.md` | 문서를 어디에 쓰나 (해당 경로를 건드릴 때 로드) | O |
+| `rules/*.md` | 해당 경로를 건드릴 때 로드되는 규칙. 목록은 `docs/INDEX.md` | O |
 | `work/<과제>/` | **작업 공간** — 산출물의 기본 목적지 | X |
 | `attic/<과제>/` | 회수 보관소 — 끝난 과제에서 물러난 것 | X |
 
 `work/`·`attic/` 이 커밋되지 않는 것이 요점이다. 레포에 남는 건 최종본뿐이다.
 
-**백엔드에만 있는 `migration-guard.mjs` 는 여기 없다.** 이 리포엔 Flyway 가 없다.
+**백엔드에만 있는 `migration-guard.mjs`·`test-gate.mjs` 는 여기 없다.** 이 리포엔 Flyway 도
+테스트 인프라도 없다.
 
 ## 훅
 
@@ -92,7 +98,7 @@ node --test ".claude/hooks/*.test.mjs"
 
 살리는 방법은 둘이다.
 
-1. 리포 안에서 띄운다 — `cd 24-2_GDGoC_Web && claude`
+1. 리포 안에서 띄운다 — `cd GDGoC_Web && claude`
 2. 부모 폴더에서 띄운다면 부모에도 배선이 필요하다 — `HACKING.md` 의 「부모 폴더에서 띄울 때」
 
 ### 훅이 실제로 붙었는지 확인하는 법
@@ -100,7 +106,7 @@ node --test ".claude/hooks/*.test.mjs"
 세션 시작 한 줄이 1차 증거다.
 
 ```
-하네스 훅 활성 | 24-2_GDGoC_Web develop ✓clean
+하네스 훅 활성 | GDGoC_Web develop ✓clean
 ```
 
 이 줄이 없으면 훅이 안 붙은 것이다. **개별 가드까지 확인하려면 프로브를 쏜다.**
