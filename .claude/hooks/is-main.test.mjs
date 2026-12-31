@@ -37,7 +37,10 @@ test("경로에 한글이 있어도 판정한다", () => {
   assert.equal(isMainModule(pathToFileURL(p).href, p), true);
 });
 
-test("Windows 역슬래시 경로도 같은 파일로 본다", () => {
+// 역슬래시는 Windows 에서만 경로 구분자다. 다른 OS 에서는 파일 이름의 일부라 판정이 다른 게 맞다.
+const notWindows = process.platform !== "win32" && "Windows 에서만 성립하는 경로 규칙이다";
+
+test("Windows 역슬래시 경로도 같은 파일로 본다", { skip: notWindows }, () => {
   const p = "C:/repo/.claude/hooks/guard.mjs";
   assert.equal(
     isMainModule(pathToFileURL(p).href, "C:\\repo\\.claude\\hooks\\guard.mjs"),
