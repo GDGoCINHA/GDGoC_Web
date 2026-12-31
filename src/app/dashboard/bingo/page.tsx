@@ -3,6 +3,13 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
+import {
+  ADMIN_CAPTION,
+  ADMIN_CARD,
+  ADMIN_CONTAINER,
+  ADMIN_PAGE,
+  ADMIN_TITLE
+} from '@/components/admin/dashboard/adminStyles'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 
 const TEAM_NUMBERS = Array.from({ length: 10 }, (_, index) => index + 1)
@@ -68,19 +75,19 @@ export default function DashboardBingoPage() {
   )
 
   return (
-    <main className="min-h-screen bg-black px-6 py-10 text-white pc:px-10">
-      <div className="mx-auto w-full max-w-[1280px] space-y-8">
-        <div className="flex items-end justify-between gap-4">
-          <div className="space-y-2">
-            <p className="typo-pc-c2 text-gray-700">Admin Dashboard</p>
-            <h1 className="typo-h3 mobile:typo-m-h2">Bingo 관리</h1>
-            <p className="typo-pc-b3 text-gray-700">
-              팀을 선택하면 대시보드 안에서 빙고 체크를 수정할 수 있습니다.
-            </p>
-          </div>
+    <main className={ADMIN_PAGE}>
+      <div className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
+        <p data-admin-reveal className={ADMIN_CAPTION}>
+          Bingo
+        </p>
+        <div data-admin-reveal className="mt-2 flex flex-wrap items-end justify-between gap-4">
+          <h1 className={ADMIN_TITLE}>빙고 관리</h1>
+          <span className="break-keep text-[13px] text-admin-ink-dim">
+            팀을 선택하면 빙고 체크를 수정할 수 있습니다.
+          </span>
         </div>
 
-        <div className="grid gap-4 pc:grid-cols-2">
+        <div className="mt-4 grid gap-4 pc:grid-cols-2">
           {TEAM_NUMBERS.map((teamNumber) => {
             const ranking = rankingMap.get(teamNumber)
 
@@ -88,19 +95,19 @@ export default function DashboardBingoPage() {
               <Link
                 key={teamNumber}
                 href={`/dashboard/bingo/${teamNumber}`}
-                className="group rounded-2xl border border-white/10 bg-gray-100/30 p-5 transition hover:border-white/40 hover:bg-white/5"
+                className={`${ADMIN_CARD} group transition-colors duration-200 hover:border-admin-line-accent hover:bg-admin-row-hover`}
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-2">
-                    <p className="typo-pc-c2 text-gray-700">TEAM {teamNumber}</p>
-                    <h2 className="typo-pc-h4 text-white">
+                  <div className="space-y-1.5">
+                    <p className={ADMIN_CAPTION}>TEAM {teamNumber}</p>
+                    <h2 className="text-[20px] font-semibold tracking-[-0.025em]">
                       {ranking ? `${ranking.checkedCount}칸 체크` : '기록 없음'}
                     </h2>
-                    <p className="typo-pc-b3 text-gray-700">
+                    <p className="text-[14px] text-admin-ink-soft">
                       {ranking ? `현재 ${ranking.rank}위` : '아직 랭킹 데이터가 없습니다.'}
                     </p>
                   </div>
-                  <span className="rounded-full border border-white/10 px-3 py-1 typo-pc-c2 text-gray-700 transition group-hover:border-white/30 group-hover:text-white">
+                  <span className="rounded-full border border-admin-line px-3.5 py-1.5 text-[13px] text-admin-ink-muted transition-colors duration-200 group-hover:border-admin-accent group-hover:text-admin-ink">
                     수정
                   </span>
                 </div>
