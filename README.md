@@ -31,20 +31,41 @@
 
 GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 
+### 2027-1
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=200" width="120" alt="Ruthgyeul" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>테크팀장</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/Ruthgyeul">Ruthgyeul</a></td>
+  </tr>
+</table>
+
 ### 2026-2
 
 <table>
   <tr>
+    <td align="center"><a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=200" width="120" alt="Mybread2" /></a></td>
     <td align="center"><a href="https://github.com/12243994"><img src="https://github.com/12243994.png?size=200" width="120" alt="12243994" /></a></td>
     <td align="center"><a href="https://github.com/IM5K58"><img src="https://github.com/IM5K58.png?size=200" width="120" alt="IM5K58" /></a></td>
-    <td align="center"><a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=200" width="120" alt="Mybread2" /></a></td>
     <td align="center"><a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=200" width="120" alt="Ruthgyeul" /></a></td>
     <td align="center"><a href="https://github.com/wldnjs12"><img src="https://github.com/wldnjs12.png?size=200" width="120" alt="wldnjs12" /></a></td>
   </tr>
   <tr>
+    <td align="center"><b>테크팀장</b></td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/Mybread2">Mybread2</a></td>
     <td align="center"><a href="https://github.com/12243994">12243994</a></td>
     <td align="center"><a href="https://github.com/IM5K58">IM5K58</a></td>
-    <td align="center"><a href="https://github.com/Mybread2">Mybread2</a></td>
     <td align="center"><a href="https://github.com/Ruthgyeul">Ruthgyeul</a></td>
     <td align="center"><a href="https://github.com/wldnjs12">wldnjs12</a></td>
   </tr>
@@ -54,13 +75,18 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 
 <table>
   <tr>
-    <td align="center"><a href="https://github.com/CSE-Shaco"><img src="https://github.com/CSE-Shaco.png?size=200" width="120" alt="CSE-Shaco" /></a></td>
     <td align="center"><a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=200" width="120" alt="Mybread2" /></a></td>
+    <td align="center"><a href="https://github.com/CSE-Shaco"><img src="https://github.com/CSE-Shaco.png?size=200" width="120" alt="CSE-Shaco" /></a></td>
     <td align="center"><a href="https://github.com/smpringles24"><img src="https://github.com/smpringles24.png?size=200" width="120" alt="smpringles24" /></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/CSE-Shaco">CSE-Shaco</a></td>
+    <td align="center"><b>테크팀장</b></td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+  </tr>
+  <tr>
     <td align="center"><a href="https://github.com/Mybread2">Mybread2</a></td>
+    <td align="center"><a href="https://github.com/CSE-Shaco">CSE-Shaco</a></td>
     <td align="center"><a href="https://github.com/smpringles24">smpringles24</a></td>
   </tr>
 </table>
@@ -69,19 +95,27 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 
 <table>
   <tr>
+    <td align="center"><a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=200" width="120" alt="ThinkMuk" /></a></td>
     <td align="center"><a href="https://github.com/CSE-Shaco"><img src="https://github.com/CSE-Shaco.png?size=200" width="120" alt="CSE-Shaco" /></a></td>
     <td align="center"><a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=200" width="120" alt="kaswhy" /></a></td>
     <td align="center"><a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=200" width="120" alt="pwc2002" /></a></td>
     <td align="center"><a href="https://github.com/smpringles24"><img src="https://github.com/smpringles24.png?size=200" width="120" alt="smpringles24" /></a></td>
-    <td align="center"><a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=200" width="120" alt="ThinkMuk" /></a></td>
     <td align="center"><a href="https://github.com/xogh3198"><img src="https://github.com/xogh3198.png?size=200" width="120" alt="xogh3198" /></a></td>
   </tr>
   <tr>
+    <td align="center"><b>테크팀장</b></td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/ThinkMuk">ThinkMuk</a></td>
     <td align="center"><a href="https://github.com/CSE-Shaco">CSE-Shaco</a></td>
     <td align="center"><a href="https://github.com/kaswhy">kaswhy</a></td>
     <td align="center"><a href="https://github.com/pwc2002">pwc2002</a></td>
     <td align="center"><a href="https://github.com/smpringles24">smpringles24</a></td>
-    <td align="center"><a href="https://github.com/ThinkMuk">ThinkMuk</a></td>
     <td align="center"><a href="https://github.com/xogh3198">xogh3198</a></td>
   </tr>
 </table>
@@ -90,15 +124,22 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 
 <table>
   <tr>
-    <td align="center"><a href="https://github.com/hangyeol0531"><img src="https://github.com/hangyeol0531.png?size=200" width="120" alt="hangyeol0531" /></a></td>
     <td align="center"><a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=200" width="120" alt="kaswhy" /></a></td>
+    <td align="center"><a href="https://github.com/hangyeol0531"><img src="https://github.com/hangyeol0531.png?size=200" width="120" alt="hangyeol0531" /></a></td>
     <td align="center"><a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=200" width="120" alt="pwc2002" /></a></td>
     <td align="center"><a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=200" width="120" alt="Ruthgyeul" /></a></td>
     <td align="center"><a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=200" width="120" alt="ThinkMuk" /></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/hangyeol0531">hangyeol0531</a></td>
+    <td align="center"><b>테크팀장</b></td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+  </tr>
+  <tr>
     <td align="center"><a href="https://github.com/kaswhy">kaswhy</a></td>
+    <td align="center"><a href="https://github.com/hangyeol0531">hangyeol0531</a></td>
     <td align="center"><a href="https://github.com/pwc2002">pwc2002</a></td>
     <td align="center"><a href="https://github.com/Ruthgyeul">Ruthgyeul</a></td>
     <td align="center"><a href="https://github.com/ThinkMuk">ThinkMuk</a></td>
@@ -109,20 +150,26 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 
 <table>
   <tr>
+    <td align="center"><a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=200" width="120" alt="pwc2002" /></a></td>
     <td align="center"><a href="https://github.com/hangyeol0531"><img src="https://github.com/hangyeol0531.png?size=200" width="120" alt="hangyeol0531" /></a></td>
     <td align="center"><a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=200" width="120" alt="kaswhy" /></a></td>
-    <td align="center"><a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=200" width="120" alt="pwc2002" /></a></td>
     <td align="center"><a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=200" width="120" alt="ThinkMuk" /></a></td>
   </tr>
   <tr>
+    <td align="center"><b>테크팀장</b></td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+    <td align="center">팀원</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/pwc2002">pwc2002</a></td>
     <td align="center"><a href="https://github.com/hangyeol0531">hangyeol0531</a></td>
     <td align="center"><a href="https://github.com/kaswhy">kaswhy</a></td>
-    <td align="center"><a href="https://github.com/pwc2002">pwc2002</a></td>
     <td align="center"><a href="https://github.com/ThinkMuk">ThinkMuk</a></td>
   </tr>
 </table>
 
-<sub>웹과 서버 레포의 커밋 날짜 기준입니다. 1학기는 3~8월, 2학기는 9월~이듬해 2월로 나눴습니다.</sub>
+<sub>팀원은 웹과 서버 레포의 커밋 날짜 기준입니다. 1학기는 3~8월, 2학기는 9월~이듬해 2월로 나눴습니다.</sub>
 
 ## 기술 스택
 
