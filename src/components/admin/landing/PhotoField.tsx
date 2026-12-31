@@ -7,8 +7,8 @@ import { useCallback, useRef, useState } from 'react'
 import { DuskField, DUSK_INPUT } from '@/components/ui/dusk/DuskForm'
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -52,10 +52,10 @@ export function PhotoField({
       setUploading(true)
       setError(null)
       try {
-        const { uploadUrl } = await requestPresignedUpload(apiClient, file, LANDING_S3_KEY)
-        await uploadFileToS3(uploadUrl, file)
-        // 서명 쿼리를 뗀 주소를 저장한다. presigned URL 은 5분이면 만료된다.
-        onChange({ ...photo, src: toPublicUrl(uploadUrl) })
+        const upload = await requestPresignedUpload(apiClient, file, LANDING_S3_KEY)
+        await uploadFileToS3(upload.uploadUrl, file)
+        // 업로드 주소(presigned URL)는 5분이면 만료되므로 읽는 주소를 저장한다.
+        onChange({ ...photo, src: getPublicFileUrl(upload) })
       } catch (err) {
         setError(describeUploadError(err))
       } finally {

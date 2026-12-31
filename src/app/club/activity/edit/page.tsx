@@ -31,8 +31,8 @@ import {
 import { readClubError } from '@/services/club/clubClient'
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -194,9 +194,9 @@ export default function ClubActivityEditPage() {
           setMessage(sizeError)
           continue
         }
-        const { uploadUrl } = await requestPresignedUpload(apiClient, file, ACTIVITY_PHOTO_S3_KEY)
-        await uploadFileToS3(uploadUrl, file)
-        const url = toPublicUrl(uploadUrl)
+        const upload = await requestPresignedUpload(apiClient, file, ACTIVITY_PHOTO_S3_KEY)
+        await uploadFileToS3(upload.uploadUrl, file)
+        const url = getPublicFileUrl(upload)
         setPhotoUrls((prev) => [...prev, url])
       }
     } catch (err) {

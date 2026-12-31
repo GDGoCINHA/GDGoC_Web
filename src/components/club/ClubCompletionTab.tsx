@@ -15,8 +15,8 @@ import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -129,9 +129,9 @@ export function ClubCompletionTab({
       for (const file of Array.from(files)) {
         const sizeError = validateUploadSize(file)
         if (sizeError) throw new Error(sizeError)
-        const { uploadUrl } = await requestPresignedUpload(apiClient, file, GOAL_S3_KEY)
-        await uploadFileToS3(uploadUrl, file)
-        urls.push(toPublicUrl(uploadUrl))
+        const upload = await requestPresignedUpload(apiClient, file, GOAL_S3_KEY)
+        await uploadFileToS3(upload.uploadUrl, file)
+        urls.push(getPublicFileUrl(upload))
       }
       setEvidence((prev) => [...prev, ...urls].slice(0, 10))
     } catch (err) {

@@ -24,8 +24,8 @@ import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import {
   describeUploadError,
+  getPublicFileUrl,
   requestPresignedUpload,
-  toPublicUrl,
   uploadFileToS3,
   validateUploadSize
 } from '@/services/board/uploadClient'
@@ -147,9 +147,9 @@ function PostComposer({ clubId, onPosted }: { clubId: number; onPosted: () => vo
           toast.error(sizeError)
           continue
         }
-        const { uploadUrl } = await requestPresignedUpload(apiClient, file, POST_IMAGE_S3_KEY)
-        await uploadFileToS3(uploadUrl, file)
-        const url = toPublicUrl(uploadUrl)
+        const upload = await requestPresignedUpload(apiClient, file, POST_IMAGE_S3_KEY)
+        await uploadFileToS3(upload.uploadUrl, file)
+        const url = getPublicFileUrl(upload)
         setImageUrls((prev) => [...prev, url])
       }
     } catch (err) {
