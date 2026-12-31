@@ -5,7 +5,6 @@ import { type Key, useCallback, useEffect, useMemo, useState } from 'react'
 import { cn } from '@/utils/cn'
 import styles from './GdgDropdown.module.css'
 import {
-  CONTROL_META,
   getControlMeta,
   getMobileWidthClass,
   getPlaceholderTypoByText,

@@ -286,18 +286,6 @@ export default function SignupPage() {
     }
   }
 
-  const isStudentCheckDisabled =
-    !studentId.trim() ||
-    !STUDENT_ID_PATTERN.test(studentId.trim()) ||
-    studentCheckState.status === 'checking' ||
-    studentId.trim() === studentCheckState.verifiedValue
-
-  const isPhoneCheckDisabled =
-    !phoneNumber.trim() ||
-    !isValidFormat(phoneNumber) ||
-    phoneCheckState.status === 'checking' ||
-    phoneNumber.trim() === phoneCheckState.verifiedValue
-
   const isSignupReady =
     name.trim() !== '' &&
     major !== '' &&
