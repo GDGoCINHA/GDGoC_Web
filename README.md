@@ -29,17 +29,100 @@
 
 ## 만든 사람들
 
-학기마다 GDGoC INHA 부원들이 이어서 만들고 있습니다.
+GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 
-| 학기       | 기여자                                                                                                                                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **2026-2** | [@12243994](https://github.com/12243994) · [@IM5K58](https://github.com/IM5K58) · [@Mybread2](https://github.com/Mybread2) · [@Ruthgyeul](https://github.com/Ruthgyeul) · [@wldnjs12](https://github.com/wldnjs12) |
-| **2026-1** | [@CSE-Shaco](https://github.com/CSE-Shaco) · [@Mybread2](https://github.com/Mybread2)                                                                                                                              |
-| **2025-2** | [@CSE-Shaco](https://github.com/CSE-Shaco) · [@pwc2002](https://github.com/pwc2002) · [@smpringles24](https://github.com/smpringles24) · [@ThinkMuk](https://github.com/ThinkMuk)                                  |
-| **2025-1** | [@kaswhy](https://github.com/kaswhy) · [@pwc2002](https://github.com/pwc2002) · [@Ruthgyeul](https://github.com/Ruthgyeul) · [@ThinkMuk](https://github.com/ThinkMuk)                                              |
-| **2024-2** | [@kaswhy](https://github.com/kaswhy) · [@pwc2002](https://github.com/pwc2002) · [@ThinkMuk](https://github.com/ThinkMuk)                                                                                           |
+### 2026-2
 
-<sub>`develop` 브랜치의 커밋 날짜 기준이며 이름은 알파벳순입니다. 1학기는 3~8월, 2학기는 9월~이듬해 2월로 나눴습니다. 전체 목록은 [Contributors](https://github.com/GDGoCINHA/GDGoC_Web/graphs/contributors)에서 볼 수 있습니다.</sub>
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/12243994"><img src="https://github.com/12243994.png?size=200" width="120" alt="12243994" /></a></td>
+    <td align="center"><a href="https://github.com/IM5K58"><img src="https://github.com/IM5K58.png?size=200" width="120" alt="IM5K58" /></a></td>
+    <td align="center"><a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=200" width="120" alt="Mybread2" /></a></td>
+    <td align="center"><a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=200" width="120" alt="Ruthgyeul" /></a></td>
+    <td align="center"><a href="https://github.com/wldnjs12"><img src="https://github.com/wldnjs12.png?size=200" width="120" alt="wldnjs12" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/12243994">12243994</a></td>
+    <td align="center"><a href="https://github.com/IM5K58">IM5K58</a></td>
+    <td align="center"><a href="https://github.com/Mybread2">Mybread2</a></td>
+    <td align="center"><a href="https://github.com/Ruthgyeul">Ruthgyeul</a></td>
+    <td align="center"><a href="https://github.com/wldnjs12">wldnjs12</a></td>
+  </tr>
+</table>
+
+### 2026-1
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/CSE-Shaco"><img src="https://github.com/CSE-Shaco.png?size=200" width="120" alt="CSE-Shaco" /></a></td>
+    <td align="center"><a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=200" width="120" alt="Mybread2" /></a></td>
+    <td align="center"><a href="https://github.com/smpringles24"><img src="https://github.com/smpringles24.png?size=200" width="120" alt="smpringles24" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/CSE-Shaco">CSE-Shaco</a></td>
+    <td align="center"><a href="https://github.com/Mybread2">Mybread2</a></td>
+    <td align="center"><a href="https://github.com/smpringles24">smpringles24</a></td>
+  </tr>
+</table>
+
+### 2025-2
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/CSE-Shaco"><img src="https://github.com/CSE-Shaco.png?size=200" width="120" alt="CSE-Shaco" /></a></td>
+    <td align="center"><a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=200" width="120" alt="kaswhy" /></a></td>
+    <td align="center"><a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=200" width="120" alt="pwc2002" /></a></td>
+    <td align="center"><a href="https://github.com/smpringles24"><img src="https://github.com/smpringles24.png?size=200" width="120" alt="smpringles24" /></a></td>
+    <td align="center"><a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=200" width="120" alt="ThinkMuk" /></a></td>
+    <td align="center"><a href="https://github.com/xogh3198"><img src="https://github.com/xogh3198.png?size=200" width="120" alt="xogh3198" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/CSE-Shaco">CSE-Shaco</a></td>
+    <td align="center"><a href="https://github.com/kaswhy">kaswhy</a></td>
+    <td align="center"><a href="https://github.com/pwc2002">pwc2002</a></td>
+    <td align="center"><a href="https://github.com/smpringles24">smpringles24</a></td>
+    <td align="center"><a href="https://github.com/ThinkMuk">ThinkMuk</a></td>
+    <td align="center"><a href="https://github.com/xogh3198">xogh3198</a></td>
+  </tr>
+</table>
+
+### 2025-1
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/hangyeol0531"><img src="https://github.com/hangyeol0531.png?size=200" width="120" alt="hangyeol0531" /></a></td>
+    <td align="center"><a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=200" width="120" alt="kaswhy" /></a></td>
+    <td align="center"><a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=200" width="120" alt="pwc2002" /></a></td>
+    <td align="center"><a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=200" width="120" alt="Ruthgyeul" /></a></td>
+    <td align="center"><a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=200" width="120" alt="ThinkMuk" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/hangyeol0531">hangyeol0531</a></td>
+    <td align="center"><a href="https://github.com/kaswhy">kaswhy</a></td>
+    <td align="center"><a href="https://github.com/pwc2002">pwc2002</a></td>
+    <td align="center"><a href="https://github.com/Ruthgyeul">Ruthgyeul</a></td>
+    <td align="center"><a href="https://github.com/ThinkMuk">ThinkMuk</a></td>
+  </tr>
+</table>
+
+### 2024-2
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/hangyeol0531"><img src="https://github.com/hangyeol0531.png?size=200" width="120" alt="hangyeol0531" /></a></td>
+    <td align="center"><a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=200" width="120" alt="kaswhy" /></a></td>
+    <td align="center"><a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=200" width="120" alt="pwc2002" /></a></td>
+    <td align="center"><a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=200" width="120" alt="ThinkMuk" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/hangyeol0531">hangyeol0531</a></td>
+    <td align="center"><a href="https://github.com/kaswhy">kaswhy</a></td>
+    <td align="center"><a href="https://github.com/pwc2002">pwc2002</a></td>
+    <td align="center"><a href="https://github.com/ThinkMuk">ThinkMuk</a></td>
+  </tr>
+</table>
+
+<sub>웹과 서버 레포의 `develop` 커밋 날짜 기준입니다. 1학기는 3~8월, 2학기는 9월~이듬해 2월로 나눴습니다.</sub>
 
 ## 기술 스택
 
