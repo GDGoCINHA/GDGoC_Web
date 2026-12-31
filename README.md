@@ -27,19 +27,6 @@
 | 이벤트          | 빙고, MBTI 등 행사용 페이지              |
 | 운영진 대시보드 | 지원서, 부원, 행사, 소모임, 학기 관리    |
 
-## 만든 사람들
-
-GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
-
-| 학기 | LEAD | CORE |
-| :---: | :---: | :--- |
-| **2027-1** | <a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=96" width="48" height="48" alt="이재아" title="이재아" /></a> | <a href="https://github.com/wldnjs12"><img src="https://github.com/wldnjs12.png?size=96" width="48" height="48" alt="최지원" title="최지원" /></a> |
-| **2026-2** | <a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=96" width="48" height="48" alt="차준호" title="차준호" /></a> | <a href="https://github.com/IM5K58"><img src="https://github.com/IM5K58.png?size=96" width="48" height="48" alt="오인겸" title="오인겸" /></a> <img src="public/icons/app/icon-192.png" width="48" height="48" alt="김지현" title="김지현" /> <img src="public/icons/app/icon-192.png" width="48" height="48" alt="채승우" title="채승우" /> <a href="https://github.com/wldnjs12"><img src="https://github.com/wldnjs12.png?size=96" width="48" height="48" alt="최지원" title="최지원" /></a> |
-| **2026-1** | <a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=96" width="48" height="48" alt="차준호" title="차준호" /></a> | <a href="https://github.com/CSE-Shaco"><img src="https://github.com/CSE-Shaco.png?size=96" width="48" height="48" alt="김정민" title="김정민" /></a> <a href="https://github.com/smpringles24"><img src="https://github.com/smpringles24.png?size=96" width="48" height="48" alt="서상민" title="서상민" /></a> |
-| **2025-2** | <a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=96" width="48" height="48" alt="강명묵" title="강명묵" /></a> | <a href="https://github.com/CSE-Shaco"><img src="https://github.com/CSE-Shaco.png?size=96" width="48" height="48" alt="김정민" title="김정민" /></a> <a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=96" width="48" height="48" alt="박우찬" title="박우찬" /></a> <a href="https://github.com/smpringles24"><img src="https://github.com/smpringles24.png?size=96" width="48" height="48" alt="서상민" title="서상민" /></a> <a href="https://github.com/xogh3198"><img src="https://github.com/xogh3198.png?size=96" width="48" height="48" alt="이태호" title="이태호" /></a> |
-| **2025-1** | <a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=96" width="48" height="48" alt="김소연" title="김소연" /></a> | <a href="https://github.com/hangyeol0531"><img src="https://github.com/hangyeol0531.png?size=96" width="48" height="48" alt="정한결" title="정한결" /></a> <a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=96" width="48" height="48" alt="박우찬" title="박우찬" /></a> <a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=96" width="48" height="48" alt="강명묵" title="강명묵" /></a> <a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=96" width="48" height="48" alt="이재아" title="이재아" /></a> |
-| **2024-2** | <a href="https://github.com/kaswhy"><img src="https://github.com/kaswhy.png?size=96" width="48" height="48" alt="김소연" title="김소연" /></a> | <a href="https://github.com/pwc2002"><img src="https://github.com/pwc2002.png?size=96" width="48" height="48" alt="박우찬" title="박우찬" /></a> <a href="https://github.com/hangyeol0531"><img src="https://github.com/hangyeol0531.png?size=96" width="48" height="48" alt="정한결" title="정한결" /></a> <a href="https://github.com/ThinkMuk"><img src="https://github.com/ThinkMuk.png?size=96" width="48" height="48" alt="강명묵" title="강명묵" /></a> |
-
 ## 기술 스택
 
 Next.js 15 · React 18 · TypeScript · Tailwind CSS 4 · HeroUI / NextUI · Framer Motion
