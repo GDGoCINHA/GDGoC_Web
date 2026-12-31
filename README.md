@@ -29,7 +29,7 @@
 
 ## 기술 스택
 
-Next.js 15 · React 18 · TypeScript · Tailwind CSS 4 · HeroUI / NextUI · Framer Motion
+Next.js 15 · React 18 · TypeScript · Tailwind CSS 4 · NextUI · Framer Motion
 
 ## 문의
 
