@@ -36,7 +36,7 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 <table>
   <tr>
     <td align="center"><a href="https://github.com/Ruthgyeul"><img src="https://github.com/Ruthgyeul.png?size=200" width="120" alt="Ruthgyeul" /></a></td>
-    <td align="center"><a href="https://github.com/12243994"><img src="https://github.com/12243994.png?size=200" width="120" alt="12243994" /></a></td>
+    <td align="center"><a href="https://github.com/wldnjs12"><img src="https://github.com/wldnjs12.png?size=200" width="120" alt="wldnjs12" /></a></td>
   </tr>
   <tr>
     <td align="center"><b>LEAD</b></td>
@@ -48,7 +48,7 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/Ruthgyeul">Ruthgyeul</a></td>
-    <td align="center"><a href="https://github.com/12243994">12243994</a></td>
+    <td align="center"><a href="https://github.com/wldnjs12">wldnjs12</a></td>
   </tr>
 </table>
 
@@ -57,7 +57,6 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
 <table>
   <tr>
     <td align="center"><a href="https://github.com/Mybread2"><img src="https://github.com/Mybread2.png?size=200" width="120" alt="Mybread2" /></a></td>
-    <td align="center"><a href="https://github.com/12243994"><img src="https://github.com/12243994.png?size=200" width="120" alt="12243994" /></a></td>
     <td align="center"><a href="https://github.com/IM5K58"><img src="https://github.com/IM5K58.png?size=200" width="120" alt="IM5K58" /></a></td>
     <td align="center"><a href="https://github.com/wldnjs12"><img src="https://github.com/wldnjs12.png?size=200" width="120" alt="wldnjs12" /></a></td>
   </tr>
@@ -65,17 +64,14 @@ GDGoC INHA 테크팀이 학기마다 이어서 만들고 있습니다.
     <td align="center"><b>LEAD</b></td>
     <td align="center">CORE</td>
     <td align="center">CORE</td>
-    <td align="center">CORE</td>
   </tr>
   <tr>
     <td align="center">차준호</td>
-    <td align="center">최지원</td>
     <td align="center">오인겸</td>
-    <td align="center">&nbsp;<!-- 이름: wldnjs12 --></td>
+    <td align="center">최지원</td>
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/Mybread2">Mybread2</a></td>
-    <td align="center"><a href="https://github.com/12243994">12243994</a></td>
     <td align="center"><a href="https://github.com/IM5K58">IM5K58</a></td>
     <td align="center"><a href="https://github.com/wldnjs12">wldnjs12</a></td>
   </tr>
