@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 
 import {
   ADMIN_CAPTION,
@@ -10,64 +10,11 @@ import {
   ADMIN_PAGE,
   ADMIN_TITLE
 } from '@/components/admin/dashboard/adminStyles'
-import { unwrapApiResponse } from '@/utils/api/unwrap'
-
-const TEAM_NUMBERS = Array.from({ length: 10 }, (_, index) => index + 1)
-const API_BASE_URL = process.env.NEXT_PUBLIC_BASE_API_URL
-
-type TeamRankingEntry = {
-  teamNumber: number
-  checkedCount: number
-  rank: number
-}
-
-async function fetchRankings() {
-  if (!API_BASE_URL) {
-    return []
-  }
-
-  const response = await fetch(`${API_BASE_URL}/game/bingo/boards`, {
-    credentials: 'include',
-    cache: 'no-store'
-  })
-
-  if (!response.ok) {
-    throw new Error('빙고 현황을 불러오지 못했습니다.')
-  }
-
-  const payload = unwrapApiResponse<TeamRankingEntry[]>(await response.json())
-  return Array.isArray(payload) ? payload : []
-}
+import { BINGO_TEAM_NUMBERS } from '@/constant/bingo'
+import { useBingoRankings } from '@/hooks/useBingoRankings'
 
 export default function DashboardBingoPage() {
-  const [rankings, setRankings] = useState<TeamRankingEntry[]>([])
-
-  useEffect(() => {
-    let isMounted = true
-
-    const loadRankings = async () => {
-      try {
-        const nextRankings = await fetchRankings()
-        if (isMounted) {
-          setRankings(nextRankings)
-        }
-      } catch {
-        if (isMounted) {
-          setRankings([])
-        }
-      }
-    }
-
-    void loadRankings()
-    const intervalId = window.setInterval(() => {
-      void loadRankings()
-    }, 10000)
-
-    return () => {
-      isMounted = false
-      window.clearInterval(intervalId)
-    }
-  }, [])
+  const rankings = useBingoRankings()
 
   const rankingMap = useMemo(
     () => new Map(rankings.map((entry) => [entry.teamNumber, entry])),
@@ -88,7 +35,7 @@ export default function DashboardBingoPage() {
         </div>
 
         <div className="mt-4 grid gap-4 pc:grid-cols-2">
-          {TEAM_NUMBERS.map((teamNumber) => {
+          {BINGO_TEAM_NUMBERS.map((teamNumber) => {
             const ranking = rankingMap.get(teamNumber)
 
             return (

@@ -7,6 +7,10 @@ import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import { MemberApplicationDialog } from '@/components/admin/member-applications/MemberApplicationDialog'
+import {
+  ALL_SEMESTERS,
+  MemberListFilter
+} from '@/components/admin/member-applications/MemberListFilter'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
 import {
   ADMIN_CAPTION,
@@ -14,12 +18,7 @@ import {
   ADMIN_EMPTY_CELL,
   ADMIN_ERROR_BANNER,
   ADMIN_GHOST_BUTTON,
-  ADMIN_OPTION,
   ADMIN_PAGE,
-  ADMIN_PILL,
-  ADMIN_PILL_SELECT,
-  ADMIN_SEARCH_FIELD,
-  ADMIN_SEARCH_INPUT,
   ADMIN_TABLE_CARD,
   ADMIN_TD,
   ADMIN_TD_MUTED,
@@ -34,7 +33,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { canManageMembers, formatRole } from '@/utils/auth/role'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
-import { formatSemesterLabel, isPastSemester, semestersUpTo } from '@/utils/semester'
+import { formatSemesterLabel, isPastSemester } from '@/utils/semester'
 import { readClubError } from '@/services/club/clubClient'
 import { fetchCurrentSemester } from '@/services/semester/semesterClient'
 import type { UserRoleValue } from '@/types/profile'
@@ -77,8 +76,6 @@ const PAY_SEGMENTS = [
   { label: '미입금', value: false },
   { label: '입금 완료', value: true }
 ] as const
-
-const ALL_SEMESTERS = 'ALL'
 
 /**
  * 제출 시각. 목록의 기본 정렬이 createdAt DESC 이므로 이 칸이 정렬 기준을 눈으로 확인시켜 준다.
@@ -315,46 +312,17 @@ export default function DashboardMembersPage() {
           </span>
         </div>
 
-        <div data-admin-reveal className="mt-3 flex flex-wrap items-center gap-2.5">
-          <label className={ADMIN_SEARCH_FIELD}>
-            <span aria-hidden="true" className="text-[14px] text-admin-ink-dim">
-              ⌕
-            </span>
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSearch()
-              }}
-              onBlur={handleSearch}
-              placeholder="이름 검색"
-              className={ADMIN_SEARCH_INPUT}
-            />
-          </label>
-
-          <label className={ADMIN_PILL}>
-            <span className="whitespace-nowrap text-[13px] text-admin-ink-dim">지원 학기</span>
-            <select
-              value={semester ?? ''}
-              disabled={semester === null}
-              onChange={(e) => {
-                setPage(1)
-                setSemester(e.target.value)
-              }}
-              className={ADMIN_PILL_SELECT}
-            >
-              <option value={ALL_SEMESTERS} className={ADMIN_OPTION}>
-                전체
-              </option>
-              {(currentSemester ? semestersUpTo(currentSemester) : []).map((option) => (
-                <option key={option} value={option} className={ADMIN_OPTION}>
-                  {formatSemesterLabel(option)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <MemberListFilter
+          searchInput={searchInput}
+          onSearchInputChange={setSearchInput}
+          onSearch={handleSearch}
+          semester={semester}
+          currentSemester={currentSemester}
+          onSemesterChange={(next) => {
+            setPage(1)
+            setSemester(next)
+          }}
+        />
 
         {isPastSemester(semester, currentSemester) ? (
           <p className="mt-3 text-[13px] text-admin-ink-soft">

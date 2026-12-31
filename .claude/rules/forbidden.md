@@ -32,7 +32,7 @@ GET 이라고 모두 첫 줄은 아니다. 한 번 열린 화면에서 다시 �
 
 ## 역할로 화면을 막을 때는 비로그인을 가른다
 
-정적 HTML 은 `user` 없이 그려진다. 역할만 보고 `ForbiddenScreen` 을 내보내면 권한이 있는 사람에게도 403 화면이 잠깐 보인다. `user` 가 있을 때만 `ForbiddenScreen` 을 쓴다(`src/app/board/*/{trash,new}/page.tsx`).
+정적 HTML 은 `user` 없이 그려진다. 역할만 보고 `ForbiddenScreen` 을 내보내면 권한이 있는 사람에게도 403 화면이 잠깐 보인다. `user` 가 있을 때만 `ForbiddenScreen` 을 쓴다(`src/components/board/BoardWriteDenied.tsx`).
 
 대시보드는 `ApiCodeGuard` 가 서버에 물어 막는다. 권한 부족은 403 화면, 서버·네트워크 오류는 다시 시도 화면, 로그인 만료만 로그인으로 보낸다.
 
