@@ -6,8 +6,6 @@ import { useEffect, type RefObject } from 'react'
  * `data-reveal` 이 붙은 요소를 스크롤 진입 시점에 띄운다.
  *
  * CSS 만으로는 형제 순서에 따른 스태거를 줄 수 없어 스타일을 직접 심는다.
- * transition 에 padding·background 를 함께 넣는 이유는, 인라인 transition 이
- * Tailwind 의 hover transition 을 덮어써서 행 호버가 뚝 끊기기 때문이다.
  *
  * 폴백이 핵심이다 — IntersectionObserver 가 어떤 이유로든 콜백을 놓치면
  * 페이지 전체가 영구히 투명해진다. 4초 뒤 무조건 전부 표시한다.
@@ -47,8 +45,7 @@ export function useReveal(containerRef: RefObject<HTMLElement | null>) {
       }
       el.style.transition =
         `opacity ${DURATION_S}s cubic-bezier(.22,.61,.36,1) ${delay}s,` +
-        ` transform ${DURATION_S}s cubic-bezier(.22,.61,.36,1) ${delay}s,` +
-        ' padding .4s ease, background .4s ease'
+        ` transform ${DURATION_S}s cubic-bezier(.22,.61,.36,1) ${delay}s`
     })
 
     const observer = new IntersectionObserver(

@@ -59,7 +59,7 @@ export default function HackathonsSection() {
           */}
           <figure
             data-reveal
-            className="group relative m-0 aspect-[4/3] min-w-[260px] flex-[1_1_300px] self-start overflow-hidden rounded-lg bg-dusk-slot"
+            className="relative m-0 aspect-[4/3] min-w-[260px] flex-[1_1_300px] self-start overflow-hidden rounded-lg bg-dusk-slot"
           >
             <Image
               src={photo.src}
@@ -67,7 +67,7 @@ export default function HackathonsSection() {
               fill
               loading="lazy"
               sizes="(max-width: 47.9375rem) 100vw, 300px"
-              className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-105"
+              className="object-cover"
               style={{ objectPosition: `50% ${photo.focusY}%`, filter: 'saturate(0.82)' }}
             />
             <figcaption
