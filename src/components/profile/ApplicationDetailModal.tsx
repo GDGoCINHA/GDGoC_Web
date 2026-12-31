@@ -1,10 +1,11 @@
 'use client'
 
-import { type ReactNode, useEffect } from 'react'
+import type { ReactNode } from 'react'
 
 import { FormAnswerSections } from '@/components/recruit/form/FormAnswerSections'
 import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
+import DuskDialog from '@/components/ui/dusk/DuskDialog'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { ENROLLMENT_LABELS, GENDER_LABELS } from '@/constant/recruitMember'
 import type { MyCoreApplicationDetail, MyMemberApplication } from '@/types/profile'
@@ -39,9 +40,9 @@ function Field({ label, value }: { label: string; value: string }) {
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-[rgba(240,234,228,0.10)] bg-[rgba(240,234,228,0.05)] p-4">
+    <section className="rounded-xl border border-dusk-line-soft bg-dusk-base p-4">
       <p className="text-[13px] text-dusk-ink-700">{title}</p>
       <div className="mt-3">{children}</div>
     </section>
@@ -97,124 +98,88 @@ export default function ApplicationDetailModal({
   error = null,
   onClose
 }: ApplicationDetailModalProps) {
-  // 모달이 떠 있는 동안 뒤 화면이 같이 스크롤되면 어디를 보고 있는지 잃는다.
-  useEffect(() => {
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
-  }, [])
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
-
   const proofFileUrl = member?.answers?.answers.find(
     (answer) => answer.inputType === 'PROOF_FILE'
   )?.responseValue
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(18,15,22,0.70)] px-4 py-6 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="max-h-full w-full max-w-[720px] overflow-y-auto rounded-[18px] border border-[rgba(240,234,228,0.12)] bg-dusk-field p-7"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="text-xl font-semibold tracking-[-0.02em]">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="shrink-0 text-xl font-light text-dusk-ink-700 transition-colors hover:text-dusk-ink-100"
-          >
-            ×
-          </button>
+    <DuskDialog title={title} dismissible onClose={onClose}>
+      {loading ? <p className="text-[15px] text-dusk-ink-800">불러오는 중…</p> : null}
+      {error ? (
+        <p role="alert" className="text-[15px] text-signal-err">
+          {error}
+        </p>
+      ) : null}
+
+      {core ? (
+        <div className="space-y-4">
+          <Section title="기본 정보">
+            <div className="space-y-2">
+              <Field label="이름" value={core.snapshot.name} />
+              <Field label="학번" value={core.snapshot.studentId} />
+              <Field label="전공" value={formatMajorLabel(core.snapshot.major)} />
+              <Field label="전화번호" value={formatPhoneNumberDisplay(core.snapshot.phone)} />
+              <Field label="이메일" value={core.snapshot.email} />
+              <Field label="지원 팀" value={core.team} />
+              <Field label="제출 시각" value={formatDateTime(core.createdAt)} />
+            </div>
+          </Section>
+
+          <FormAnswers answers={core.formAnswers} />
+
+          <Section title="첨부 파일">
+            {core.fileUrls.length > 0 ? (
+              <div className="space-y-2">
+                {core.fileUrls.map((url) => (
+                  <SafeExternalLink
+                    key={url}
+                    href={url}
+                    className={FILE_LINK_CLASS}
+                    fallback={<p className={FILE_TEXT_CLASS}>{url}</p>}
+                  >
+                    {url}
+                  </SafeExternalLink>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[15px] text-dusk-ink-800">첨부 파일이 없습니다.</p>
+            )}
+          </Section>
         </div>
+      ) : null}
 
-        {loading ? <p className="mt-6 text-[15px] text-dusk-ink-800">불러오는 중…</p> : null}
-        {error ? <p className="mt-6 text-[15px] text-signal-err">{error}</p> : null}
+      {member ? (
+        <div className="space-y-4">
+          <Section title="기본 정보">
+            <div className="space-y-2">
+              <Field label="이름" value={member.name} />
+              <Field label="학번" value={member.studentId} />
+              <Field label="전공" value={formatMajorLabel(member.major)} />
+              <Field
+                label="재학 상태"
+                value={ENROLLMENT_LABELS[member.enrolledClassification ?? ''] ?? '-'}
+              />
+              <Field label="성별" value={GENDER_LABELS[member.gender ?? ''] ?? '-'} />
+              <Field label="생년월일" value={member.birth ?? '-'} />
+              <Field label="전화번호" value={formatPhoneNumberDisplay(member.phoneNumber)} />
+              <Field label="이메일" value={member.email} />
+              <Field label="지원 학기" value={formatSemesterLabel(member.admissionSemester)} />
+              <Field label="제출 시각" value={formatDateTime(member.createdAt)} />
+              <Field label="회비 입금" value={member.isPayed ? '입금 완료' : '미입금'} />
+            </div>
+          </Section>
 
-        {core ? (
-          <div className="mt-6 space-y-4">
-            <Section title="기본 정보">
-              <div className="space-y-2">
-                <Field label="이름" value={core.snapshot.name} />
-                <Field label="학번" value={core.snapshot.studentId} />
-                <Field label="전공" value={formatMajorLabel(core.snapshot.major)} />
-                <Field label="전화번호" value={formatPhoneNumberDisplay(core.snapshot.phone)} />
-                <Field label="이메일" value={core.snapshot.email} />
-                <Field label="지원 팀" value={core.team} />
-                <Field label="제출 시각" value={formatDateTime(core.createdAt)} />
-              </div>
+          <FormAnswers answers={member.formAnswers} />
+
+          {toSafeExternalUrl(proofFileUrl) ? (
+            <Section title="증빙 서류">
+              <SafeExternalLink href={proofFileUrl} className={FILE_LINK_CLASS}>
+                {String(proofFileUrl)}
+              </SafeExternalLink>
             </Section>
-
-            <FormAnswers answers={core.formAnswers} />
-
-            <Section title="첨부 파일">
-              {core.fileUrls.length > 0 ? (
-                <div className="space-y-2">
-                  {core.fileUrls.map((url) => (
-                    <SafeExternalLink
-                      key={url}
-                      href={url}
-                      className={FILE_LINK_CLASS}
-                      fallback={<p className={FILE_TEXT_CLASS}>{url}</p>}
-                    >
-                      {url}
-                    </SafeExternalLink>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[15px] text-dusk-ink-800">첨부 파일이 없습니다.</p>
-              )}
-            </Section>
-          </div>
-        ) : null}
-
-        {member ? (
-          <div className="mt-6 space-y-4">
-            <Section title="기본 정보">
-              <div className="space-y-2">
-                <Field label="이름" value={member.name} />
-                <Field label="학번" value={member.studentId} />
-                <Field label="전공" value={formatMajorLabel(member.major)} />
-                <Field
-                  label="재학 상태"
-                  value={ENROLLMENT_LABELS[member.enrolledClassification ?? ''] ?? '-'}
-                />
-                <Field label="성별" value={GENDER_LABELS[member.gender ?? ''] ?? '-'} />
-                <Field label="생년월일" value={member.birth ?? '-'} />
-                <Field label="전화번호" value={formatPhoneNumberDisplay(member.phoneNumber)} />
-                <Field label="이메일" value={member.email} />
-                <Field label="지원 학기" value={formatSemesterLabel(member.admissionSemester)} />
-                <Field label="제출 시각" value={formatDateTime(member.createdAt)} />
-                <Field label="회비 입금" value={member.isPayed ? '입금 완료' : '미입금'} />
-              </div>
-            </Section>
-
-            <FormAnswers answers={member.formAnswers} />
-
-            {toSafeExternalUrl(proofFileUrl) ? (
-              <Section title="증빙 서류">
-                <SafeExternalLink href={proofFileUrl} className={FILE_LINK_CLASS}>
-                  {String(proofFileUrl)}
-                </SafeExternalLink>
-              </Section>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-    </div>
+          ) : null}
+        </div>
+      ) : null}
+    </DuskDialog>
   )
 }

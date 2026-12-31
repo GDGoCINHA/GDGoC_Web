@@ -2,10 +2,29 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import AdminPagination from '@/components/admin/dashboard/AdminPagination'
+import {
+  ADMIN_ACCENT_BUTTON,
+  ADMIN_CAPTION,
+  ADMIN_CARD,
+  ADMIN_CONTAINER,
+  ADMIN_EMPTY_CELL,
+  ADMIN_ERROR_BANNER,
+  ADMIN_INSET,
+  ADMIN_PAGE,
+  ADMIN_TD,
+  ADMIN_TD_MUTED,
+  ADMIN_TH,
+  ADMIN_TITLE,
+  ADMIN_TR
+} from '@/components/admin/dashboard/adminStyles'
 import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
+
+const MBTI_INPUT =
+  'min-w-0 w-full rounded-full border border-admin-line bg-admin-base px-4 py-2.5 text-[15px] text-admin-ink outline-none transition-colors duration-200 focus:border-admin-accent mobile:text-base'
 
 type MbtiResultRow = {
   id: number
@@ -271,41 +290,35 @@ export default function DashboardMbtiPage() {
     [typeCounts]
   )
 
-  const pageNumbers = useMemo(() => {
-    const maxVisible = 7
-    const pages: number[] = []
-    const start = Math.max(1, page - Math.floor(maxVisible / 2))
-    const end = Math.min(totalPages, start + maxVisible - 1)
-    for (let p = start; p <= end; p += 1) pages.push(p)
-    return pages
-  }, [page, totalPages])
-
   if (forbidden) return <ForbiddenScreen />
 
   return (
-    <div className="min-h-screen bg-black px-6 py-8 text-white pc:px-10">
+    <div className={ADMIN_PAGE}>
       <Loader isLoading={loading || matchingLoading} />
 
-      <div className="mx-auto w-full max-w-[1280px] space-y-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="typo-h4 mobile:typo-m-h3">MBTI Admin Dashboard</h1>
-        </div>
+      <section className={`${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
+        <p data-admin-reveal className={ADMIN_CAPTION}>
+          MBTI
+        </p>
+        <h1 data-admin-reveal className={`${ADMIN_TITLE} mt-2`}>
+          MBTI 결과 관리
+        </h1>
 
-        <div className="grid gap-4 pc:grid-cols-2">
-          <div className="rounded-xl border border-white/10 bg-gray-100/30 p-4">
-            <p className="typo-pc-b3 text-gray-700">저장된 MBTI 결과</p>
-            <p className="mt-1 text-2xl font-semibold text-white">{totalElements}명</p>
+        <div className="mt-4 grid gap-4 pc:grid-cols-2">
+          <div className={ADMIN_CARD}>
+            <p className="text-[13px] text-admin-ink-dim">저장된 MBTI 결과</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{totalElements}명</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-gray-100/30 p-4">
-            <p className="typo-pc-b3 text-gray-700">유형 분포</p>
+          <div className={ADMIN_CARD}>
+            <p className="text-[13px] text-admin-ink-dim">유형 분포</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {sortedTypeCounts.length === 0 ? (
-                <span className="typo-pc-c2 text-gray-700">집계 데이터 없음</span>
+                <span className="text-[13px] text-admin-ink-dim">집계 데이터 없음</span>
               ) : (
                 sortedTypeCounts.map((item) => (
                   <span
                     key={item.mbtiType}
-                    className="inline-flex rounded-full border border-white/20 px-3 py-1 typo-pc-c2"
+                    className="inline-flex rounded-full bg-admin-tag px-3 py-1 text-[13px] text-admin-tag-ink"
                   >
                     {item.mbtiType} {item.count}명
                   </span>
@@ -315,9 +328,9 @@ export default function DashboardMbtiPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-black p-4">
+        <div className={`${ADMIN_CARD} mt-4`}>
           <div className="flex flex-col gap-3 pc:flex-row pc:items-center pc:justify-between">
-            <h2 className="typo-pc-h4">MBTI 결과 조회</h2>
+            <h2 className="text-[17px] font-semibold tracking-[-0.025em]">MBTI 결과 조회</h2>
             <div className="flex w-full gap-2 pc:w-auto">
               <input
                 value={searchInput}
@@ -329,7 +342,8 @@ export default function DashboardMbtiPage() {
                   }
                 }}
                 placeholder="이름/학번/유형 검색"
-                className="h-11 w-full rounded-lg border border-gray-300 bg-gray-100 px-3 text-white outline-none focus:border-white pc:w-[300px]"
+                aria-label="MBTI 결과 검색"
+                className={`${MBTI_INPUT} pc:w-[300px]`}
               />
               <button
                 type="button"
@@ -337,7 +351,7 @@ export default function DashboardMbtiPage() {
                   setPage(1)
                   setQuery(searchInput)
                 }}
-                className="h-11 rounded-lg bg-red px-4 typo-pc-b3 text-white"
+                className={ADMIN_ACCENT_BUTTON}
               >
                 검색
               </button>
@@ -345,35 +359,35 @@ export default function DashboardMbtiPage() {
           </div>
 
           {error ? (
-            <div className="mt-4 rounded-xl border border-red bg-red-400/30 p-4 typo-pc-b3 text-red">
+            <p role="alert" className={ADMIN_ERROR_BANNER}>
               {error}
-            </div>
+            </p>
           ) : null}
 
-          <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
-            <table className="w-full min-w-[760px] border-collapse">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-admin-line-soft">
+            <table className="w-full min-w-max border-collapse">
               <thead>
-                <tr className="bg-gray-100 text-left">
-                  <th className="px-4 py-3 typo-pc-b3 text-gray-700">이름</th>
-                  <th className="px-4 py-3 typo-pc-b3 text-gray-700">학번</th>
-                  <th className="px-4 py-3 typo-pc-b3 text-gray-700">유형</th>
-                  <th className="px-4 py-3 typo-pc-b3 text-gray-700">수정 시각</th>
+                <tr>
+                  <th className={ADMIN_TH}>이름</th>
+                  <th className={ADMIN_TH}>학번</th>
+                  <th className={ADMIN_TH}>유형</th>
+                  <th className={ADMIN_TH}>수정 시각</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center typo-pc-b3 text-gray-700">
+                    <td colSpan={4} className={ADMIN_EMPTY_CELL}>
                       조회된 MBTI 결과가 없습니다.
                     </td>
                   </tr>
                 ) : (
                   rows.map((row) => (
-                    <tr key={row.id} className="border-t border-white/10 bg-black">
-                      <td className="px-4 py-3 typo-pc-b3">{row.name}</td>
-                      <td className="px-4 py-3 typo-pc-b3">{row.studentId}</td>
-                      <td className="px-4 py-3 typo-pc-b3">{row.mbtiType}</td>
-                      <td className="px-4 py-3 typo-pc-b3 text-gray-700">
+                    <tr key={row.id} className={ADMIN_TR}>
+                      <td className={ADMIN_TD}>{row.name}</td>
+                      <td className={ADMIN_TD}>{row.studentId}</td>
+                      <td className={ADMIN_TD}>{row.mbtiType}</td>
+                      <td className={ADMIN_TD_MUTED}>
                         {row.updatedAt ? new Date(row.updatedAt).toLocaleString('ko-KR') : '-'}
                       </td>
                     </tr>
@@ -382,49 +396,20 @@ export default function DashboardMbtiPage() {
               </tbody>
             </table>
           </div>
-
-          <div className="mt-4 flex items-center justify-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="h-9 rounded-lg border border-white/20 px-3 typo-pc-c2 disabled:opacity-50"
-            >
-              이전
-            </button>
-            {pageNumbers.map((pageNumber) => (
-              <button
-                key={pageNumber}
-                type="button"
-                onClick={() => setPage(pageNumber)}
-                className={`h-9 min-w-9 rounded-lg border px-3 typo-pc-c2 ${
-                  pageNumber === page
-                    ? 'border-white bg-white text-black'
-                    : 'border-white/20 text-white hover:border-white'
-                }`}
-              >
-                {pageNumber}
-              </button>
-            ))}
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              className="h-9 rounded-lg border border-white/20 px-3 typo-pc-c2 disabled:opacity-50"
-            >
-              다음
-            </button>
-          </div>
         </div>
+      </section>
 
-        <div className="rounded-xl border border-white/10 bg-black p-4">
-          <h2 className="typo-pc-h4">CSV 기반 팀 매칭</h2>
-          <p className="mt-1 typo-pc-c2 text-gray-700">
+      <AdminPagination page={page} totalPages={totalPages} onChange={setPage} />
+
+      <section className={`${ADMIN_CONTAINER} pt-4`}>
+        <div className={ADMIN_CARD}>
+          <h2 className="text-[17px] font-semibold tracking-[-0.025em]">CSV 기반 팀 매칭</h2>
+          <p className="mt-1 break-keep text-[13px] text-admin-ink-dim">
             이름, 입학년도 2자리 CSV를 업로드하면 저장된 MBTI 결과와 매칭해 팀을 자동 분배합니다.
           </p>
 
           <div className="mt-4 grid gap-3 pc:grid-cols-[1fr_auto_auto] pc:items-center">
-            <label className="flex h-11 cursor-pointer items-center rounded-lg border border-white/20 px-3 typo-pc-c2 hover:border-white">
+            <label className="flex cursor-pointer items-center rounded-full border border-admin-line px-4 py-2.5 text-[14px] text-admin-ink-muted transition-colors duration-200 hover:border-admin-accent hover:text-admin-ink">
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -438,22 +423,20 @@ export default function DashboardMbtiPage() {
               {csvFileName || 'CSV 파일 선택'}
             </label>
 
-            <div className="flex h-11 items-center rounded-lg border border-white/10 bg-gray-100/30 px-4 typo-pc-c2 text-gray-700">
-              팀 인원 6명 고정
-            </div>
+            <div className="px-1 text-[13px] text-admin-ink-dim">팀 인원 6명 고정</div>
 
             <button
               type="button"
               disabled={matchingLoading}
               aria-busy={matchingLoading}
               onClick={handleRunMatching}
-              className="h-11 rounded-lg bg-red px-4 typo-pc-b3 text-white disabled:opacity-60"
+              className={ADMIN_ACCENT_BUTTON}
             >
               팀 매칭 실행
             </button>
           </div>
 
-          <div className="mt-3 rounded-lg border border-white/10 bg-gray-100/30 p-3 typo-pc-c2 text-gray-700">
+          <div className={`${ADMIN_INSET} mt-3 text-[13px] leading-[1.7] text-admin-ink-dim`}>
             CSV 후보 인원: {csvCandidates.length}명
             <br />
             학번은 `22`, `23`처럼 입학년도 2자리 기준으로 비교합니다.
@@ -462,46 +445,54 @@ export default function DashboardMbtiPage() {
           </div>
 
           {matchingError ? (
-            <div className="mt-3 rounded-xl border border-red bg-red-400/30 p-4 typo-pc-b3 text-red">
+            <p role="alert" className={ADMIN_ERROR_BANNER}>
               {matchingError}
-            </div>
+            </p>
           ) : null}
 
           {matchingResult ? (
             <div className="mt-4 space-y-4">
               <div className="grid gap-3 pc:grid-cols-4">
-                <div className="rounded-lg border border-white/10 bg-gray-100/30 p-3">
-                  <p className="typo-pc-c2 text-gray-700">원본 후보</p>
-                  <p className="typo-pc-h4 text-white">{matchingResult.totalCandidates}</p>
+                <div className={ADMIN_INSET}>
+                  <p className="text-[13px] text-admin-ink-dim">원본 후보</p>
+                  <p className="text-[17px] font-semibold tabular-nums">
+                    {matchingResult.totalCandidates}
+                  </p>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-gray-100/30 p-3">
-                  <p className="typo-pc-c2 text-gray-700">중복 제거 후</p>
-                  <p className="typo-pc-h4 text-white">{matchingResult.uniqueCandidates}</p>
+                <div className={ADMIN_INSET}>
+                  <p className="text-[13px] text-admin-ink-dim">중복 제거 후</p>
+                  <p className="text-[17px] font-semibold tabular-nums">
+                    {matchingResult.uniqueCandidates}
+                  </p>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-gray-100/30 p-3">
-                  <p className="typo-pc-c2 text-gray-700">팀 편성 인원</p>
-                  <p className="typo-pc-h4 text-white">{matchingResult.matchedCount}</p>
+                <div className={ADMIN_INSET}>
+                  <p className="text-[13px] text-admin-ink-dim">팀 편성 인원</p>
+                  <p className="text-[17px] font-semibold tabular-nums">
+                    {matchingResult.matchedCount}
+                  </p>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-gray-100/30 p-3">
-                  <p className="typo-pc-c2 text-gray-700">편성 제외</p>
-                  <p className="typo-pc-h4 text-white">{matchingResult.unmatchedCount}</p>
+                <div className={ADMIN_INSET}>
+                  <p className="text-[13px] text-admin-ink-dim">편성 제외</p>
+                  <p className="text-[17px] font-semibold tabular-nums">
+                    {matchingResult.unmatchedCount}
+                  </p>
                 </div>
               </div>
 
               <div className="grid gap-4 pc:grid-cols-2">
                 {matchingResult.teams.map((team) => (
-                  <div key={team.teamNumber} className="rounded-xl border border-white/10 bg-black p-4">
-                    <p className="typo-pc-h4 text-white">Team {team.teamNumber}</p>
+                  <div key={team.teamNumber} className={ADMIN_INSET}>
+                    <p className="text-[17px] font-semibold">Team {team.teamNumber}</p>
                     <ul className="mt-3 space-y-2">
                       {team.members.map((member) => (
                         <li
                           key={`${team.teamNumber}-${member.studentId}`}
-                          className="flex items-center justify-between rounded-lg border border-white/10 px-3 py-2"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-admin-line-soft px-3 py-2"
                         >
-                          <span className="typo-pc-b3">
+                          <span className="text-[14px]">
                             {member.name} ({member.studentId})
                           </span>
-                          <span className="rounded-full border border-white/20 px-2 py-1 typo-pc-c2">
+                          <span className="shrink-0 rounded-full bg-admin-tag px-2.5 py-1 text-[12px] text-admin-tag-ink">
                             {member.hasMbtiResult ? member.mbtiType : 'MBTI 미참여'}
                           </span>
                         </li>
@@ -512,13 +503,13 @@ export default function DashboardMbtiPage() {
               </div>
 
               {matchingResult.unmatchedCandidates.length > 0 ? (
-                <div className="rounded-xl border border-white/10 bg-black p-4">
-                  <p className="typo-pc-h4 text-white">매칭 실패 목록</p>
+                <div className={ADMIN_INSET}>
+                  <p className="text-[17px] font-semibold">매칭 실패 목록</p>
                   <ul className="mt-3 space-y-2">
                     {matchingResult.unmatchedCandidates.map((candidate) => (
                       <li
                         key={`${candidate.studentId}-${candidate.name}`}
-                        className="rounded-lg border border-white/10 px-3 py-2 typo-pc-b3"
+                        className="rounded-xl border border-admin-line-soft px-3 py-2 text-[14px]"
                       >
                         {candidate.name} ({candidate.studentId}) - {candidate.reason}
                       </li>
@@ -529,7 +520,7 @@ export default function DashboardMbtiPage() {
             </div>
           ) : null}
         </div>
-      </div>
+      </section>
     </div>
   )
 }

@@ -2,6 +2,12 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 
+import {
+  ADMIN_CAPTION,
+  ADMIN_CONTAINER,
+  ADMIN_PAGE,
+  ADMIN_TITLE
+} from '@/components/admin/dashboard/adminStyles'
 import { CoreFormEditor } from '@/components/admin/recruit/CoreFormEditor'
 import { FormEditor } from '@/components/admin/recruit/FormEditor'
 import { GuideEditor } from '@/components/admin/recruit/GuideEditor'
@@ -28,15 +34,18 @@ export default function RecruitAdmin() {
   const tab = TABS.find(({ id }) => id === requestedTab)?.id ?? 'schedule'
 
   return (
-    <main className="mx-auto w-full max-w-[860px] px-[clamp(20px,5vw,44px)] pb-24 pt-14">
-      <h1 className="text-[clamp(26px,3vw,38px)] font-semibold leading-[1.26] tracking-[-0.03em]">
+    <main className={`${ADMIN_PAGE} ${ADMIN_CONTAINER} pt-[clamp(20px,2.5vw,32px)]`}>
+      <p data-admin-reveal className={ADMIN_CAPTION}>
+        Recruit
+      </p>
+      <h1 data-admin-reveal className={`${ADMIN_TITLE} mt-2`}>
         모집 관리
       </h1>
-      <p className="mt-3 text-sm leading-[1.7] text-dusk-ink-700">
+      <p className="mt-2 break-keep text-[13px] leading-[1.7] text-admin-ink-dim">
         저장하면 랜딩과 지원 화면에 바로 반영됩니다. 이미 제출된 지원서는 바뀌지 않습니다.
       </p>
 
-      <nav aria-label="모집 관리 메뉴" className="mt-7 flex flex-wrap gap-2">
+      <nav aria-label="모집 관리 메뉴" className="mt-5 flex flex-wrap gap-2">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -51,7 +60,7 @@ export default function RecruitAdmin() {
       </nav>
 
       {/* 탭을 옮겨도 저장하지 않은 내용이 남도록 숨기기만 한다. */}
-      <div className="mt-9">
+      <div className="mt-6 max-w-[860px]">
         <div hidden={tab !== 'schedule'}>
           <SchedulePanel apiClient={apiClient} />
         </div>

@@ -59,6 +59,8 @@
   --color-dusk-slot: #251e2c;
   --color-dusk-card: #241c22;
   --color-dusk-field: #282132;
+  /* DuskShell 그라디언트가 화면 아래 끝에서 갖는 색 */
+  --color-dusk-edge: #2c2028;
 
   /* 텍스트 — 밝은 쪽이 낮은 번호. 디자인 파일의 미세 변형(#B3A7AC, #B0A3AB,
      #E2DADD 등)은 육안 구분이 안 되는 차이라 가장 가까운 단계로 흡수했다. */
@@ -85,36 +87,37 @@
   --color-tag-event: #e0a24e;
 
   /* ----------------------------------------------------------------------
-     Admin 팔레트 — 2026 관리자 대시보드 리디자인 (허브 · Users)
-     핸드오프 "Design Tokens" 기준. dusk(warm + ember)와 다른 near-black +
-     lavender 계열이며, 이 차이는 의도된 선택이다. 관리자 화면 중
-     /dashboard/landing 은 여전히 dusk 다.
+     Admin 팔레트 — 운영 페이지의 역할별 색
+
+     값은 dusk 토큰을 가리킨다. 사이트 색을 바꾸면 운영 페이지도 함께 바뀌므로
+     여기에 HEX 를 직접 적지 않는다. 화면 바탕은 `dashboard/layout.tsx` 의 DuskShell 이 그린다.
      ---------------------------------------------------------------------- */
 
-  /* 표면 */
-  --color-admin-base: #0a0a0c;
-  --color-admin-card: #101014;
-  --color-admin-veil: rgba(10, 10, 12, 0.84);
+  /* 표면 — base 는 카드 안에서 한 단 들어간 칸이다. 화면 바탕으로 쓰지 않는다 */
+  --color-admin-base: var(--color-dusk-base);
+  --color-admin-card: var(--color-dusk-field);
+  --color-admin-veil: color-mix(in srgb, var(--color-dusk-base) 84%, transparent);
 
   /* 텍스트 — 밝은 쪽이 앞 */
-  --color-admin-ink: #f4f4f6;
-  --color-admin-ink-muted: #a7a7b2;
-  --color-admin-ink-soft: #8e8e99;
-  --color-admin-ink-dim: #6e6e79;
-  --color-admin-ink-faint: #57575f;
+  --color-admin-ink: var(--color-dusk-ink-100);
+  --color-admin-ink-muted: var(--color-dusk-ink-500);
+  --color-admin-ink-soft: var(--color-dusk-ink-600);
+  --color-admin-ink-dim: var(--color-dusk-ink-700);
+  --color-admin-ink-faint: var(--color-dusk-ink-800);
 
   /* 강조 */
-  --color-admin-accent: #c3b5fd;
-  --color-admin-accent-ink: #15121f;
-  --color-admin-ok: #4ade80;
+  --color-admin-accent: var(--color-ember);
+  --color-admin-accent-ink: var(--color-ember-ink);
+  --color-admin-accent-hover: var(--color-dusk-ink-100);
+  --color-admin-ok: var(--color-signal-ok);
   --color-admin-pure: #ffffff;
 
   /* 괘선 — 세기가 다른 네 단계를 실제로 구분해 쓴다 */
-  --color-admin-line-strong: rgba(255, 255, 255, 0.16);
-  --color-admin-line: rgba(255, 255, 255, 0.11);
-  --color-admin-line-soft: rgba(255, 255, 255, 0.09);
-  --color-admin-line-row: rgba(255, 255, 255, 0.07);
-  --color-admin-line-veil: rgba(255, 255, 255, 0.08);
+  --color-admin-line-strong: color-mix(in srgb, var(--color-dusk-ink-100) 20%, transparent);
+  --color-admin-line: color-mix(in srgb, var(--color-dusk-ink-100) 14%, transparent);
+  --color-admin-line-soft: color-mix(in srgb, var(--color-dusk-ink-100) 10%, transparent);
+  --color-admin-line-row: color-mix(in srgb, var(--color-dusk-ink-100) 7%, transparent);
+  --color-admin-line-veil: color-mix(in srgb, var(--color-dusk-ink-100) 8%, transparent);
 
   /* 강조 틴트 — 비율을 화면마다 다시 적지 않도록 파생을 여기서 끝낸다 */
   --color-admin-badge: color-mix(in srgb, var(--color-admin-accent) 13%, var(--color-admin-card));
@@ -131,11 +134,6 @@
     var(--color-admin-ink)
   );
   --color-admin-tag-ink: color-mix(in srgb, var(--color-admin-accent) 42%, var(--color-admin-ink));
-  --color-admin-accent-hover: color-mix(
-    in srgb,
-    var(--color-admin-accent) 62%,
-    var(--color-admin-pure)
-  );
   --color-admin-line-accent: color-mix(in srgb, var(--color-admin-accent) 45%, transparent);
   --color-admin-line-current: color-mix(in srgb, var(--color-admin-accent) 60%, transparent);
   --color-admin-rule: color-mix(in srgb, var(--color-admin-accent) 55%, transparent);
@@ -187,10 +185,6 @@
   */
   :root:has(.bg-dusk-base) {
     background-color: var(--color-dusk-base);
-  }
-
-  :root:has(.bg-admin-base) {
-    background-color: var(--color-admin-base);
   }
 
   /*

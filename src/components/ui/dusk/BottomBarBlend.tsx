@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 interface BottomBarBlendProps {
   /** 배경이 화면 아래 끝에서 갖는 색. */
-  color: `#${string}`
+  color: `#${string}` | `var(--color-${string})`
   /** `viewport-backdrop` 으로 깐 고정 배경. */
   children: ReactNode
 }

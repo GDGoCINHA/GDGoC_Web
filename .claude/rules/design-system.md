@@ -54,6 +54,12 @@ const { pending, busy, run } = useAction() // src/hooks/useAction.ts
   `minRole`·`teams` 는 서버 `@Authorize` 와 같게 적는다.
 - 헤더에서 로그인 정보로 글자를 바꿀 때는 `useHydrated` 를 거친다. 정적 HTML 은 비로그인 상태라 어긋난다.
 
+## 운영 페이지의 바탕과 상세 창은 한 곳에서 정한다
+
+- 운영 페이지의 바탕은 `dashboard/layout.tsx` 의 `DuskShell` 이 그린다. 화면에서 배경색을 주거나 `DuskShell` 을 또 감싸지 않는다.
+- 제목·표·버튼·카드는 `components/admin/dashboard/adminStyles.ts` 상수를 쓴다. `admin-*` 색은 `dusk-*` 를 가리키므로 HEX 를 새로 적지 않는다.
+- 상세·편집 창은 `components/ui/dusk/DuskDialog.tsx` 로 만든다. 읽기만 하는 창에만 `dismissible` 을 켠다. 입력하는 창에서 켜면 실수로 닫혀 적던 내용이 사라진다.
+
 ## `GdgMajorDropdown` 은 `device` prop 이 필수다
 
 빠뜨리면 **편집 모드 진입 즉시 페이지가 크래시한다.** 실제로 배포된 적이 있다.

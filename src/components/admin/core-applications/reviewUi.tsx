@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { ADMIN_CAPTION } from '@/components/admin/dashboard/adminStyles'
+import { ADMIN_CAPTION, ADMIN_INSET } from '@/components/admin/dashboard/adminStyles'
 import type { RecruitCoreResultStatus } from '@/types/recruitCoreReview'
 
 /** 표에 enum 을 그대로 보여 주면 읽는 사람이 매번 번역해야 한다. */
@@ -19,8 +19,6 @@ export const STATUS_TONE: Record<RecruitCoreResultStatus, string> = {
   ACCEPTED: 'text-signal-ok',
   REJECTED: 'text-signal-err'
 }
-
-export const REVIEW_CARD = 'rounded-2xl border border-admin-line-soft bg-admin-base p-4'
 
 export const REVIEW_INPUT =
   'w-full rounded-xl border border-admin-line bg-admin-card px-4 py-3 text-[14px] mobile:text-base text-admin-ink outline-none transition-colors duration-200 focus:border-admin-accent'
@@ -51,7 +49,7 @@ export function ReviewCard({
   children: ReactNode
 }) {
   return (
-    <section aria-label={title} className={REVIEW_CARD}>
+    <section aria-label={title} className={ADMIN_INSET}>
       <h4 className={ADMIN_CAPTION}>{title}</h4>
       {hint ? (
         <p className="mt-1.5 break-keep text-[13px] leading-[1.6] text-admin-ink-dim">{hint}</p>

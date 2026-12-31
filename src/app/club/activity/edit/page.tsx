@@ -449,7 +449,7 @@ export default function ClubActivityEditPage() {
 
               {message && <p className="text-sm text-signal-err">{message}</p>}
 
-              <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-[#2C2028] from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
+              <div className="sticky bottom-0 flex gap-2.5 bg-gradient-to-t from-dusk-edge from-70% to-transparent pb-[calc(12px+env(safe-area-inset-bottom))] pt-7">
                 <a href={backHref} className={DUSK_CANCEL_BUTTON}>
                   취소
                 </a>
