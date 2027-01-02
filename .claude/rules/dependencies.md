@@ -14,6 +14,8 @@ paths:
 
 `overrides`는 npm 전용이라 yarn v1은 읽지 않는다. 하위 의존성을 고정할 때는 **`resolutions`(yarn이 읽음)** 에 적고, npm으로 여는 사람을 위해 `overrides`에도 같은 값을 둔다.
 
+`echarts`·`uuid` 는 `pptx-preview` 가 옛 버전을 요구해 취약점 때문에 올려 둔 것이다. `pptx-preview` 를 바꾸면 차트가 든 PPTX 로 미리보기를 확인한다.
+
 ## 보안 패치
 
 Dependabot(`.github/dependabot.yml`)이 매주 `develop`으로 PR을 연다. 하위 의존성만 취약하면 해당 패키지의 `yarn.lock` 항목을 지우고 `yarn install`로 기존 범위 안에서 다시 잠그는 것이 가장 작은 변경이다.
