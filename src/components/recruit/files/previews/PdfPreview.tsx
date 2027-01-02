@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 
 import { PagedView } from '@/components/recruit/files/previews/PagedView'
+import { PreviewNote } from '@/components/recruit/files/previews/PreviewNote'
 import { PreviewLoading } from '@/components/recruit/files/PreviewNotice'
 import type { FilePreviewProps } from '@/components/recruit/files/previewRegistry'
 
@@ -20,6 +21,9 @@ GlobalWorkerOptions.workerSrc = `${ASSET_PATH}/pdf.worker.min.js`
 
 /** 아이폰은 캔버스가 이보다 크면 빈 화면을 그린다. */
 const MAX_CANVAS_PIXELS = 16_000_000
+
+/** 쪽마다 자리를 만들어 둔다. 내용 없이 쪽만 수만 개인 파일이면 자리만으로도 화면이 멈춘다. */
+const MAX_PAGES = 300
 
 /** A4 세로. 쪽 크기를 알기 전에 자리를 잡아 둔다. */
 const DEFAULT_ASPECT_RATIO = 210 / 297
@@ -52,13 +56,20 @@ export default function PdfPreview({ blob, onFail }: FilePreviewProps) {
   if (!document) return <PreviewLoading />
 
   return (
-    <PagedView
-      count={document.numPages}
-      unit="쪽"
-      renderPage={(index, visible) => (
-        <PdfPage document={document} pageNumber={index + 1} visible={visible} onFail={onFail} />
-      )}
-    />
+    <>
+      {document.numPages > MAX_PAGES ? (
+        <PreviewNote>
+          {document.numPages}쪽 중 {MAX_PAGES}쪽까지만 보입니다. 전체는 내려받아 확인해 주세요.
+        </PreviewNote>
+      ) : null}
+      <PagedView
+        count={Math.min(document.numPages, MAX_PAGES)}
+        unit="쪽"
+        renderPage={(index, visible) => (
+          <PdfPage document={document} pageNumber={index + 1} visible={visible} onFail={onFail} />
+        )}
+      />
+    </>
   )
 }
 

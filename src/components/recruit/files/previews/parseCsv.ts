@@ -1,12 +1,16 @@
-/** 따옴표 안의 쉼표와 줄바꿈은 값으로 본다. `maxRows` 줄까지만 읽는다. */
-export const parseCsv = (text: string, maxRows: number): string[][] => {
+/**
+ * 따옴표 안의 쉼표와 줄바꿈은 값으로 본다.
+ *
+ * `maxRows` 줄, `maxColumns` 열까지만 담는다. 쉼표만 수백만 개인 파일을 다 담으면 화면이 멈춘다.
+ */
+export const parseCsv = (text: string, maxRows: number, maxColumns: number): string[][] => {
   const rows: string[][] = []
   let row: string[] = []
   let cell = ''
   let quoted = false
 
   const endCell = () => {
-    row.push(cell)
+    if (row.length < maxColumns) row.push(cell)
     cell = ''
   }
   const endRow = () => {

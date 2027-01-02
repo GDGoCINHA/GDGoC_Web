@@ -4,8 +4,9 @@ import { PreviewNote } from '@/components/recruit/files/previews/PreviewNote'
 const MAX_ROWS = 500
 const MAX_COLUMNS = 50
 
-/** 넘쳤는지 알 수 있게 보일 것보다 한 줄 더 읽는다. */
+/** 넘쳤는지 알 수 있게 보일 것보다 한 줄, 한 열 더 읽는다. */
 export const SHEET_ROWS_TO_READ = MAX_ROWS + 1
+export const SHEET_COLUMNS_TO_READ = MAX_COLUMNS + 1
 
 const CELL_CLASS = 'border border-dusk-line px-3 py-2 align-top'
 const HEADING_CLASS = `${CELL_CLASS} bg-dusk-raise text-center font-normal text-dusk-ink-700`
