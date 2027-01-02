@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
 const BUTTON_CLASS =
-  'flex size-9 items-center justify-center rounded-full text-ember disabled:opacity-30'
+  'flex size-9 pointer-coarse:size-11 items-center justify-center rounded-full text-ember disabled:opacity-30'
 
 /** 「1 / 12」와 앞뒤 버튼. 한 쪽짜리면 그리지 않는다. 어디에 붙일지는 `className` 으로 정한다. */
 export function Pager({

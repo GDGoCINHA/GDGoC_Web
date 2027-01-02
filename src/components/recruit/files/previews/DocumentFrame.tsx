@@ -84,7 +84,7 @@ export function DocumentFrame({
   const ready = count > 0
 
   return (
-    <div className="relative">
+    <div className="relative flex flex-1 flex-col">
       {ready ? null : <PreviewLoading />}
       {html ? (
         <iframe
@@ -95,8 +95,8 @@ export function DocumentFrame({
           // 다 그리기 전에도 너비가 있어야 쪽 크기를 잴 수 있다. 감추지 않고 투명하게 둔다.
           // 사이트는 어두운 화면이라, 밝은 문서임을 적지 않으면 브라우저가 쪽 사이까지 하얗게 칠한다.
           className={cn(
-            'h-[65vh] w-full [color-scheme:light]',
-            ready ? '' : 'pointer-events-none absolute inset-0 opacity-0'
+            'absolute inset-0 size-full [color-scheme:light]',
+            ready ? '' : 'pointer-events-none opacity-0'
           )}
         />
       ) : null}
