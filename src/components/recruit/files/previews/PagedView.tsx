@@ -3,13 +3,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
+import { findCurrentPage, scrollToPage } from '@/components/recruit/files/previews/currentPage'
+
 /** 화면 밖 이만큼까지 미리 그려 넘길 때 빈 쪽이 보이지 않게 한다. */
 const PRERENDER_MARGIN = '800px 0px'
 
-/** 화면 가운데를 지나는 쪽을 지금 쪽으로 본다. */
-const CENTER_LINE = '-50% 0px'
-
-/** 여백(`rootMargin`)은 스크롤하는 상자를 기준으로 잡아야 먹는다. 비워 두면 상자 밖이 잘려 미리 그리지 못한다. */
+/** 미리 그릴 여백(`rootMargin`)은 스크롤하는 상자를 기준으로 잡아야 먹는다. 비워 두면 상자 밖이 잘려 미리 그리지 못한다. */
 const findScroller = (node: HTMLElement | null): HTMLElement | null => {
   let parent = node?.parentElement ?? null
   while (parent && !/auto|scroll/.test(getComputedStyle(parent).overflowY)) {
@@ -50,26 +49,21 @@ export function PagedView({
         }),
       { root, rootMargin: PRERENDER_MARGIN }
     )
-    const position = new IntersectionObserver(
-      (entries) => {
-        const entered = entries.find((entry) => entry.isIntersecting)
-        if (entered) setCurrent(indexOf(entered))
-      },
-      { root, rootMargin: CENTER_LINE }
-    )
-    pages.forEach((page) => {
-      if (!page) return
-      visibility.observe(page)
-      position.observe(page)
-    })
+    pages.forEach((page) => page && visibility.observe(page))
+
+    const updateCurrent = () => root && setCurrent(findCurrentPage(pages, root))
+    root?.addEventListener('scroll', updateCurrent, { passive: true })
     return () => {
       visibility.disconnect()
-      position.disconnect()
+      root?.removeEventListener('scroll', updateCurrent)
     }
   }, [count])
 
-  const goTo = (index: number) =>
-    pagesRef.current[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const goTo = (index: number) => {
+    const page = pagesRef.current[index]
+    const scroller = findScroller(page)
+    if (page && scroller) scrollToPage(page, scroller)
+  }
 
   const buttonClass =
     'flex size-9 items-center justify-center rounded-full text-ember disabled:opacity-30'
