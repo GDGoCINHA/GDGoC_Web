@@ -5,7 +5,7 @@ export function PreviewNotice({ role, children }: { role?: 'alert'; children: Re
   return (
     <div
       role={role}
-      className="flex min-h-[60vh] flex-col items-center justify-center gap-3 break-keep text-center text-[14px] leading-[1.6] text-dusk-ink-600"
+      className="flex flex-1 flex-col items-center justify-center gap-3 break-keep text-center text-[14px] leading-[1.6] text-dusk-ink-600"
     >
       {children}
     </div>

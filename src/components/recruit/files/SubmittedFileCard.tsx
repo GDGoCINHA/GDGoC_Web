@@ -73,13 +73,15 @@ function CardContent({
   return (
     <>
       <Thumbnail file={file} source={source} />
-      <span
-        title={file.name}
-        className="line-clamp-2 min-w-0 flex-1 text-[14px] leading-[1.5] text-dusk-ink-100 [overflow-wrap:anywhere]"
-      >
-        {file.name}
+      <span className="flex min-w-0 flex-1 items-center gap-3 mobile:flex-col mobile:items-start mobile:gap-0.5">
+        <span
+          title={file.name}
+          className="line-clamp-2 min-w-0 text-[14px] pc:flex-1 leading-[1.5] text-dusk-ink-100 [overflow-wrap:anywhere]"
+        >
+          {file.name}
+        </span>
+        <span className="shrink-0 text-[13px] text-dusk-ink-700">{action}</span>
       </span>
-      <span className="shrink-0 text-[13px] text-dusk-ink-700">{action}</span>
     </>
   )
 }

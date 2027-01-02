@@ -66,7 +66,7 @@ export function PagedView({
   }
 
   const buttonClass =
-    'flex size-9 items-center justify-center rounded-full text-ember disabled:opacity-30'
+    'flex size-9 pointer-coarse:size-11 items-center justify-center rounded-full text-ember disabled:opacity-30'
 
   return (
     <div>

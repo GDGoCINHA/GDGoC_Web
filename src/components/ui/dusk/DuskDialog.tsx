@@ -19,6 +19,8 @@ interface DuskDialogProps {
   dismissible?: boolean
   /** 제목 줄에서 닫기 왼쪽에 놓는 버튼. */
   actions?: ReactNode
+  /** 내용과 상관없이 화면 높이를 다 쓴다. 문서를 보는 창에서 켠다. 본문은 세로 flex 가 된다. */
+  fill?: boolean
   /** 본문이 길어도 아래에 항상 보이는 자리. 저장 버튼을 둔다. */
   footer?: ReactNode
   onClose: () => void
@@ -90,6 +92,7 @@ export default function DuskDialog({
   size = 'md',
   dismissible = false,
   actions,
+  fill = false,
   footer,
   onClose,
   children
@@ -105,7 +108,7 @@ export default function DuskDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-dusk-base/80 px-4 py-6 font-pretendard backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-dusk-base/80 px-4 py-6 font-pretendard backdrop-blur-sm [@media(max-height:500px)]:py-2"
       // 본문 글자를 끌어서 고르다 바깥에서 손을 떼도 click 은 배경에서 난다. 누른 자리도 배경일 때만 닫는다.
       onMouseDown={(event) => {
         pressedBackdrop.current = isBackdrop(event)
@@ -122,10 +125,17 @@ export default function DuskDialog({
         aria-labelledby={titleId}
         className={cn(
           'flex max-h-full w-full flex-col overflow-hidden rounded-[20px] border border-dusk-line bg-dusk-field text-dusk-ink-100 shadow-[0_14px_30px_rgba(0,0,0,0.45)] outline-none',
-          PANEL_WIDTH[size]
+          PANEL_WIDTH[size],
+          fill && 'h-full'
         )}
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-dusk-line-soft px-6 py-5 mobile:px-5">
+        <header
+          className={cn(
+            'flex shrink-0 items-start justify-between gap-4 border-b border-dusk-line-soft px-6 py-5 mobile:px-5 [@media(max-height:500px)]:py-3',
+            // 버튼이 둘 이상이면 휴대폰에서는 제목 자리가 거의 남지 않는다.
+            actions && 'mobile:flex-col mobile:gap-3'
+          )}
+        >
           <div className="min-w-0">
             <h2
               id={titleId}
@@ -144,14 +154,19 @@ export default function DuskDialog({
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 whitespace-nowrap rounded-full border border-dusk-line px-[18px] py-2 text-[13px] text-dusk-ink-500 transition-colors hover:border-ember hover:text-dusk-ink-100"
+              className="shrink-0 whitespace-nowrap rounded-full border border-dusk-line px-[18px] py-2 text-[13px] pointer-coarse:min-h-11 text-dusk-ink-500 transition-colors hover:border-ember hover:text-dusk-ink-100"
             >
               닫기
             </button>
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 mobile:px-5">
+        <div
+          className={cn(
+            'min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 mobile:px-5 [@media(max-height:500px)]:py-3',
+            fill && 'flex flex-col'
+          )}
+        >
           {children}
         </div>
 

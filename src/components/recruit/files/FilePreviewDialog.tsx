@@ -89,19 +89,20 @@ export function FilePreviewDialog({
         .join(' · ')}
       size="lg"
       dismissible
+      fill
       actions={
         <button
           type="button"
           disabled={!blob}
           onClick={() => blob && saveBlob(blob, file.name)}
-          className="whitespace-nowrap rounded-full bg-ember px-[18px] py-2 text-[13px] font-medium text-ember-ink transition-colors hover:bg-dusk-ink-100 disabled:opacity-50"
+          className="whitespace-nowrap rounded-full bg-ember px-[18px] py-2 pointer-coarse:min-h-11 text-[13px] font-medium text-ember-ink transition-colors hover:bg-dusk-ink-100 disabled:opacity-50"
         >
           다운로드
         </button>
       }
       onClose={onClose}
     >
-      <div className="min-h-[60vh]">
+      <div className="flex flex-1 flex-col">
         {state.status === 'loading' ? <PreviewLoading /> : null}
         {state.status === 'ready' && Preview ? (
           <PreviewBoundary onFail={handleFail}>
