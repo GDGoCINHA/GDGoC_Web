@@ -13,7 +13,7 @@ paths:
 
 - **화면과 상태에 AWS 주소를 두지 않는다.** 올리기와 받기 모두 `recruitFileClient.ts` 로 서버를 거친다. 공개 파일의 `uploadClient.ts` 를 쓰지 않는다.
 - **외부 뷰어(구글·MS 문서 보기 등)에 넘기지 않는다.** 미리보기는 모두 브라우저 안에서 그린다.
-- 받은 파일은 메모리에만 둔다. 미리보기는 10분이 지나면 지운다(`usePreviewExpiry`).
+- 받은 파일은 메모리에만 둔다. 미리보기와 카드의 썸네일은 10분이 지나면 지운다(`usePreviewExpiry`).
 
 ## 미리보기 형식을 늘릴 때
 
@@ -24,7 +24,7 @@ paths:
 
 지원자가 올린 파일이라 조작됐을 수 있다고 본다. 큰 파일이 화면을 멈추지 않게 그리는 양에 상한을 둔다.
 
-DOCX·XLSX·PPTX·ZIP 은 모두 압축 파일이다. 라이브러리에 넘기기 전에 `assertSafeArchive` 로 푼 크기를 확인한다(ZIP 은 이름만 읽어 풀지 않는다).
+DOCX·XLSX·PPTX·ZIP 은 모두 압축 파일이다. 라이브러리에 넘기기 전에 `assertSafeArchive` 로 푼 크기, XML 크기, 쪽 수를 확인한다(ZIP 은 이름만 읽어 풀지 않는다). 쪽 수 상한은 PDF 와 함께 `previews/limits.ts` 에 둔다.
 
 ## DOCX·PPTX 는 틀 안에서만 그린다
 

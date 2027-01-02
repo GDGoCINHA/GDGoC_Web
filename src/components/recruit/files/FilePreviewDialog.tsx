@@ -113,7 +113,9 @@ export function FilePreviewDialog({
           <PreviewNotice>
             <FileBadge name={file.name} className="size-[72px] rounded-2xl text-[18px]" />
             <span className="text-dusk-ink-100">미리보기를 표시할 수 없는 파일입니다.</span>
-            <span>손상되었거나 암호가 걸린 파일일 수 있습니다. 내려받아 확인해 주세요.</span>
+            <span>
+              너무 크거나, 손상되었거나, 암호가 걸린 파일일 수 있습니다. 내려받아 확인해 주세요.
+            </span>
           </PreviewNotice>
         ) : null}
         {state.status === 'failed' ? (
