@@ -22,6 +22,7 @@
 | `forbidden.md` | 403 처리 |
 | `design-system.md` | 컴포넌트, 버튼 피드백, 메뉴, 상세 창 |
 | `user-data.md` | 학과·전화번호의 저장 형식과 표시 형식 |
+| `recruit-files.md` | 지원서 파일 올리기·받기, 미리보기 형식 추가 |
 | `deployment.md` | 배포 워크플로, 정적 export |
 | `dependencies.md` | yarn, 버전 고정, 보안 패치 |
 | `artifact-lifecycle.md` | 문서를 어디에 남기나 |
