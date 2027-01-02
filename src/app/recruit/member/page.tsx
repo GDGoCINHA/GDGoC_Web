@@ -38,6 +38,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { useMemberRecruit } from '@/hooks/useMemberRecruit'
 import { fetchMyMemberApplication, fetchMyProfile } from '@/services/profile/profileClient'
+import { uploadRecruitFile } from '@/services/recruit/recruitFileClient'
 import type { MyMemberApplication, UserProfile } from '@/types/profile'
 import type { RecruitDocument, RecruitForm } from '@/types/recruitForm'
 import { isPositionAtLeast } from '@/utils/auth/role'
@@ -79,11 +80,6 @@ type RecruitFormErrorKey =
   | 'privacyAgreed'
 
 type RecruitFormErrors = Partial<Record<RecruitFormErrorKey, string>>
-
-type PresignedUploadResponse = {
-  key?: string
-  uploadUrl?: string
-}
 
 const initialFormState: RecruitFormState = {
   gender: '',
@@ -349,51 +345,6 @@ function RecruitMemberForm({
     scrollToTop()
   }
 
-  const uploadProofFile = async (client: AxiosInstance, file: File) => {
-    const presignedResponse = await client.post(
-      '/recruit/member/apply/proof-file/presigned-upload',
-      {
-        fileName: file.name,
-        contentType: file.type || 'application/octet-stream',
-        fileSize: file.size
-      }
-    )
-
-    const payload = unwrapPresignedUploadResponse(presignedResponse.data)
-    if (!payload?.key || !payload.uploadUrl) {
-      throw new Error('증빙 파일 업로드 URL 발급 응답이 올바르지 않습니다.')
-    }
-
-    // presigned URL 은 S3 로 바로 나간다. 여기에 Authorization 을 실으면 서명이 깨진다.
-    const uploadResponse = await fetch(payload.uploadUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': file.type || 'application/octet-stream'
-      },
-      body: file
-    })
-
-    if (!uploadResponse.ok) {
-      throw new Error('증빙 파일 S3 업로드에 실패했습니다.')
-    }
-
-    return payload.key
-  }
-
-  const unwrapPresignedUploadResponse = (raw: unknown): PresignedUploadResponse | null => {
-    if (!raw || typeof raw !== 'object') return null
-
-    const record = raw as Record<string, unknown>
-    if ('data' in record && record.data && typeof record.data === 'object') {
-      return unwrapPresignedUploadResponse(record.data)
-    }
-
-    return {
-      key: typeof record.key === 'string' ? record.key : undefined,
-      uploadUrl: typeof record.uploadUrl === 'string' ? record.uploadUrl : undefined
-    }
-  }
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setIsSubmitted(true)
@@ -419,7 +370,7 @@ function RecruitMemberForm({
       const { formRevision, answers } = recruitAnswers.payload
       const proofFileUrl =
         formData.enrolledClassification === '군휴학' && formData.proofFile
-          ? await uploadProofFile(apiClient, formData.proofFile)
+          ? await uploadRecruitFile(apiClient, formData.proofFile, 'recruitMember')
           : undefined
       const payload = {
         member: {

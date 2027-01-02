@@ -1,22 +1,22 @@
 'use client'
 
 import type { AxiosInstance } from 'axios'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { formatDateTime, InfoList, ReviewCard } from '@/components/admin/core-applications/reviewUi'
 import { ADMIN_ERROR_BANNER } from '@/components/admin/dashboard/adminStyles'
+import { SubmittedFileList } from '@/components/recruit/files/SubmittedFileList'
 import { FormAnswerSections } from '@/components/recruit/form/FormAnswerSections'
 import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
-import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import DuskDialog from '@/components/ui/dusk/DuskDialog'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { ENROLLMENT_LABELS, GENDER_LABELS } from '@/constant/recruitMember'
 import { readClubError } from '@/services/club/clubClient'
+import { memberApplicationFiles } from '@/services/recruit/recruitFileClient'
 import { fetchMemberApplication } from '@/services/recruit/recruitMemberClient'
 import type { RecruitMemberApplication } from '@/types/recruitMember'
 import { cn } from '@/utils/cn'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
-import { toSafeExternalUrl } from '@/utils/safeUrl'
 import { formatSemesterLabel } from '@/utils/semester'
 
 /** 부원 지원서 한 건을 읽는다. 코어 지원서 상세와 같은 모양이고, 합불 심사는 없다. */
@@ -31,6 +31,10 @@ export function MemberApplicationDialog({
 }) {
   const [detail, setDetail] = useState<RecruitMemberApplication | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const fileSource = useMemo(
+    () => memberApplicationFiles(apiClient, memberId),
+    [apiClient, memberId]
+  )
 
   useEffect(() => {
     let active = true
@@ -41,10 +45,6 @@ export function MemberApplicationDialog({
       active = false
     }
   }, [apiClient, memberId])
-
-  const proofFileUrl = toSafeExternalUrl(
-    detail?.answers?.answers.find((answer) => answer.inputType === 'PROOF_FILE')?.responseValue
-  )
 
   return (
     <DuskDialog
@@ -92,21 +92,16 @@ export function MemberApplicationDialog({
           >
             {(answer) => (
               <ReviewCard title={answer.label}>
-                <p className="whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
-                  <RecruitAnswerView answer={answer} />
-                </p>
+                <div className="whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
+                  <RecruitAnswerView answer={answer} fileSource={fileSource} />
+                </div>
               </ReviewCard>
             )}
           </FormAnswerSections>
 
-          {proofFileUrl ? (
+          {detail.proofFile ? (
             <ReviewCard title="재학 상태 증빙 파일">
-              <SafeExternalLink
-                href={proofFileUrl}
-                className="text-[14px] text-admin-accent underline underline-offset-2"
-              >
-                파일 열기
-              </SafeExternalLink>
+              <SubmittedFileList files={[detail.proofFile]} source={fileSource} />
             </ReviewCard>
           ) : null}
         </div>

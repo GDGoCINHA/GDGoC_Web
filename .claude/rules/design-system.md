@@ -62,6 +62,7 @@ const { pending, busy, run } = useAction() // src/hooks/useAction.ts
 - 운영 페이지의 바탕은 `dashboard/layout.tsx` 의 `DuskShell` 이 그린다. 화면에서 배경색을 주거나 `DuskShell` 을 또 감싸지 않는다.
 - 제목·표·버튼·카드는 `components/admin/dashboard/adminStyles.ts` 상수를 쓴다. `admin-*` 색은 `dusk-*` 를 가리키므로 HEX 를 새로 적지 않는다.
 - 상세·편집 창은 `components/ui/dusk/DuskDialog.tsx` 로 만든다. 읽기만 하는 창에만 `dismissible` 을 켠다. 입력하는 창에서 켜면 실수로 닫혀 적던 내용이 사라진다.
+- 상세 창 위에 창을 또 열 수 있다. Esc 는 맨 위 창만 받는다. 창 안에 창 마크업을 직접 그리지 말고 `DuskDialog` 를 하나 더 연다.
 
 ## `GdgMajorDropdown` 은 `device` 를 꼭 넘긴다
 

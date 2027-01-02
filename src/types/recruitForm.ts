@@ -107,6 +107,14 @@ export type RecruitDocument<T> = {
 
 export type RecruitUploadedFile = { key: string; name: string }
 
+/** 제출한 지원서에 붙은 파일. 내용은 `id` 로 서버에 요청해 받는다 (`recruitFileClient`). */
+export type RecruitSubmittedFile = {
+  id: string
+  name: string
+  /** 우리 저장소에 없는 옛 파일의 주소. 서버가 전달할 수 없어 링크로만 연다. */
+  externalUrl?: string | null
+}
+
 /** 표의 답변. 행 → 고른 열. */
 export type RecruitGridAnswer = Record<string, string | string[]>
 
@@ -135,7 +143,6 @@ export type RecruitFormAnswer = {
     | boolean
     | number
     | { row: string; choices: string[] }[]
-    /** 주소는 곧 만료되므로 저장하지 않는다. */
-    | { name: string; url: string }[]
+    | RecruitSubmittedFile[]
     | null
 }

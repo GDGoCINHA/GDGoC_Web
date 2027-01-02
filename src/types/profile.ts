@@ -1,4 +1,4 @@
-import type { RecruitFormAnswer } from '@/types/recruitForm'
+import type { RecruitFormAnswer, RecruitSubmittedFile } from '@/types/recruitForm'
 import type { CurrentSemester } from '@/types/semester'
 
 /**
@@ -85,17 +85,10 @@ export interface MyCoreApplicationDetail {
   }
   team: string
   formAnswers: RecruitFormAnswer[]
-  fileUrls: string[]
+  files: RecruitSubmittedFile[]
   resultStatus: ApplicationStatusValue
   createdAt: string
   updatedAt: string
-}
-
-export interface MemberApplicationAnswer {
-  id: number
-  /** 서버 InputType enum 의 이름 — 'INTERESTS' 처럼 온다. 폼의 키(gdgInterest)가 아니다. */
-  inputType: string
-  responseValue: unknown
 }
 
 /**
@@ -117,7 +110,7 @@ export interface MyMemberApplication {
   isPayed: boolean
   createdAt: string
   updatedAt: string
-  /** 증빙 파일만 여기서 읽는다. 질문의 답은 `formAnswers` 에 있다. */
-  answers: { answers: MemberApplicationAnswer[] } | null
   formAnswers: RecruitFormAnswer[]
+  /** 재학 상태 증빙. 내지 않았으면 비어 있다. */
+  proofFile?: RecruitSubmittedFile | null
 }

@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { toast } from '@/lib/toast'
 import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { readClubError } from '@/services/club/clubClient'
+import { uploadRecruitFile } from '@/services/recruit/recruitFileClient'
 import AlreadyStaffNotice from '@/components/recruit/AlreadyStaffNotice'
 import { useRecruitSemester } from '@/hooks/useRecruitSemester'
 import { RecruitFormGate, RecruitTeamFormsGate } from '@/components/recruit/form/RecruitFormGate'
@@ -41,7 +42,6 @@ import type {
   RecruitTeamForm,
   RecruitTeamFormDocument
 } from '@/types/recruitForm'
-import { unwrapApiResponse } from '@/utils/api/unwrap'
 import { cn } from '@/utils/cn'
 
 type RecruitStep = 0 | 1 | 2 | 3
@@ -68,11 +68,6 @@ type PrefillPayload = {
   email?: string
   major?: string
   phone?: string
-}
-
-type PresignedUploadResponse = {
-  key?: string
-  uploadUrl?: string
 }
 
 const STEPS = ['기본정보', '내용작성', '일정안내', '약관동의'] as const
@@ -363,37 +358,9 @@ function RecruitCoreForm({
     const uploadTargets = files.filter((item): item is FormFile & { file: File } =>
       Boolean(item.file)
     )
-    if (uploadTargets.length === 0) return []
-
-    const uploads = uploadTargets.map(async (target) => {
-      const presignedResponse = await apiClient.post('/resource/presigned-upload', {
-        fileName: target.file.name,
-        contentType: target.file.type || 'application/octet-stream',
-        fileSize: target.file.size,
-        s3key: 'recruitCore'
-      })
-
-      const payload = unwrapApiResponse<PresignedUploadResponse>(presignedResponse.data)
-      if (!payload?.key || !payload.uploadUrl) {
-        throw new Error(`${target.name} 업로드 URL 발급 응답이 올바르지 않습니다.`)
-      }
-
-      const uploadResponse = await fetch(payload.uploadUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': target.file.type || 'application/octet-stream'
-        },
-        body: target.file
-      })
-
-      if (!uploadResponse.ok) {
-        throw new Error(`${target.name} S3 업로드에 실패했습니다.`)
-      }
-
-      return payload.key
-    })
-
-    return Promise.all(uploads)
+    return Promise.all(
+      uploadTargets.map(({ file }) => uploadRecruitFile(apiClient, file, 'recruitCore'))
+    )
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

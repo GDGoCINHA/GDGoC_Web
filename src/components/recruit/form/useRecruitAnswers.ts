@@ -4,7 +4,7 @@ import type { AxiosInstance } from 'axios'
 import { useCallback, useMemo, useState } from 'react'
 
 import { useInterviewDates } from '@/hooks/useInterviewDates'
-import { requestPresignedUpload, uploadFileToS3 } from '@/services/board/uploadClient'
+import { uploadRecruitFile } from '@/services/recruit/recruitFileClient'
 import type {
   RecruitAnswers,
   RecruitAnswerValue,
@@ -19,9 +19,6 @@ export const FORM_CHANGED_STATUS = 412
 
 export const FORM_CHANGED_MESSAGE =
   '작성하는 동안 지원서 질문이나 면접 기간이 바뀌었습니다. 쓰던 답변은 그대로 두었으니 질문을 다시 확인한 뒤 제출해 주세요.'
-
-/** 서버 `S3KeyType`. 지원서 질문에 답으로 올리는 파일. */
-const FORM_FILE_S3_KEY = 'recruitForm'
 
 /**
  * 지원서 질문의 답변 상태. 운영진·부원 지원서와 팀 질문이 함께 쓴다.
@@ -51,9 +48,7 @@ export function useRecruitAnswers(
       if (!apiClient) throw new Error('미리보기에서는 파일을 올릴 수 없습니다.')
       setUploadingCount((count) => count + 1)
       try {
-        const { key, uploadUrl } = await requestPresignedUpload(apiClient, file, FORM_FILE_S3_KEY)
-        await uploadFileToS3(uploadUrl, file)
-        return { key, name: file.name }
+        return { key: await uploadRecruitFile(apiClient, file, 'recruitForm'), name: file.name }
       } finally {
         setUploadingCount((count) => count - 1)
       }

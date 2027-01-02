@@ -1,17 +1,22 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { AxiosInstance } from 'axios'
+import { type ReactNode, useMemo } from 'react'
 
+import { SubmittedFileList } from '@/components/recruit/files/SubmittedFileList'
 import { FormAnswerSections } from '@/components/recruit/form/FormAnswerSections'
 import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
-import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import DuskDialog from '@/components/ui/dusk/DuskDialog'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { ENROLLMENT_LABELS, GENDER_LABELS } from '@/constant/recruitMember'
+import {
+  coreApplicationFiles,
+  myMemberApplicationFiles,
+  type SubmittedFileSource
+} from '@/services/recruit/recruitFileClient'
 import type { MyCoreApplicationDetail, MyMemberApplication } from '@/types/profile'
 import type { RecruitFormAnswer } from '@/types/recruitForm'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
-import { toSafeExternalUrl } from '@/utils/safeUrl'
 import { formatSemesterLabel } from '@/utils/semester'
 
 const formatDateTime = (value?: string | null) => {
@@ -26,10 +31,6 @@ const formatDateTime = (value?: string | null) => {
     minute: '2-digit'
   })
 }
-
-/** 첨부 주소를 링크로 보일 때와, 링크로 열 수 없어 글자로만 보일 때의 모양. */
-const FILE_LINK_CLASS = 'block break-all text-[15px] text-tag-info underline'
-const FILE_TEXT_CLASS = 'break-all text-[15px] text-dusk-ink-500'
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
@@ -52,14 +53,20 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function LongAnswer({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Section title={label}>
-      <p className="whitespace-pre-wrap break-keep text-[15px] leading-[1.75] text-dusk-ink-200">
+      <div className="whitespace-pre-wrap break-keep text-[15px] leading-[1.75] text-dusk-ink-200">
         {children}
-      </p>
+      </div>
     </Section>
   )
 }
 
-function FormAnswers({ answers }: { answers: RecruitFormAnswer[] }) {
+function FormAnswers({
+  answers,
+  fileSource
+}: {
+  answers: RecruitFormAnswer[]
+  fileSource: SubmittedFileSource
+}) {
   return (
     <FormAnswerSections
       answers={answers}
@@ -67,7 +74,7 @@ function FormAnswers({ answers }: { answers: RecruitFormAnswer[] }) {
     >
       {(answer) => (
         <LongAnswer label={answer.label}>
-          <RecruitAnswerView answer={answer} />
+          <RecruitAnswerView answer={answer} fileSource={fileSource} />
         </LongAnswer>
       )}
     </FormAnswerSections>
@@ -76,6 +83,7 @@ function FormAnswers({ answers }: { answers: RecruitFormAnswer[] }) {
 
 interface ApplicationDetailModalProps {
   title: string
+  apiClient: AxiosInstance
   /** 둘 중 하나만 채운다. 로딩 중에는 둘 다 null 이다. */
   core?: MyCoreApplicationDetail | null
   member?: MyMemberApplication | null
@@ -92,15 +100,21 @@ interface ApplicationDetailModalProps {
  */
 export default function ApplicationDetailModal({
   title,
+  apiClient,
   core = null,
   member = null,
   loading = false,
   error = null,
   onClose
 }: ApplicationDetailModalProps) {
-  const proofFileUrl = member?.answers?.answers.find(
-    (answer) => answer.inputType === 'PROOF_FILE'
-  )?.responseValue
+  const coreApplicationId = core?.applicationId ?? null
+  const fileSource = useMemo(
+    () =>
+      coreApplicationId === null
+        ? myMemberApplicationFiles(apiClient)
+        : coreApplicationFiles(apiClient, coreApplicationId),
+    [apiClient, coreApplicationId]
+  )
 
   return (
     <DuskDialog title={title} dismissible onClose={onClose}>
@@ -125,22 +139,11 @@ export default function ApplicationDetailModal({
             </div>
           </Section>
 
-          <FormAnswers answers={core.formAnswers} />
+          <FormAnswers answers={core.formAnswers} fileSource={fileSource} />
 
           <Section title="첨부 파일">
-            {core.fileUrls.length > 0 ? (
-              <div className="space-y-2">
-                {core.fileUrls.map((url) => (
-                  <SafeExternalLink
-                    key={url}
-                    href={url}
-                    className={FILE_LINK_CLASS}
-                    fallback={<p className={FILE_TEXT_CLASS}>{url}</p>}
-                  >
-                    {url}
-                  </SafeExternalLink>
-                ))}
-              </div>
+            {core.files.length > 0 ? (
+              <SubmittedFileList files={core.files} source={fileSource} />
             ) : (
               <p className="text-[15px] text-dusk-ink-800">첨부 파일이 없습니다.</p>
             )}
@@ -169,13 +172,11 @@ export default function ApplicationDetailModal({
             </div>
           </Section>
 
-          <FormAnswers answers={member.formAnswers} />
+          <FormAnswers answers={member.formAnswers} fileSource={fileSource} />
 
-          {toSafeExternalUrl(proofFileUrl) ? (
+          {member.proofFile ? (
             <Section title="증빙 서류">
-              <SafeExternalLink href={proofFileUrl} className={FILE_LINK_CLASS}>
-                {String(proofFileUrl)}
-              </SafeExternalLink>
+              <SubmittedFileList files={[member.proofFile]} source={fileSource} />
             </Section>
           ) : null}
         </div>
