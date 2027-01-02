@@ -12,12 +12,14 @@ export type FilePreviewProps = {
 
 /** 열 때만 받는다. 형식마다 필요한 라이브러리가 커서 지원서 화면에 미리 싣지 않는다. */
 const ImagePreview = dynamic(() => import('@/components/recruit/files/previews/ImagePreview'))
+const PdfPreview = dynamic(() => import('@/components/recruit/files/previews/PdfPreview'))
 
 /**
  * 확장자 → 미리보기. **형식을 늘릴 때 고치는 유일한 곳이다.**
  * 여기 없는 형식은 카드를 누르면 바로 내려받는다.
  */
 const PREVIEWS: Record<string, ComponentType<FilePreviewProps>> = {
+  pdf: PdfPreview,
   png: ImagePreview,
   jpg: ImagePreview,
   jpeg: ImagePreview,
