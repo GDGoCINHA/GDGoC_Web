@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic'
 import type { ComponentType } from 'react'
 
 import { extensionOf } from '@/components/recruit/files/fileName'
+import { PreviewLoading } from '@/components/recruit/files/PreviewNotice'
 
 export type FilePreviewProps = {
   blob: Blob
@@ -11,10 +12,18 @@ export type FilePreviewProps = {
 }
 
 /** 열 때만 받는다. 형식마다 필요한 라이브러리가 커서 지원서 화면에 미리 싣지 않는다. */
-const ImagePreview = dynamic(() => import('@/components/recruit/files/previews/ImagePreview'))
-const PdfPreview = dynamic(() => import('@/components/recruit/files/previews/PdfPreview'))
-const TextPreview = dynamic(() => import('@/components/recruit/files/previews/TextPreview'))
-const CsvPreview = dynamic(() => import('@/components/recruit/files/previews/CsvPreview'))
+const ImagePreview = dynamic(() => import('@/components/recruit/files/previews/ImagePreview'), {
+  loading: PreviewLoading
+})
+const PdfPreview = dynamic(() => import('@/components/recruit/files/previews/PdfPreview'), {
+  loading: PreviewLoading
+})
+const TextPreview = dynamic(() => import('@/components/recruit/files/previews/TextPreview'), {
+  loading: PreviewLoading
+})
+const CsvPreview = dynamic(() => import('@/components/recruit/files/previews/CsvPreview'), {
+  loading: PreviewLoading
+})
 
 /**
  * 확장자 → 미리보기. **형식을 늘릴 때 고치는 유일한 곳이다.**

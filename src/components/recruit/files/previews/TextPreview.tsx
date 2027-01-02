@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import { PreviewLoading } from '@/components/recruit/files/PreviewNotice'
 import type { FilePreviewProps } from '@/components/recruit/files/previewRegistry'
 import { decodeText } from '@/components/recruit/files/previews/decodeText'
 import { PreviewNote } from '@/components/recruit/files/previews/PreviewNote'
@@ -22,7 +23,7 @@ export default function TextPreview({ blob, onFail }: FilePreviewProps) {
     }
   }, [blob, onFail])
 
-  if (text === null) return null
+  if (text === null) return <PreviewLoading />
 
   return (
     <>

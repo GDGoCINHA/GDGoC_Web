@@ -1,10 +1,11 @@
 'use client'
 
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { FileBadge } from '@/components/recruit/files/FileBadge'
 import { extensionOf, formatFileSize } from '@/components/recruit/files/fileName'
 import { PreviewBoundary } from '@/components/recruit/files/PreviewBoundary'
+import { PreviewLoading, PreviewNotice } from '@/components/recruit/files/PreviewNotice'
 import { findPreview } from '@/components/recruit/files/previewRegistry'
 import {
   PREVIEW_EXPIRED_MESSAGE,
@@ -101,43 +102,32 @@ export function FilePreviewDialog({
       onClose={onClose}
     >
       <div className="min-h-[60vh]">
-        {state.status === 'loading' ? <Notice>불러오는 중…</Notice> : null}
+        {state.status === 'loading' ? <PreviewLoading /> : null}
         {state.status === 'ready' && Preview ? (
           <PreviewBoundary onFail={handleFail}>
             <Preview blob={state.blob} name={file.name} onFail={handleFail} />
           </PreviewBoundary>
         ) : null}
         {state.status === 'unreadable' ? (
-          <Notice>
+          <PreviewNotice>
             <FileBadge name={file.name} className="size-[72px] rounded-2xl text-[18px]" />
             <span className="text-dusk-ink-100">미리보기를 표시할 수 없는 파일입니다.</span>
             <span>손상되었거나 암호가 걸린 파일일 수 있습니다. 내려받아 확인해 주세요.</span>
-          </Notice>
+          </PreviewNotice>
         ) : null}
         {state.status === 'failed' ? (
-          <Notice role="alert">
+          <PreviewNotice role="alert">
             {state.message}
             {reopen}
-          </Notice>
+          </PreviewNotice>
         ) : null}
         {state.status === 'expired' ? (
-          <Notice role="alert">
+          <PreviewNotice role="alert">
             {PREVIEW_EXPIRED_MESSAGE}
             {reopen}
-          </Notice>
+          </PreviewNotice>
         ) : null}
       </div>
     </DuskDialog>
-  )
-}
-
-function Notice({ role, children }: { role?: 'alert'; children: ReactNode }) {
-  return (
-    <div
-      role={role}
-      className="flex min-h-[60vh] flex-col items-center justify-center gap-3 break-keep text-center text-[14px] leading-[1.6] text-dusk-ink-600"
-    >
-      {children}
-    </div>
   )
 }

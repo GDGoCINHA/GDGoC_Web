@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 
 import { PagedView } from '@/components/recruit/files/previews/PagedView'
+import { PreviewLoading } from '@/components/recruit/files/PreviewNotice'
 import type { FilePreviewProps } from '@/components/recruit/files/previewRegistry'
 
 /** `scripts/copy-pdfjs-assets.mjs` 가 빌드 전에 옮겨 둔다. */
@@ -48,7 +49,7 @@ export default function PdfPreview({ blob, onFail }: FilePreviewProps) {
     }
   }, [blob, onFail])
 
-  if (!document) return null
+  if (!document) return <PreviewLoading />
 
   return (
     <PagedView

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import { PreviewLoading } from '@/components/recruit/files/PreviewNotice'
 import type { FilePreviewProps } from '@/components/recruit/files/previewRegistry'
 import { decodeText } from '@/components/recruit/files/previews/decodeText'
 import { parseCsv } from '@/components/recruit/files/previews/parseCsv'
@@ -20,5 +21,5 @@ export default function CsvPreview({ blob, onFail }: FilePreviewProps) {
     }
   }, [blob, onFail])
 
-  return rows ? <SheetTable rows={rows} /> : null
+  return rows ? <SheetTable rows={rows} /> : <PreviewLoading />
 }
