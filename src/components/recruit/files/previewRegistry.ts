@@ -1,0 +1,34 @@
+import dynamic from 'next/dynamic'
+import type { ComponentType } from 'react'
+
+import { extensionOf } from '@/components/recruit/files/fileName'
+
+export type FilePreviewProps = {
+  blob: Blob
+  name: string
+  /** 깨졌거나 암호가 걸려 그릴 수 없을 때 부른다. 미리보기 대신 다운로드 안내가 나온다. */
+  onFail: () => void
+}
+
+/** 열 때만 받는다. 형식마다 필요한 라이브러리가 커서 지원서 화면에 미리 싣지 않는다. */
+const ImagePreview = dynamic(() => import('@/components/recruit/files/previews/ImagePreview'))
+
+/**
+ * 확장자 → 미리보기. **형식을 늘릴 때 고치는 유일한 곳이다.**
+ * 여기 없는 형식은 카드를 누르면 바로 내려받는다.
+ */
+const PREVIEWS: Record<string, ComponentType<FilePreviewProps>> = {
+  png: ImagePreview,
+  jpg: ImagePreview,
+  jpeg: ImagePreview,
+  gif: ImagePreview,
+  webp: ImagePreview
+}
+
+export const findPreview = (name: string): ComponentType<FilePreviewProps> | null =>
+  PREVIEWS[extensionOf(name)] ?? null
+
+/** 서버 `ImageThumbnailer` 가 작은 그림을 만드는 형식. */
+const THUMBNAIL_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif'])
+
+export const hasThumbnail = (name: string): boolean => THUMBNAIL_EXTENSIONS.has(extensionOf(name))

@@ -1,7 +1,7 @@
 'use client'
 
 import type { AxiosInstance } from 'axios'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { ReviewPanel } from '@/components/admin/core-applications/ReviewPanel'
 import {
@@ -11,13 +11,14 @@ import {
   STATUS_LABEL
 } from '@/components/admin/core-applications/reviewUi'
 import { ADMIN_ERROR_BANNER, ADMIN_GHOST_BUTTON } from '@/components/admin/dashboard/adminStyles'
+import { SubmittedFileList } from '@/components/recruit/files/SubmittedFileList'
 import { FormAnswerSections } from '@/components/recruit/form/FormAnswerSections'
 import { RecruitAnswerView } from '@/components/recruit/form/RecruitAnswerView'
-import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import DuskDialog from '@/components/ui/dusk/DuskDialog'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import { readClubError } from '@/services/club/clubClient'
 import { fetchCoreApplicant } from '@/services/recruit/recruitCoreReviewClient'
+import { coreApplicationFiles } from '@/services/recruit/recruitFileClient'
 import type { CoreReview, RecruitCoreApplicantDetail } from '@/types/recruitCoreReview'
 import { cn } from '@/utils/cn'
 
@@ -38,6 +39,10 @@ export function ApplicationDetailDialog({
 }) {
   const [detail, setDetail] = useState<RecruitCoreApplicantDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const fileSource = useMemo(
+    () => coreApplicationFiles(apiClient, applicationId),
+    [apiClient, applicationId]
+  )
 
   useEffect(() => {
     let active = true
@@ -114,30 +119,19 @@ export function ApplicationDetailDialog({
           >
             {(answer) => (
               <ReviewCard title={answer.label}>
-                <p className="whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
-                  <RecruitAnswerView answer={answer} />
-                </p>
+                <div className="whitespace-pre-wrap break-keep text-[14px] leading-[1.7] text-admin-ink">
+                  <RecruitAnswerView answer={answer} fileSource={fileSource} />
+                </div>
               </ReviewCard>
             )}
           </FormAnswerSections>
 
           <ReviewCard title="첨부 파일">
-            <div className="space-y-2">
-              {detail.fileUrls.length > 0 ? (
-                detail.fileUrls.map((url) => (
-                  <SafeExternalLink
-                    key={url}
-                    href={url}
-                    className="block break-all text-[14px] text-admin-accent underline underline-offset-2"
-                    fallback={<p className="break-all text-[14px] text-admin-ink-dim">{url}</p>}
-                  >
-                    {url}
-                  </SafeExternalLink>
-                ))
-              ) : (
-                <p className="text-[14px] text-admin-ink-dim">첨부 파일이 없습니다.</p>
-              )}
-            </div>
+            {detail.files.length > 0 ? (
+              <SubmittedFileList files={detail.files} source={fileSource} />
+            ) : (
+              <p className="text-[14px] text-admin-ink-dim">첨부 파일이 없습니다.</p>
+            )}
           </ReviewCard>
 
           <ReviewPanel

@@ -1,5 +1,5 @@
 import type { TeamValue } from '@/constant/team'
-import type { RecruitFormAnswer } from '@/types/recruitForm'
+import type { RecruitFormAnswer, RecruitSubmittedFile } from '@/types/recruitForm'
 
 /**
  * 운영진 지원서 심사. 서버 `inha.gdgoc.domain.admin.recruit.core.dto` 와 같은 모양이라
@@ -39,7 +39,7 @@ export type RecruitCoreApplicantDetail = {
   }
   team: string
   formAnswers: RecruitFormAnswer[]
-  fileUrls: string[]
+  files: RecruitSubmittedFile[]
   previousApplications: {
     applicationId: number
     round: number
