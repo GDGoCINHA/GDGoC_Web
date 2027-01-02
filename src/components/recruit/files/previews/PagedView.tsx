@@ -1,9 +1,9 @@
 'use client'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { findCurrentPage, scrollToPage } from '@/components/recruit/files/previews/currentPage'
+import { Pager } from '@/components/recruit/files/previews/Pager'
 
 /** 화면 밖 이만큼까지 미리 그려 넘길 때 빈 쪽이 보이지 않게 한다. */
 const PRERENDER_MARGIN = '800px 0px'
@@ -65,9 +65,6 @@ export function PagedView({
     if (scroller) scrollToPage(pages, index, scroller)
   }
 
-  const buttonClass =
-    'flex size-9 items-center justify-center rounded-full text-ember disabled:opacity-30'
-
   return (
     <div>
       <div className="flex flex-col gap-3">
@@ -82,33 +79,13 @@ export function PagedView({
           </div>
         ))}
       </div>
-      {count > 1 ? (
-        <div className="pointer-events-none sticky bottom-0 mt-3 flex justify-center">
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-dusk-line bg-dusk-base/90 px-2 text-[14px] text-dusk-ink-100">
-            <button
-              type="button"
-              aria-label={`이전 ${unit}`}
-              disabled={current === 0}
-              onClick={() => goTo(current - 1)}
-              className={buttonClass}
-            >
-              <ChevronLeft size={18} aria-hidden />
-            </button>
-            <span aria-live="polite" className="min-w-14 text-center tabular-nums">
-              {current + 1} / {count}
-            </span>
-            <button
-              type="button"
-              aria-label={`다음 ${unit}`}
-              disabled={current === count - 1}
-              onClick={() => goTo(current + 1)}
-              className={buttonClass}
-            >
-              <ChevronRight size={18} aria-hidden />
-            </button>
-          </div>
-        </div>
-      ) : null}
+      <Pager
+        count={count}
+        current={current}
+        unit={unit}
+        onGo={goTo}
+        className="sticky bottom-0 mt-3"
+      />
     </div>
   )
 }
