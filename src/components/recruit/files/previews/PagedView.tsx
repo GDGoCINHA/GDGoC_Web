@@ -60,9 +60,9 @@ export function PagedView({
   }, [count])
 
   const goTo = (index: number) => {
-    const page = pagesRef.current[index]
-    const scroller = findScroller(page)
-    if (page && scroller) scrollToPage(page, scroller)
+    const pages = pagesRef.current.slice(0, count)
+    const scroller = findScroller(pages[0])
+    if (scroller) scrollToPage(pages, index, scroller)
   }
 
   const buttonClass =
