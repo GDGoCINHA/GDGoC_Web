@@ -36,6 +36,9 @@ const XlsxPreview = dynamic(() => import('@/components/recruit/files/previews/Xl
 const ZipPreview = dynamic(() => import('@/components/recruit/files/previews/ZipPreview'), {
   loading: PreviewLoading
 })
+const HeicPreview = dynamic(() => import('@/components/recruit/files/previews/HeicPreview'), {
+  loading: PreviewLoading
+})
 
 /**
  * 확장자 → 미리보기. **형식을 늘릴 때 고치는 유일한 곳이다.**
@@ -53,7 +56,9 @@ const PREVIEWS: Record<string, ComponentType<FilePreviewProps>> = {
   docx: DocxPreview,
   pptx: PptxPreview,
   xlsx: XlsxPreview,
-  zip: ZipPreview
+  zip: ZipPreview,
+  heic: HeicPreview,
+  heif: HeicPreview
 }
 
 export const findPreview = (name: string): ComponentType<FilePreviewProps> | null =>
