@@ -13,6 +13,8 @@ export type FilePreviewProps = {
 /** 열 때만 받는다. 형식마다 필요한 라이브러리가 커서 지원서 화면에 미리 싣지 않는다. */
 const ImagePreview = dynamic(() => import('@/components/recruit/files/previews/ImagePreview'))
 const PdfPreview = dynamic(() => import('@/components/recruit/files/previews/PdfPreview'))
+const TextPreview = dynamic(() => import('@/components/recruit/files/previews/TextPreview'))
+const CsvPreview = dynamic(() => import('@/components/recruit/files/previews/CsvPreview'))
 
 /**
  * 확장자 → 미리보기. **형식을 늘릴 때 고치는 유일한 곳이다.**
@@ -24,7 +26,9 @@ const PREVIEWS: Record<string, ComponentType<FilePreviewProps>> = {
   jpg: ImagePreview,
   jpeg: ImagePreview,
   gif: ImagePreview,
-  webp: ImagePreview
+  webp: ImagePreview,
+  txt: TextPreview,
+  csv: CsvPreview
 }
 
 export const findPreview = (name: string): ComponentType<FilePreviewProps> | null =>
