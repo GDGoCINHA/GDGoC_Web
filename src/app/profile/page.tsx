@@ -264,6 +264,7 @@ export default function ProfilePage() {
 
       {openedApplication !== null ? (
         <ApplicationDetailModal
+          apiClient={apiClient}
           title={openedCore ? coreApplicationTitle(openedCore) : '부원 지원서'}
           core={openedCore ? (coreDetails[openedCore.applicationId] ?? null) : null}
           member={openedApplication === 'member' ? memberApplication : null}
