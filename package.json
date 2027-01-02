@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "prepare:previews": "node scripts/copy-pdfjs-assets.mjs && node scripts/build-document-viewer.mjs",
+    "predev": "yarn prepare:previews",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "yarn prepare:previews",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

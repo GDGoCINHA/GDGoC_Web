@@ -24,6 +24,12 @@ const TextPreview = dynamic(() => import('@/components/recruit/files/previews/Te
 const CsvPreview = dynamic(() => import('@/components/recruit/files/previews/CsvPreview'), {
   loading: PreviewLoading
 })
+const DocxPreview = dynamic(() => import('@/components/recruit/files/previews/DocxPreview'), {
+  loading: PreviewLoading
+})
+const PptxPreview = dynamic(() => import('@/components/recruit/files/previews/PptxPreview'), {
+  loading: PreviewLoading
+})
 const XlsxPreview = dynamic(() => import('@/components/recruit/files/previews/XlsxPreview'), {
   loading: PreviewLoading
 })
@@ -44,6 +50,8 @@ const PREVIEWS: Record<string, ComponentType<FilePreviewProps>> = {
   webp: ImagePreview,
   txt: TextPreview,
   csv: CsvPreview,
+  docx: DocxPreview,
+  pptx: PptxPreview,
   xlsx: XlsxPreview,
   zip: ZipPreview
 }
