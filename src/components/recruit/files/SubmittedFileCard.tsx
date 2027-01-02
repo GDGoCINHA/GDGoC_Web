@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { FileBadge } from '@/components/recruit/files/FileBadge'
 import { findPreview, hasThumbnail } from '@/components/recruit/files/previewRegistry'
 import { useObjectUrl } from '@/components/recruit/files/useObjectUrl'
+import { usePreviewExpiry } from '@/components/recruit/files/usePreviewExpiry'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { toast } from '@/lib/toast'
 import {
@@ -86,10 +87,12 @@ function CardContent({
   )
 }
 
-/** 그림 파일이면 작은 그림, 아니거나 받지 못했으면 확장자 네모. */
+/** 그림 파일이면 작은 그림, 아니거나 받지 못했거나 시간이 지났으면 확장자 네모. */
 function Thumbnail({ file, source }: Pick<SubmittedFileCardProps, 'file' | 'source'>) {
   const [blob, setBlob] = useState<Blob | null>(null)
   const url = useObjectUrl(blob)
+  const handleExpire = useCallback(() => setBlob(null), [])
+  usePreviewExpiry(blob, handleExpire)
   const available = hasThumbnail(file.name) && !file.externalUrl
 
   useEffect(() => {
